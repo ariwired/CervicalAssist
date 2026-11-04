@@ -45,3 +45,5 @@ nohup.out
 .DS_Store
 Thumbs.db
 *.swp
+
+docs/context/**
