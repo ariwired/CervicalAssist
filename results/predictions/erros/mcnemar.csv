@@ -1,0 +1,4 @@
+par,p_valor,n01_A_melhor,n10_B_melhor
+resnet50 vs efficientnet,0.14103164052071215,32,46
+resnet50 vs vit,0.0018654646290708898,31,62
+efficientnet vs vit,0.04719391926101513,24,41

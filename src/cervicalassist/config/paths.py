@@ -1,0 +1,14 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+MODELS_DIR = REPO_ROOT / "models"
+PREDICTIONS_DIR = REPO_ROOT / "results" / "predictions"
+SPLITS_DIR = REPO_ROOT / "data" / "splits"
+EXPERIMENT_CONFIGS_DIR = REPO_ROOT / "experiments" / "configs"
+
+
+def resolve_repo_path(p: str | Path) -> Path:
+    p = Path(p)
+    return p if p.is_absolute() else REPO_ROOT / p
