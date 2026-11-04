@@ -1,0 +1,146 @@
+{
+  "model_version": "ic-baseline-v1",
+  "description": "Baseline da IC (PIBITI/PIBIC) operacionalizado para o CervicalAssist. Nenhum modelo foi retreinado.",
+  "class_order": [
+    "HSIL",
+    "LSIL",
+    "NILM"
+  ],
+  "class_order_source": "class_names = sorted(df['target_class'].unique()) em final_train.py/train_oof_stacking.py; data/splits/*.csv: label HSIL=0, LSIL=1, NILM=2",
+  "frameworks": {
+    "torch": "2.5.1+cu121 (pyproject.toml)",
+    "torchvision": "0.20.1+cu121 (pyproject.toml)",
+    "scikit-learn": "1.7.2 (pyproject.toml)",
+    "grad-cam": "1.5.4 (pyproject.toml)"
+  },
+  "preprocessing": {
+    "image_size": 224,
+    "normalize_mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "normalize_std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "pipeline": [
+      "CLAHE no canal L do LAB (cv2.createCLAHE, tileGridSize=(8,8)) — offline na IC, online na demo",
+      "PadToSquare(padding_mode='reflect')",
+      "Resize((224,224), antialias=True)",
+      "ToTensor",
+      "Normalize(ImageNet)"
+    ],
+    "profiles": {
+      "sipakmed": {
+        "label": "SIPaKMeD",
+        "clahe_clip_limit": 2.0,
+        "clahe_tile_grid_size": [
+          8,
+          8
+        ],
+        "source": "src/arquitetura/preprocess_utils.py (_CLIP_LIMIT_PADRAO) — usado para tudo que não contém 'herlev' no caminho"
+      },
+      "herlev": {
+        "label": "Herlev",
+        "clahe_clip_limit": 1.0,
+        "clahe_tile_grid_size": [
+          8,
+          8
+        ],
+        "source": "src/arquitetura/preprocess_utils.py (_CLIP_LIMIT_HERLEV)"
+      }
+    }
+  },
+  "base_models": {
+    "resnet50": {
+      "display_name": "ResNet50",
+      "arch_key": "resnet50",
+      "architecture": "torchvision.models.resnet50 + fc = Linear(in_features, 3)",
+      "num_classes": 3,
+      "feature_prefix": "resnet50",
+      "checkpoint_candidates": [
+        "results/models/resnet50_best.pth"
+      ],
+      "checkpoint_sha256": null,
+      "training_params_file": "experiments/configs/params_resnet50.json",
+      "gradcam": {
+        "method": "GradCAMManual",
+        "target_layer": "layer4[-1].conv3"
+      }
+    },
+    "efficientnet_b0": {
+      "display_name": "EfficientNet-B0",
+      "arch_key": "efficientnet",
+      "architecture": "torchvision.models.efficientnet_b0 + classifier[1] = Linear(in_features, 3)",
+      "num_classes": 3,
+      "feature_prefix": "efficientnet",
+      "checkpoint_candidates": [
+        "results/models/efficientnet_best.pth",
+        "results/models/efficient_best.pth"
+      ],
+      "checkpoint_sha256": null,
+      "training_params_file": "experiments/configs/params_efficientnet.json",
+      "gradcam": {
+        "method": "GradCAMManual",
+        "target_layer": "features[-1][0]"
+      }
+    },
+    "vit_b16": {
+      "display_name": "ViT-B/16",
+      "arch_key": "vit",
+      "architecture": "torchvision.models.vit_b_16 + heads.head = Linear(in_features, 3)",
+      "num_classes": 3,
+      "feature_prefix": "vit",
+      "checkpoint_candidates": [
+        "results/models/vit_best.pth"
+      ],
+      "checkpoint_sha256": null,
+      "training_params_file": "experiments/configs/params_vit.json",
+      "gradcam": {
+        "method": "pytorch-grad-cam",
+        "target_layer": "encoder.layers[-k].ln_1",
+        "n_target_layers": 3,
+        "eigen_smooth": true,
+        "visual_gaussian_sigma": 6.0,
+        "reshape_transform": "197 tokens -> remove CLS -> 14x14",
+        "source": "defaults de validar_xai_vit() usados em final_train.py"
+      }
+    }
+  },
+  "stacking": {
+    "artifact_path": "models/stacking_logreg.joblib",
+    "feature_order": [
+      "resnet50_HSIL",
+      "resnet50_LSIL",
+      "resnet50_NILM",
+      "efficientnet_HSIL",
+      "efficientnet_LSIL",
+      "efficientnet_NILM",
+      "vit_HSIL",
+      "vit_LSIL",
+      "vit_NILM"
+    ],
+    "feature_order_source": "train_oof_stacking.py: np.hstack sobre ['resnet50','efficientnet','vit'], cada bloco em ordem HSIL,LSIL,NILM",
+    "meta_model_baseline": {
+      "type": "LogisticRegression",
+      "hyperparameters": {
+        "C": 0.01,
+        "class_weight": "balanced"
+      },
+      "fixed_in_original_grid": {
+        "random_state": 42,
+        "max_iter": 2000
+      },
+      "source": "grade de train_oof_stacking.py; confirmado por reprodução exata (dif. 0.0) de results/predictions/stacking_metricas_dominio.csv",
+      "serialized_by_ic": false,
+      "rebuild": "python scripts/rebuild_stacking_meta.py"
+    },
+    "params_stacking_json_conflict": {
+      "file": "experiments/configs/params_stacking.json",
+      "says": "GradientBoosting (learning_rate 0.05, max_depth 3, n_estimators 100)",
+      "note": "Registro de outra execução; reconstruído a partir dos OOF NÃO reproduz stacking_metricas_dominio.csv (herlev diverge). Não é o baseline."
+    }
+  }
+}

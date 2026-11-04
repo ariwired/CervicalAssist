@@ -1,0 +1,65 @@
+{
+  "created_utc": "2026-10-06T02:59:30+00:00",
+  "estimator": "LogisticRegression",
+  "params_origin": "grade de train_oof_stacking.py; confirmado por reprodução exata (dif. 0.0) de results/predictions/stacking_metricas_dominio.csv",
+  "estimator_params": {
+    "C": 0.01,
+    "class_weight": "balanced",
+    "dual": false,
+    "fit_intercept": true,
+    "intercept_scaling": 1,
+    "l1_ratio": null,
+    "max_iter": 2000,
+    "multi_class": "deprecated",
+    "n_jobs": null,
+    "penalty": "l2",
+    "random_state": 42,
+    "solver": "lbfgs",
+    "tol": 0.0001,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "params_stacking_json": {
+    "name": "GradientBoosting",
+    "hyperparameters": {
+      "learning_rate": 0.05,
+      "max_depth": 3,
+      "n_estimators": 100
+    },
+    "f1_macro_oof_cv": 0.9488,
+    "competitors_f1": {
+      "RandomForest": 0.948,
+      "LogisticRegression": 0.9464,
+      "GradientBoosting": 0.9488
+    }
+  },
+  "classes": [
+    "HSIL",
+    "LSIL",
+    "NILM"
+  ],
+  "feature_order": [
+    "resnet50_HSIL",
+    "resnet50_LSIL",
+    "resnet50_NILM",
+    "efficientnet_HSIL",
+    "efficientnet_LSIL",
+    "efficientnet_NILM",
+    "vit_HSIL",
+    "vit_LSIL",
+    "vit_NILM"
+  ],
+  "n_samples": 3169,
+  "oof_files": {
+    "results/predictions/resnet50_previsoes_oof.json": "45b3a60a6d39b39f9c80a109408e07802841ac31b7e248b5187ecd75f513ec36",
+    "results/predictions/efficientnet_previsoes_oof.json": "deff68a9e81299a3ea9bc2b4992114563b03c4be7ffd39e78cbdb26cd9d9eb8e",
+    "results/predictions/vit_previsoes_oof.json": "ac6bf0c65239d515a9cc60565dc8a5512c8d1eb265e7cc70bd101cab1da7d80f"
+  },
+  "sklearn_version": "1.7.2",
+  "numpy_version": "1.26.4",
+  "verification": {
+    "checked": true,
+    "matches": true,
+    "max_abs_diff": 5.551115123125783e-17
+  }
+}
