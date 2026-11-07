@@ -1,0 +1,12 @@
+{
+  "unanimous": {
+    "n": 968,
+    "fraction": 0.8864468864468864,
+    "ensemble_accuracy": 0.9359504132231405
+  },
+  "divergent": {
+    "n": 124,
+    "fraction": 0.11355311355311355,
+    "ensemble_accuracy": 0.5645161290322581
+  }
+}

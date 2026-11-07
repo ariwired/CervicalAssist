@@ -1,0 +1,214 @@
+{
+  "n": 1092,
+  "reproduction": {
+    "resnet50": {
+      "label_agreement_with_saved": 1.0,
+      "max_abs_prob_diff": 0.0012366771697998047
+    },
+    "efficientnet": {
+      "label_agreement_with_saved": 1.0,
+      "max_abs_prob_diff": 0.00119704008102417
+    },
+    "vit": {
+      "label_agreement_with_saved": 1.0,
+      "max_abs_prob_diff": 1.1324882507324219e-06
+    },
+    "stacking": {
+      "label_agreement_with_saved": 1.0
+    }
+  },
+  "swap": {
+    "resnet50": {
+      "fraction_changed": 0.03021978021978022,
+      "by_origin": {
+        "herlev": {
+          "n": 274,
+          "fraction_changed": 0.072992700729927,
+          "accuracy_own_profile": 0.6058394160583942,
+          "accuracy_swapped_profile": 0.572992700729927,
+          "predicted_HSIL_own": 135,
+          "predicted_HSIL_swapped": 129,
+          "transitions": {
+            "HSIL": {
+              "HSIL": 127,
+              "LSIL": 2,
+              "NILM": 0
+            },
+            "LSIL": {
+              "HSIL": 5,
+              "LSIL": 38,
+              "NILM": 10
+            },
+            "NILM": {
+              "HSIL": 3,
+              "LSIL": 0,
+              "NILM": 89
+            }
+          }
+        },
+        "sipakmed": {
+          "n": 818,
+          "fraction_changed": 0.01589242053789731,
+          "accuracy_own_profile": 0.9633251833740831,
+          "accuracy_swapped_profile": 0.9621026894865525,
+          "predicted_HSIL_own": 0,
+          "predicted_HSIL_swapped": 0,
+          "transitions": {
+            "LSIL": {
+              "LSIL": 345,
+              "NILM": 3
+            },
+            "NILM": {
+              "LSIL": 10,
+              "NILM": 460
+            }
+          }
+        }
+      }
+    },
+    "efficientnet": {
+      "fraction_changed": 0.03388278388278388,
+      "by_origin": {
+        "herlev": {
+          "n": 274,
+          "fraction_changed": 0.05474452554744526,
+          "accuracy_own_profile": 0.635036496350365,
+          "accuracy_swapped_profile": 0.6423357664233577,
+          "predicted_HSIL_own": 148,
+          "predicted_HSIL_swapped": 142,
+          "transitions": {
+            "HSIL": {
+              "HSIL": 141,
+              "LSIL": 1,
+              "NILM": 0
+            },
+            "LSIL": {
+              "HSIL": 5,
+              "LSIL": 36,
+              "NILM": 7
+            },
+            "NILM": {
+              "HSIL": 2,
+              "LSIL": 0,
+              "NILM": 82
+            }
+          }
+        },
+        "sipakmed": {
+          "n": 818,
+          "fraction_changed": 0.02689486552567237,
+          "accuracy_own_profile": 0.9706601466992665,
+          "accuracy_swapped_profile": 0.9559902200488998,
+          "predicted_HSIL_own": 0,
+          "predicted_HSIL_swapped": 0,
+          "transitions": {
+            "LSIL": {
+              "LSIL": 347,
+              "NILM": 8
+            },
+            "NILM": {
+              "LSIL": 14,
+              "NILM": 449
+            }
+          }
+        }
+      }
+    },
+    "vit": {
+      "fraction_changed": 0.023809523809523808,
+      "by_origin": {
+        "herlev": {
+          "n": 274,
+          "fraction_changed": 0.04744525547445255,
+          "accuracy_own_profile": 0.7043795620437956,
+          "accuracy_swapped_profile": 0.6861313868613139,
+          "predicted_HSIL_own": 162,
+          "predicted_HSIL_swapped": 161,
+          "transitions": {
+            "HSIL": {
+              "HSIL": 158,
+              "LSIL": 3,
+              "NILM": 0
+            },
+            "LSIL": {
+              "HSIL": 2,
+              "LSIL": 42,
+              "NILM": 6
+            },
+            "NILM": {
+              "HSIL": 2,
+              "LSIL": 0,
+              "NILM": 61
+            }
+          }
+        },
+        "sipakmed": {
+          "n": 818,
+          "fraction_changed": 0.01589242053789731,
+          "accuracy_own_profile": 0.9682151589242054,
+          "accuracy_swapped_profile": 0.969437652811736,
+          "predicted_HSIL_own": 0,
+          "predicted_HSIL_swapped": 0,
+          "transitions": {
+            "LSIL": {
+              "LSIL": 348,
+              "NILM": 0
+            },
+            "NILM": {
+              "LSIL": 13,
+              "NILM": 457
+            }
+          }
+        }
+      }
+    },
+    "stacking": {
+      "fraction_changed": 0.027472527472527472,
+      "by_origin": {
+        "herlev": {
+          "n": 274,
+          "fraction_changed": 0.06934306569343066,
+          "accuracy_own_profile": 0.656934306569343,
+          "accuracy_swapped_profile": 0.6605839416058394,
+          "predicted_HSIL_own": 156,
+          "predicted_HSIL_swapped": 148,
+          "transitions": {
+            "HSIL": {
+              "HSIL": 146,
+              "LSIL": 1,
+              "NILM": 1
+            },
+            "LSIL": {
+              "HSIL": 8,
+              "LSIL": 32,
+              "NILM": 7
+            },
+            "NILM": {
+              "HSIL": 2,
+              "LSIL": 0,
+              "NILM": 77
+            }
+          }
+        },
+        "sipakmed": {
+          "n": 818,
+          "fraction_changed": 0.013447432762836185,
+          "accuracy_own_profile": 0.9731051344743277,
+          "accuracy_swapped_profile": 0.9669926650366748,
+          "predicted_HSIL_own": 0,
+          "predicted_HSIL_swapped": 0,
+          "transitions": {
+            "LSIL": {
+              "LSIL": 347,
+              "NILM": 1
+            },
+            "NILM": {
+              "LSIL": 10,
+              "NILM": 460
+            }
+          }
+        }
+      }
+    }
+  }
+}
