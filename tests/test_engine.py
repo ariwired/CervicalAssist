@@ -21,6 +21,15 @@ def test_engine_predict_end_to_end(synthetic_engine, random_image):
         assert np.isfinite(explanation["heatmap"]).all()
     timings = result["metadata"]["timings_ms"]
     assert {"preprocessing", "stacking", "total", "models", "gradcam"} <= set(timings)
+    assert set(result["metadata"]["artifact_sha256"]) == set(synthetic_engine.models) | {"stacking"}
+    assert result["metadata"]["code_revision"].keys() == {"commit", "dirty"}
+    votes = result["agreement"]["votes"]
+    assert sum(votes.values()) == 3
+    assert result["agreement"]["unanimous"] == (len(votes) == 1)
+
+
+def test_engine_warmup_runs(synthetic_engine):
+    synthetic_engine.warmup()
 
 
 def test_engine_without_xai(synthetic_engine, random_image):

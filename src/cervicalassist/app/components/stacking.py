@@ -1,3 +1,7 @@
+"""Explicação da decisão do meta-modelo de stacking."""
+
+from __future__ import annotations
+
 import pandas as pd
 import streamlit as st
 
@@ -10,7 +14,8 @@ def _render_linear(explanation: dict) -> None:
     )
     st.caption(
         f"Contribuição local para a classe {explanation['target_class']}: coeficiente × valor da feature "
-        f"(intercepto {explanation['intercept']:+.3f}). Não é Grad-CAM do ensemble."
+        f"(intercepto {explanation['intercept']:+.3f}). A soma das contribuições com o intercepto dá o logit "
+        "da classe. Não é Grad-CAM do ensemble."
     )
     st.bar_chart(df.set_index("feature")[["contribution"]], horizontal=True)
 
@@ -25,6 +30,7 @@ def _render_importance(explanation: dict, meta_model: str) -> None:
 
 
 def render_stacking_explanation(result: dict) -> None:
+    """Gráfico de contribuição (linear) ou importância global (árvores)."""
     explanation = result.get("stacking_explanation")
     if not explanation:
         return

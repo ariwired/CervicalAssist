@@ -50,3 +50,13 @@ def test_load_image_rejects_garbage(payload):
 def test_load_image_rejects_tiny():
     with pytest.raises(InvalidImageError):
         load_image(Image.new("RGB", (8, 8)))
+
+
+@pytest.mark.parametrize(
+    "size,n_warnings",
+    [((150, 120), 0), ((1400, 1000), 1), ((40, 300), 1), ((3000, 200), 2)],
+)
+def test_crop_warnings(size, n_warnings):
+    from cervicalassist.vision import crop_warnings
+
+    assert len(crop_warnings(Image.new("RGB", size))) == n_warnings
