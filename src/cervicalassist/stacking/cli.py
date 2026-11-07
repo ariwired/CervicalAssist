@@ -1,3 +1,11 @@
+"""Linha de comando para reconstruir e serializar o meta-modelo.
+
+Uso típico::
+
+    python scripts/rebuild_stacking_meta.py --force
+    python scripts/rebuild_stacking_meta.py --meta GradientBoosting --out models/variante.joblib
+"""
+
 from __future__ import annotations
 
 import argparse
@@ -6,7 +14,7 @@ import sys
 
 import joblib
 
-from ..config import load_manifest, resolve_repo_path
+from ..config import load_manifest, resolve_repo_path, sha256_file
 from ..errors import CervicalAssistError
 from .rebuild import rebuild_meta_model, verify_against_recorded
 
@@ -14,6 +22,7 @@ META_CHOICES = ["GradientBoosting", "RandomForest", "LogisticRegression"]
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Define os argumentos aceitos pela CLI."""
     ap = argparse.ArgumentParser(description="Reconstrói e serializa o meta-modelo de stacking a partir dos OOF existentes.")
     ap.add_argument("--out", default=None, help="Saída .joblib (padrão: stacking.artifact_path do manifest).")
     ap.add_argument("--meta", default=None, choices=META_CHOICES, help="Override manual do tipo de meta-modelo.")
@@ -40,6 +49,15 @@ def _report_verification(verification: dict, is_variant: bool) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Executa a reconstrução.
+
+    Args:
+        argv: Argumentos; ``None`` usa ``sys.argv``.
+
+    Returns:
+        Código de saída: 0 em sucesso, 1 em falha do pipeline e 2 em uso
+        incorreto.
+    """
     args = build_parser().parse_args(argv)
 
     manifest = load_manifest()
@@ -70,9 +88,14 @@ def main(argv: list[str] | None = None) -> int:
 
     out.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(estimator, out)
+    digest = sha256_file(out)
+    provenance["artifact_sha256"] = digest
     provenance_path = out.with_suffix(".provenance.json")
     provenance_path.write_text(json.dumps(provenance, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"\nSalvo: {out}\nProveniência: {provenance_path}")
+    print(f"\nSalvo: {out}\nProveniência: {provenance_path}\nSHA-256: {digest}")
+    if out == resolve_repo_path(manifest["stacking"]["artifact_path"]) and digest != manifest["stacking"].get("artifact_sha256"):
+        print("[ATENÇÃO] O SHA-256 difere de stacking.artifact_sha256 no manifest; atualize o manifest "
+              "para que a interface aceite o novo artefato.")
     return 0
 
 

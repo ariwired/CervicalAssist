@@ -1,3 +1,5 @@
+"""Modelos-base: registro de arquiteturas, checkpoints, dispositivo e repositório."""
+
 from .checkpoints import load_state_dict
 from .device import describe_device, resolve_device
 from .factory import available_models, build_model

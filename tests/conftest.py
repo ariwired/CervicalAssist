@@ -39,6 +39,7 @@ def synthetic_manifest_path(tmp_path_factory, manifest) -> Path:
         path = root / f"{key}.pth"
         torch.save(model.state_dict(), path)
         cfg["checkpoint_candidates"] = [str(path)]
+        cfg["checkpoint_sha256"] = None
     manifest_path = root / "model_manifest.json"
     manifest_path.write_text(json.dumps(patched), encoding="utf-8")
     return manifest_path

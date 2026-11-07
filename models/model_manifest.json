@@ -8,10 +8,10 @@
   ],
   "class_order_source": "class_names = sorted(df['target_class'].unique()) em final_train.py/train_oof_stacking.py; data/splits/*.csv: label HSIL=0, LSIL=1, NILM=2",
   "frameworks": {
-    "torch": "2.5.1+cu121 (pyproject.toml)",
-    "torchvision": "0.20.1+cu121 (pyproject.toml)",
-    "scikit-learn": "1.7.2 (pyproject.toml)",
-    "grad-cam": "1.5.4 (pyproject.toml)"
+    "torch": "2.5.1+cu121 (ambiente da IC; versões testadas no TCC)",
+    "torchvision": "0.20.1+cu121 (ambiente da IC; versões testadas no TCC)",
+    "scikit-learn": "1.7.2 (ambiente da IC; versões testadas no TCC)",
+    "grad-cam": "1.5.4 (ambiente da IC; versões testadas no TCC)"
   },
   "preprocessing": {
     "image_size": 224,
@@ -63,12 +63,13 @@
       "checkpoint_candidates": [
         "results/models/resnet50_best.pth"
       ],
-      "checkpoint_sha256": null,
+      "checkpoint_sha256": "f8fdfa5c7098dfe13940b17265928ee17eb1291a4318fac186fce7fa17b328cb",
       "training_params_file": "experiments/configs/params_resnet50.json",
       "gradcam": {
         "method": "GradCAMManual",
         "target_layer": "layer4[-1].conv3"
-      }
+      },
+      "training_params_note": "Registro de origem, não lido pelo código. O JSON versionado na IC não gerou o checkpoint; os hiperparâmetros efetivos (HPO de 2026-08-18) estão em models/training_provenance.json."
     },
     "efficientnet_b0": {
       "display_name": "EfficientNet-B0",
@@ -80,12 +81,13 @@
         "results/models/efficientnet_best.pth",
         "results/models/efficient_best.pth"
       ],
-      "checkpoint_sha256": null,
+      "checkpoint_sha256": "17115887bb6e52b0e5a6443d323dc3d63d2deae79b68e7b805d2da7961d57314",
       "training_params_file": "experiments/configs/params_efficientnet.json",
       "gradcam": {
         "method": "GradCAMManual",
         "target_layer": "features[-1][0]"
-      }
+      },
+      "training_params_note": "Registro de origem, não lido pelo código. O JSON versionado na IC não gerou o checkpoint; os hiperparâmetros efetivos (HPO de 2026-08-18) estão em models/training_provenance.json."
     },
     "vit_b16": {
       "display_name": "ViT-B/16",
@@ -96,7 +98,7 @@
       "checkpoint_candidates": [
         "results/models/vit_best.pth"
       ],
-      "checkpoint_sha256": null,
+      "checkpoint_sha256": "8f7b4bd5afbffae7f7363979a69de0b8b5deaf8623d4c7eeb8732e676e6a83c5",
       "training_params_file": "experiments/configs/params_vit.json",
       "gradcam": {
         "method": "pytorch-grad-cam",
@@ -106,7 +108,8 @@
         "visual_gaussian_sigma": 6.0,
         "reshape_transform": "197 tokens -> remove CLS -> 14x14",
         "source": "defaults de validar_xai_vit() usados em final_train.py"
-      }
+      },
+      "training_params_note": "Registro de origem, não lido pelo código. O JSON versionado na IC não gerou o checkpoint; os hiperparâmetros efetivos (HPO de 2026-08-18) estão em models/training_provenance.json."
     }
   },
   "stacking": {
@@ -140,7 +143,18 @@
     "params_stacking_json_conflict": {
       "file": "experiments/configs/params_stacking.json",
       "says": "GradientBoosting (learning_rate 0.05, max_depth 3, n_estimators 100)",
-      "note": "Registro de outra execução; reconstruído a partir dos OOF NÃO reproduz stacking_metricas_dominio.csv (herlev diverge). Não é o baseline."
-    }
+      "note": "Registro de outra execução; reconstruído a partir dos OOF NÃO reproduz stacking_metricas_dominio.csv (herlev diverge). Não é o baseline.",
+      "resolution": "params_stacking.json é de uma execução anterior (data_otimizacao 2026-07-10), reinserido no git da IC em 2026-09-17. A grade de train_oof_stacking.py reexecutada sobre os OOF de 2026-08-18 elege LogisticRegression (C=0.01, balanced; F1 interno 0,9385), que reproduz stacking_metricas_dominio.csv."
+    },
+    "artifact_sha256": "c0198a43b9912190947be0edcf6ef076f2fac626f0b04d88981aab2b700e7992"
+  },
+  "data_splits": {
+    "description": "Partições canônicas geradas em 2026-08-18 (IC). Fonte de verdade para avaliação interna.",
+    "files": {
+      "data/splits/train_split_clahe.csv": "02252bfe856a779df3478bc22e9f04108c5059c847bb802e9c9cb2a4d6cb8b38",
+      "data/splits/val_split_clahe.csv": "b1e0b124d3107bf981a9a792bb092322f3772286ebb085c4e68c317bb1b86401",
+      "data/splits/test_split_clahe.csv": "1c758f6d8cee441dbf39f6ecfebae5c95baf9ccd100e5ee05b5480e0a03841f8"
+    },
+    "regeneration": "python -m cervicalassist.research.pipeline.preparar_dados --verificar (reproduz os três CSVs com Herlev agrupado por imagem-fonte e 20% do SIPaKMeD no teste)."
   }
 }

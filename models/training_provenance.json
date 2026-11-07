@@ -1,0 +1,100 @@
+{
+  "description": "Hiperparâmetros efetivos dos checkpoints da IC (HPO Optuna de 2026-08-18) e métricas registradas pelo treino final.",
+  "source": {
+    "file": "PIBITI-DeepCervix-XAI/experiments/logs/log_parametros_otimizados.json",
+    "sha256": "5deb85794a4c4a140ff1435d5d892411f82c2abc13190d3b2cbd16abdcdc25a8",
+    "hpo_study_db": "PIBITI-DeepCervix-XAI/hpo_estudo.db (estudos resnet50_study, efficientnet_study, vit_study)"
+  },
+  "training_recipe": {
+    "optimizer": "AdamW (lr único, sem congelamento)",
+    "loss": "FocalLoss(gamma do HPO, alpha = 1/contagem normalizado)",
+    "sampler": "WeightedRandomSampler",
+    "scheduler": "ReduceLROnPlateau(mode=max, factor=0.5, patience=5)",
+    "max_epochs": 50,
+    "early_stopping_patience": 15,
+    "amp": true,
+    "seed": 42,
+    "checkpoint_selection": "0,5·F1 macro + 0,5·F1 HSIL na validação",
+    "pretrained_weights": "IMAGENET1K_V1"
+  },
+  "models": {
+    "resnet50": {
+      "hyperparameters": {
+        "data_otimizacao": "2026-08-18 15:25:49",
+        "learning_rate": 4.4726833248729304e-05,
+        "weight_decay": 5.416313628896207e-05,
+        "batch_size": 16,
+        "focal_gamma": 1.919620553005128,
+        "aug_flip_prob": 0.42126199479220056,
+        "aug_rotate_deg": 135,
+        "aug_translate": 0.14241381703220687,
+        "aug_scale_min": 0.8635724593808758,
+        "jitter_brightness": 0.03263634376980919,
+        "jitter_contrast": 0.04136219873582489,
+        "best_f1_score_otimizacao": 0.9362330165992804
+      },
+      "recorded_metrics": {
+        "best_val_f1": 0.9279121359830022,
+        "test_accuracy": 0.8736263736263736,
+        "test_f1": 0.8206087024063669,
+        "test_f1_ci_lower": 0.7924360395453197,
+        "test_f1_ci_upper": 0.847541099152005,
+        "macro_auc": 0.9612613016204208,
+        "hsil_erro_fatal_nilm": 48,
+        "hsil_erro_grave_lsil": 8
+      }
+    },
+    "efficientnet_b0": {
+      "hyperparameters": {
+        "data_otimizacao": "2026-08-18 15:34:54",
+        "learning_rate": 0.00017524101118128148,
+        "weight_decay": 6.251373574521755e-05,
+        "batch_size": 16,
+        "focal_gamma": 1.919620553005128,
+        "aug_flip_prob": 0.42126199479220056,
+        "aug_rotate_deg": 135,
+        "aug_translate": 0.14241381703220687,
+        "aug_scale_min": 0.8635724593808758,
+        "jitter_brightness": 0.03263634376980919,
+        "jitter_contrast": 0.04136219873582489,
+        "best_f1_score_otimizacao": 0.9284080765473172
+      },
+      "recorded_metrics": {
+        "best_val_f1": 0.9172520032185664,
+        "test_accuracy": 0.8864468864468864,
+        "test_f1": 0.8417912654017071,
+        "test_f1_ci_lower": 0.8142472345354413,
+        "test_f1_ci_upper": 0.867324939488762,
+        "macro_auc": 0.9651818767072111,
+        "hsil_erro_fatal_nilm": 36,
+        "hsil_erro_grave_lsil": 9
+      }
+    },
+    "vit_b16": {
+      "hyperparameters": {
+        "data_otimizacao": "2026-08-18 16:20:28",
+        "learning_rate": 3.9913058785616805e-05,
+        "weight_decay": 0.000133112160807369,
+        "batch_size": 16,
+        "focal_gamma": 1.919620553005128,
+        "aug_flip_prob": 0.42126199479220056,
+        "aug_rotate_deg": 135,
+        "aug_translate": 0.14241381703220687,
+        "aug_scale_min": 0.8635724593808758,
+        "jitter_brightness": 0.03263634376980919,
+        "jitter_contrast": 0.04136219873582489,
+        "best_f1_score_otimizacao": 0.9321738253680177
+      },
+      "recorded_metrics": {
+        "best_val_f1": 0.9125351109108933,
+        "test_accuracy": 0.902014652014652,
+        "test_f1": 0.8687020123014232,
+        "test_f1_ci_lower": 0.8427317419337877,
+        "test_f1_ci_upper": 0.8920808514314583,
+        "macro_auc": 0.9776261419222138,
+        "hsil_erro_fatal_nilm": 13,
+        "hsil_erro_grave_lsil": 17
+      }
+    }
+  }
+}

@@ -1,3 +1,5 @@
+"""Atalho para ``cervicalassist.stacking.cli``; ver ``--help``."""
+
 import sys
 
 from cervicalassist.stacking.cli import main
