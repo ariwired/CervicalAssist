@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cervicalassist"
-version = "0.1.0"
+version = "0.2.0"
 description = "Sistema explicável de apoio à triagem citológica cervical"
 requires-python = ">=3.10"
 dependencies = [
@@ -23,11 +23,12 @@ dependencies = [
 
 [project.optional-dependencies]
 app = ["streamlit>=1.50"]
-research = ["optuna", "python-dotenv", "tqdm", "seaborn"]
+research = ["optuna", "python-dotenv", "tqdm", "seaborn", "tabulate>=0.9"]
 dev = ["pytest"]
 
 [project.scripts]
 cervicalassist-rebuild-meta = "cervicalassist.stacking.cli:main"
+cervicalassist-evaluate = "cervicalassist.evaluation.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

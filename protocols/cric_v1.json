@@ -1,0 +1,50 @@
+{
+  "protocol_version": "cric-v1",
+  "description": "Avaliação técnica externa dos quatro classificadores congelados (ResNet50, EfficientNet-B0, ViT-B/16 e stacking) nas mesmas células da base CRIC Cervix.",
+  "ethics_clearance": {
+    "confirmed": false,
+    "reference": null,
+    "date": null,
+    "note": "Preencher somente após a verificação do enquadramento com a orientação e o CEP (Res. CNS 510/2016; Lei 14.874/2024). Sem isso, o comando run recusa a execução."
+  },
+  "dataset": {
+    "name": "CRIC Cervix (citologia convencional)",
+    "citation": "Rezende et al., 2021, Scientific Data 8:151",
+    "license": "CC BY 4.0",
+    "annotations_csv": null,
+    "images_dir": null
+  },
+  "columns": {
+    "image": "image_filename",
+    "image_id": "image_id",
+    "cell_id": "cell_id",
+    "label": "bethesda_system",
+    "x": "nucleus_x",
+    "y": "nucleus_y"
+  },
+  "label_mapping": {
+    "Negative for intraepithelial lesion": "NILM",
+    "LSIL": "LSIL",
+    "HSIL": "HSIL"
+  },
+  "secondary_labels": ["ASC-US", "ASC-H", "SCC"],
+  "crop": {
+    "size_px": null,
+    "border_policy": null,
+    "options": "border_policy ∈ {shift_inside, pad_reflect, exclude}"
+  },
+  "preprocessing_profile": null,
+  "preprocessing_note": "Escolher entre os perfis existentes no manifest (sipakmed: clipLimit 2,0; herlev: clipLimit 1,0) e justificar antes do congelamento. Nenhum perfil novo é criado, para não alterar o pré-processamento.",
+  "primary_endpoint": "recall_HSIL (H1: stacking não inferior ao melhor modelo isolado)",
+  "metrics": ["accuracy", "precision, recall e F1 por classe", "macro_f1", "matriz de confusão"],
+  "bootstrap": {
+    "iterations": 2000,
+    "seed": 42,
+    "unit": "image_id (células da mesma imagem não são independentes)"
+  },
+  "mcnemar": {
+    "variant": "p_chi2_cc",
+    "correction": "holm (6 pares)"
+  },
+  "notes": "Antes do congelamento, rode o comando check: ele lista as colunas e os rótulos presentes no CSV, sem executar nenhum modelo. Se os nomes de coluna ou de rótulo do arquivo baixado diferirem dos acima, ajuste columns e label_mapping."
+}
