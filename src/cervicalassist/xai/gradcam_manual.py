@@ -1,3 +1,10 @@
+"""Grad-CAM implementado com *hooks* para as redes convolucionais.
+
+As camadas-alvo foram herdadas da IC: ``layer4[-1].conv3`` na ResNet50 e
+``features[-1][0]`` na EfficientNet-B0. Ambas produzem mapas 7×7, depois
+interpolados para 224×224.
+"""
+
 from __future__ import annotations
 
 import cv2
@@ -10,6 +17,18 @@ from .overlay import overlay_jet
 
 
 class GradCAMManual:
+    """Grad-CAM de Selvaraju et al. (2017) por *hooks* de *forward* e *backward*.
+
+    Mantém a interface em português usada pelo código da IC.
+
+    Args:
+        model: ResNet50 ou EfficientNet-B0 do ``torchvision``.
+        nome_modelo: ``"resnet50"`` ou ``"efficientnet"``.
+
+    Raises:
+        ValueError: Para qualquer outra arquitetura.
+    """
+
     def __init__(self, model, nome_modelo="resnet50"):
         self.model = model
         self.nome_modelo = nome_modelo
@@ -32,10 +51,20 @@ class GradCAMManual:
         )
 
     def remover_hooks(self):
+        """Remove os *hooks* registrados; deve ser chamado ao fim do uso."""
         for handle in self._hook_handles:
             handle.remove()
 
     def gerar_mapa(self, input_tensor, target_class):
+        """Calcula o mapa Grad-CAM na resolução da camada-alvo.
+
+        Args:
+            input_tensor: Entrada normalizada ``(1, 3, H, W)``.
+            target_class: Índice da classe explicada.
+
+        Returns:
+            ``np.ndarray`` 2D normalizado para ``[0, 1]``.
+        """
         self.model.eval()
         input_tensor = input_tensor.requires_grad_(True)
         logits = self.model(input_tensor)
@@ -47,6 +76,12 @@ class GradCAMManual:
 
 
 class ManualGradCAMExplainer(Explainer):
+    """Adapta ``GradCAMManual`` ao contrato ``Explainer``.
+
+    Args:
+        arch_key: ``"resnet50"`` ou ``"efficientnet"``.
+    """
+
     method = "GradCAMManual"
 
     LAYERS = {
@@ -58,6 +93,7 @@ class ManualGradCAMExplainer(Explainer):
         self.arch_key = arch_key
 
     def explain(self, model, tensor_batch, model_input_rgb, target_idx, cfg):
+        """Ver ``Explainer.explain``. Os *hooks* são removidos mesmo em caso de erro."""
         size = model_input_rgb.shape[0]
         cam = GradCAMManual(model, self.arch_key)
         try:
@@ -70,4 +106,5 @@ class ManualGradCAMExplainer(Explainer):
         return heatmap, overlay_jet(model_input_rgb, mapa)
 
     def target_layers(self, cfg):
+        """Ver ``Explainer.target_layers``."""
         return [self.LAYERS[self.arch_key]]

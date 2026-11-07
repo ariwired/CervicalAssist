@@ -1,3 +1,5 @@
+"""Execução de um modelo-base e validação das probabilidades."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -11,6 +13,20 @@ PROBABILITY_SUM_TOLERANCE = 1e-4
 
 
 def predict_probabilities(model: LoadedModel, batch: torch.Tensor, n_classes: int) -> np.ndarray:
+    """Aplica o modelo e converte os *logits* em probabilidades.
+
+    Args:
+        model: Modelo-base carregado.
+        batch: Entrada ``(1, 3, H, W)`` no dispositivo do modelo.
+        n_classes: Número esperado de classes.
+
+    Returns:
+        Vetor ``float64`` de ``n_classes`` probabilidades na ordem canônica.
+
+    Raises:
+        InferenceError: Se a saída tiver forma inesperada, valores não finitos
+            ou soma diferente de 1.
+    """
     with torch.no_grad():
         logits = model.module(batch)
     if logits.ndim != 2 or tuple(logits.shape) != (1, n_classes):

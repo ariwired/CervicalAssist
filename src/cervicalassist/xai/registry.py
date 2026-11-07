@@ -1,3 +1,5 @@
+"""Seleção do explicador por arquitetura e normalização de erros de Grad-CAM."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -14,8 +16,15 @@ EXPLAINERS: dict[str, Explainer] = {
     "vit": ViTGradCAMExplainer(),
 }
 
+VISUALIZATION_NOTES = {
+    "resnet50": "mapa 7×7 de uma camada, interpolado",
+    "efficientnet": "mapa 7×7 de uma camada, interpolado",
+    "vit": "média de 3 camadas, eigen_smooth e suavização gaussiana σ=6 (só visual)",
+}
+
 
 def describe_target_layers(arch_key: str, cfg: dict) -> list[str]:
+    """Camadas usadas pelo explicador de ``arch_key`` (lista vazia se não houver)."""
     explainer = EXPLAINERS.get(arch_key)
     return explainer.target_layers(cfg) if explainer else []
 
@@ -28,6 +37,24 @@ def generate_gradcam(
     target_idx: int,
     cfg: dict | None = None,
 ) -> dict:
+    """Gera o Grad-CAM de um modelo-base para a classe ``target_idx``.
+
+    Args:
+        arch_key: Chave da arquitetura.
+        model: Rede em modo ``eval``.
+        tensor_batch: Entrada normalizada ``(1, 3, H, W)``.
+        model_input_rgb: Entrada em ``uint8`` RGB, fundo da sobreposição.
+        target_idx: Índice da classe explicada.
+        cfg: Bloco ``gradcam`` do manifest.
+
+    Returns:
+        Dicionário com ``heatmap``, ``overlay``, ``method``, ``target_layers``
+        e ``visualization_note``.
+
+    Raises:
+        XAIError: Para arquitetura sem explicador, dependência ausente ou
+            qualquer falha durante o cálculo.
+    """
     cfg = cfg or {}
     explainer = EXPLAINERS.get(arch_key)
     try:
@@ -49,4 +76,5 @@ def generate_gradcam(
         "overlay": np.asarray(overlay, dtype=np.uint8),
         "method": explainer.method,
         "target_layers": explainer.target_layers(cfg),
+        "visualization_note": VISUALIZATION_NOTES.get(arch_key, ""),
     }
