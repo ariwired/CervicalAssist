@@ -1,271 +1,264 @@
-import os
+"""Análise de erros da IC: falsos negativos de HSIL, bootstrap, McNemar e Grad-CAM dos erros.
+
+Funções históricas, mantidas para documentar como os números da IC foram
+obtidos. O bootstrap aqui reamostra células de forma independente (i.i.d.);
+para os relatórios do TCC use ``cervicalassist.evaluation``, que reamostra
+por imagem de origem e aplica correção de Holm.
+
+Os diretórios de saída são argumentos explícitos; importar o módulo não cria
+pastas.
+"""
+
+from __future__ import annotations
+
 import json
+import os
+
+import cv2
+import matplotlib
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import matplotlib
+from PIL import Image
+from scipy.stats import chi2
+from sklearn.metrics import confusion_matrix, f1_score
+from torchvision import transforms
 
 from cervicalassist.vision.transforms import PadToSquare
 from cervicalassist.xai.gradcam_manual import GradCAMManual
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import torch
-import torch.nn.functional as F
-from PIL import Image
-from torchvision import transforms
-from scipy.stats import chi2
-from sklearn.metrics import f1_score, recall_score, classification_report, confusion_matrix
-import cv2
 
-os.makedirs("results/figures/erros", exist_ok=True)
-os.makedirs("results/predictions/erros", exist_ok=True)
+matplotlib.use("Agg")
+
+DIR_PREDICOES = "results/predictions"
+DIR_FIGURAS_ERROS = "results/figures/erros"
+DIR_PREDICOES_ERROS = "results/predictions/erros"
+IMG_SIZE = 224
+_MEAN = (0.485, 0.456, 0.406)
+_STD = (0.229, 0.224, 0.225)
+
+_GEOMETRIA = transforms.Compose([PadToSquare(), transforms.Resize((IMG_SIZE, IMG_SIZE), antialias=True)])
+_PARA_TENSOR = transforms.Compose([transforms.ToTensor(), transforms.Normalize(_MEAN, _STD)])
+
 
 def bootstrap_ci(calcular_metrica, n_amostras: int, n_iteracoes: int = 2000, seed: int = 42) -> tuple[float, float]:
+    """IC95% por bootstrap percentil com reamostragem i.i.d. de índices.
+
+    Args:
+        calcular_metrica: Função que recebe índices (com reposição) e devolve
+            a métrica, ou ``None`` para descartar a réplica.
+        n_amostras: Tamanho da amostra.
+        n_iteracoes: Número de réplicas.
+        seed: Semente.
+
+    Returns:
+        ``(percentil 2,5, percentil 97,5)``.
+    """
     rng = np.random.default_rng(seed)
     distribuicao = []
-
-    for i in range(n_iteracoes):
-        idx = rng.integers(0, n_amostras, size=n_amostras)
-        valor = calcular_metrica(idx)
+    for _ in range(n_iteracoes):
+        valor = calcular_metrica(rng.integers(0, n_amostras, size=n_amostras))
         if valor is not None:
             distribuicao.append(valor)
-
     return float(np.percentile(distribuicao, 2.5)), float(np.percentile(distribuicao, 97.5))
 
-_MEAN = np.array([0.485, 0.456, 0.406])
-_STD  = np.array([0.229, 0.224, 0.225])
-
-IMG_SIZE = 224
-
-_VAL_TRANSFORM = transforms.Compose([
-    PadToSquare(),
-    transforms.Resize((IMG_SIZE, IMG_SIZE), antialias=True),
-    transforms.ToTensor(),
-    transforms.Normalize(_MEAN.tolist(), _STD.tolist())
-])
 
 def sobrepor_heatmap(img_np, heatmap, colormap="jet"):
-    cmap = plt.get_cmap(colormap)
-    heatmap_colored = cmap(heatmap)[:, :, :3]
-    heatmap_colored = (heatmap_colored * 255).astype(np.uint8)
+    """Mistura 50/50 um mapa colorido à imagem; ambos em ``[0, 1]``."""
+    heatmap_colored = (plt.get_cmap(colormap)(heatmap)[:, :, :3] * 255).astype(np.uint8)
     img_uint8 = (img_np * 255).astype(np.uint8)
     heatmap_colored = cv2.resize(heatmap_colored, (img_uint8.shape[1], img_uint8.shape[0]))
-    overlay = cv2.addWeighted(img_uint8, 0.5, heatmap_colored, 0.5, 0)
-    return overlay / 255.0
+    return cv2.addWeighted(img_uint8, 0.5, heatmap_colored, 0.5, 0) / 255.0
 
-def extrair_falsos_negativos(nome_modelo: str, split: str = "test", classe_positiva: str = "HSIL", salvar_csv: bool = True) -> pd.DataFrame:
-    path_json = f"results/predictions/{nome_modelo}_previsoes_{split}.json"
 
-    with open(path_json) as f:
+def extrair_falsos_negativos(nome_modelo: str, split: str = "test", classe_positiva: str = "HSIL",
+                             salvar_csv: bool = True, dir_predicoes: str = DIR_PREDICOES,
+                             dir_saida: str = DIR_PREDICOES_ERROS) -> pd.DataFrame:
+    """Lista as amostras de ``classe_positiva`` que o modelo não reconheceu.
+
+    Returns:
+        DataFrame com caminho, rótulos, confiança, probabilidades e entropia.
+    """
+    with open(os.path.join(dir_predicoes, f"{nome_modelo}_previsoes_{split}.json")) as f:
         predicoes = json.load(f)
-
     fn_list = []
     for reg in predicoes:
-        if (reg["true_label"] == classe_positiva and
-                reg["predicted_label"] != classe_positiva):
+        if reg["true_label"] == classe_positiva and reg["predicted_label"] != classe_positiva:
             probs = np.array(reg["all_probs"])
-            entropia = -np.sum(probs * np.log(probs + 1e-9))
             fn_list.append({
                 "filepath": reg.get("filepath", "N/A"),
                 "true_label": reg["true_label"],
                 "predicted_label": reg["predicted_label"],
                 "confidence": reg["confidence"],
                 "all_probs": reg["all_probs"],
-                "entropia": float(entropia)
+                "entropia": float(-np.sum(probs * np.log(probs + 1e-9))),
             })
-
     df_fn = pd.DataFrame(fn_list)
-    total_positivos = sum(1 for r in predicoes if r['true_label']==classe_positiva)
-    print(f"[{nome_modelo.upper()}] Falsos negativos de '{classe_positiva}': {len(df_fn)} / {total_positivos}")
-
+    total = sum(1 for r in predicoes if r['true_label'] == classe_positiva)
+    print(f"[{nome_modelo.upper()}] Falsos negativos de '{classe_positiva}': {len(df_fn)} / {total}")
     if salvar_csv and not df_fn.empty:
-        csv_path = f"results/predictions/erros/fn_{classe_positiva}_{nome_modelo}_{split}.csv"
-        df_fn.to_csv(csv_path, index=False)
+        os.makedirs(dir_saida, exist_ok=True)
+        df_fn.to_csv(os.path.join(dir_saida, f"fn_{classe_positiva}_{nome_modelo}_{split}.csv"), index=False)
     return df_fn
 
-def analisar_padroes_fn(df_fn: pd.DataFrame, nome_modelo: str, classe_positiva: str = "HSIL") -> None:
+
+def analisar_padroes_fn(df_fn: pd.DataFrame, nome_modelo: str, classe_positiva: str = "HSIL",
+                        dir_saida: str = DIR_FIGURAS_ERROS) -> None:
+    """Histograma de confiança, de entropia e destino dos falsos negativos."""
     if df_fn.empty:
         return
-
     fig, axes = plt.subplots(1, 3, figsize=(15, 4))
-    fig.suptitle(f"Padrões nos Falsos Negativos de {classe_positiva} — {nome_modelo.upper()}", fontsize=13, fontweight="bold")
-
+    fig.suptitle(f"Padrões nos Falsos Negativos de {classe_positiva} — {nome_modelo.upper()}",
+                 fontsize=13, fontweight="bold")
     axes[0].hist(df_fn["confidence"], bins=20, color="steelblue", edgecolor="white", linewidth=0.5)
     axes[0].set_title("Confiança do Modelo (na classe errada)")
-    axes[0].axvline(df_fn["confidence"].median(), color="red", linestyle="--", label=f"Mediana: {df_fn['confidence'].median():.2f}")
+    axes[0].axvline(df_fn["confidence"].median(), color="red", linestyle="--",
+                    label=f"Mediana: {df_fn['confidence'].median():.2f}")
     axes[0].legend(fontsize=8)
-
     axes[1].hist(df_fn["entropia"], bins=20, color="darkorange", edgecolor="white", linewidth=0.5)
     axes[1].set_title("Entropia das Predições")
-    axes[1].axvline(df_fn["entropia"].mean(), color="red", linestyle="--", label=f"Média: {df_fn['entropia'].mean():.3f}")
+    axes[1].axvline(df_fn["entropia"].mean(), color="red", linestyle="--",
+                    label=f"Média: {df_fn['entropia'].mean():.3f}")
     axes[1].legend(fontsize=8)
-
-    contagem_pred = df_fn["predicted_label"].value_counts()
-    axes[2].bar(contagem_pred.index, contagem_pred.values, color=["#F39C12", "#2ECC71"][:len(contagem_pred)])
+    contagem = df_fn["predicted_label"].value_counts()
+    axes[2].bar(contagem.index, contagem.values, color=["#F39C12", "#2ECC71"][:len(contagem)])
     axes[2].set_title(f"FNs de {classe_positiva} classificados como…")
-    
     plt.tight_layout()
-    plt.savefig(f"results/figures/erros/padroes_fn_{classe_positiva}_{nome_modelo}.png", dpi=200, bbox_inches="tight")
+    os.makedirs(dir_saida, exist_ok=True)
+    plt.savefig(os.path.join(dir_saida, f"padroes_fn_{classe_positiva}_{nome_modelo}.png"), dpi=200,
+                bbox_inches="tight")
     plt.close()
 
+
 def teste_mcnemar(y_true, pred_a, pred_b, nome_a, nome_b):
+    """McNemar com correção de continuidade (versão da IC, sem correção múltipla)."""
     y_true, pred_a, pred_b = np.array(y_true), np.array(pred_a), np.array(pred_b)
-    acerto_a, acerto_b = (pred_a == y_true), (pred_b == y_true)
-
-    n01 = int(np.sum( acerto_a & ~acerto_b))
-    n10 = int(np.sum(~acerto_a &  acerto_b))
-
-    if (n01 + n10) == 0:
+    acerto_a, acerto_b = pred_a == y_true, pred_b == y_true
+    n01 = int(np.sum(acerto_a & ~acerto_b))
+    n10 = int(np.sum(~acerto_a & acerto_b))
+    if n01 + n10 == 0:
         p_valor = 1.0
     else:
-        estatistica = (abs(n01 - n10) - 1) ** 2 / (n01 + n10)
-        p_valor = 1 - chi2.cdf(estatistica, df=1)
-
+        p_valor = 1 - chi2.cdf((abs(n01 - n10) - 1) ** 2 / (n01 + n10), df=1)
     print(f"McNemar ({nome_a} vs {nome_b}): p-valor = {p_valor:.4f}")
     return {"par": f"{nome_a} vs {nome_b}", "p_valor": float(p_valor), "n01_A_melhor": n01, "n10_B_melhor": n10}
 
-def comparar_todos_modelos_mcnemar(split="test", modelos=["resnet50", "efficientnet", "vit"]):
-    preds = {}
-    y_true = None
+
+def comparar_todos_modelos_mcnemar(split="test", modelos=("resnet50", "efficientnet", "vit"),
+                                   dir_predicoes: str = DIR_PREDICOES, dir_saida: str = DIR_PREDICOES_ERROS):
+    """McNemar entre todos os pares de modelos-base; grava ``mcnemar.csv``."""
+    preds, y_true = {}, None
     for m in modelos:
-        with open(f"results/predictions/{m}_previsoes_{split}.json") as f:
+        with open(os.path.join(dir_predicoes, f"{m}_previsoes_{split}.json")) as f:
             data = json.load(f)
-            preds[m] = [d["predicted_label"] for d in data]
-
-        if y_true is None: y_true = [d["true_label"] for d in data]
-
-    disp = list(preds.keys())
-    res = []
-    for i in range(len(disp)):
-        for j in range(i + 1, len(disp)):
-            res.append(teste_mcnemar(y_true, preds[disp[i]], preds[disp[j]], disp[i], disp[j]))
-    
+        preds[m] = [d["predicted_label"] for d in data]
+        if y_true is None:
+            y_true = [d["true_label"] for d in data]
+    nomes = list(preds)
+    res = [teste_mcnemar(y_true, preds[nomes[i]], preds[nomes[j]], nomes[i], nomes[j])
+           for i in range(len(nomes)) for j in range(i + 1, len(nomes))]
     df = pd.DataFrame(res)
-    df.to_csv("results/predictions/erros/mcnemar.csv", index=False)
+    os.makedirs(dir_saida, exist_ok=True)
+    df.to_csv(os.path.join(dir_saida, "mcnemar.csv"), index=False)
     return df
 
-def bootstrap_intervalo_confianca(y_true, y_pred, n_iteracoes=2000, seed=42):
-    y_true = np.array(y_true)
-    y_pred = np.array(y_pred)
-    n = len(y_true)
 
-    unique_labels = sorted(set(y_true))
-    if y_true.dtype.kind in ('U', 'O'):   
-        hsil_label, lsil_label = 'HSIL', 'LSIL'
-    else:
-        hsil_label, lsil_label = 0, 1
+def bootstrap_intervalo_confianca(y_true, y_pred, n_iteracoes=2000, seed=42):
+    """IC95% i.i.d. do F1 macro e do *recall screening* de HSIL (HSIL→HSIL ou LSIL)."""
+    y_true, y_pred = np.array(y_true), np.array(y_pred)
+    n = len(y_true)
+    hsil, lsil = ('HSIL', 'LSIL') if y_true.dtype.kind in ('U', 'O') else (0, 1)
 
     def _f1_macro(idx):
         return f1_score(y_true[idx], y_pred[idx], average="macro", zero_division=0)
 
-    def _hsil_recall_screening(idx):
+    def _screening(idx):
         yt, yp = y_true[idx], y_pred[idx]
-        mask_hsil = (yt == hsil_label)
-        if not np.any(mask_hsil):
+        mask = yt == hsil
+        if not np.any(mask):
             return None
-        
-        corretos = np.sum((yp[mask_hsil] == hsil_label) | (yp[mask_hsil] == lsil_label))
-        return float(corretos / np.sum(mask_hsil))
+        return float(np.sum((yp[mask] == hsil) | (yp[mask] == lsil)) / np.sum(mask))
 
     f1_li, f1_ls = bootstrap_ci(_f1_macro, n, n_iteracoes, seed)
-    scr_li, scr_ls = bootstrap_ci(_hsil_recall_screening, n, n_iteracoes, seed)
-
-    f1_estimativa = f1_score(y_true, y_pred, average="macro", zero_division=0)
-    
-    mask_hsil_full = (y_true == hsil_label)
-    corretos_full = np.sum((y_pred[mask_hsil_full] == hsil_label) | (y_pred[mask_hsil_full] == lsil_label))
-    scr_estimativa = corretos_full / np.sum(mask_hsil_full) if np.sum(mask_hsil_full) > 0 else 0.0
-
+    scr_li, scr_ls = bootstrap_ci(_screening, n, n_iteracoes, seed)
+    mask = y_true == hsil
+    scr = np.sum((y_pred[mask] == hsil) | (y_pred[mask] == lsil)) / np.sum(mask) if mask.any() else 0.0
     return {
-        "f1_macro": {
-            "estimativa": float(f1_estimativa), "li": f1_li, "ls": f1_ls
-        },
-        "hsil_screening": {
-            "estimativa": float(scr_estimativa), "li": scr_li, "ls": scr_ls
-        }
+        "f1_macro": {"estimativa": float(_f1_macro(np.arange(n))), "li": f1_li, "ls": f1_ls},
+        "hsil_screening": {"estimativa": float(scr), "li": scr_li, "ls": scr_ls},
     }
+
 
 def calcular_metricas_clinicas(y_true, y_pred, class_names):
-    y_true = np.array(y_true)
-    y_pred = np.array(y_pred)
-    
-    hsil_idx = class_names.index('HSIL')
-    lsil_idx = class_names.index('LSIL')
-    nilm_idx = class_names.index('NILM')
-
-    cm = confusion_matrix(y_true, y_pred)
-    
-    hsil_correto = cm[hsil_idx, hsil_idx]
-    hsil_lsil = cm[hsil_idx, lsil_idx]
-    hsil_nilm = cm[hsil_idx, nilm_idx]
-    total_hsil = cm[hsil_idx].sum()
-
-    recall_strict = hsil_correto / total_hsil if total_hsil > 0 else 0.0
-    recall_screening = (hsil_correto + hsil_lsil) / total_hsil if total_hsil > 0 else 0.0
-
-    print(f"\n[CLÍNICO — RASTREAMENTO HSIL]")
+    """Recall estrito e de rastreamento de HSIL e contagem de HSIL→LSIL/NILM."""
+    cm = confusion_matrix(np.array(y_true), np.array(y_pred))
+    h, lsil, nilm = (class_names.index(c) for c in ('HSIL', 'LSIL', 'NILM'))
+    total = cm[h].sum()
+    recall_strict = cm[h, h] / total if total > 0 else 0.0
+    recall_screening = (cm[h, h] + cm[h, lsil]) / total if total > 0 else 0.0
+    print("\n[RASTREAMENTO HSIL]")
     print(f"  Recall Estrito (HSIL→HSIL): {recall_strict:.4f}")
-    print(f"  Recall Screening (Anomalia detectada): {recall_screening:.4f}")
-    print(f"  Erros Graves (HSIL→LSIL - Acompanhamento): {hsil_lsil}")
-    print(f"  Erros Fatais (HSIL→NILM - Falso Negativo): {hsil_nilm}")
+    print(f"  Recall Screening (HSIL→HSIL ou LSIL): {recall_screening:.4f}")
+    print(f"  HSIL→LSIL: {cm[h, lsil]}")
+    print(f"  HSIL→NILM (falso negativo): {cm[h, nilm]}")
+    return {'recall_strict': float(recall_strict), 'recall_screening': float(recall_screening),
+            'hsil_lsil': int(cm[h, lsil]), 'hsil_nilm': int(cm[h, nilm])}
 
-    return {
-        'recall_strict': float(recall_strict),
-        'recall_screening': float(recall_screening),
-        'hsil_lsil': int(hsil_lsil),
-        'hsil_nilm': int(hsil_nilm)
-    }
 
-def delong_auc_ci(y_true, y_probs, class_names, n_bootstrap=2000, seed=42):
+def bootstrap_auc_ci(y_true, y_probs, class_names, n_bootstrap=2000, seed=42):
+    """IC95% da AUC macro (um-contra-todos) por bootstrap i.i.d.
+
+    Não é o método de DeLong: o intervalo é obtido por reamostragem.
+    Réplicas sem todas as classes são descartadas.
+    """
     from sklearn.metrics import roc_auc_score
 
-    y_true_np = np.array(y_true)
-    y_probs_np = np.array(y_probs)
-    n = len(y_true)
+    y_true_np, y_probs_np = np.array(y_true), np.array(y_probs)
 
     def _auc_macro(idx):
         if len(np.unique(y_true_np[idx])) < len(class_names):
             return None
-        
         return roc_auc_score(y_true_np[idx], y_probs_np[idx], multi_class='ovr', average='macro')
 
-    auc_li, auc_ls = bootstrap_ci(_auc_macro, n, n_bootstrap, seed)
-    auc_macro = roc_auc_score(y_true, y_probs, multi_class='ovr', average='macro')
-
-    return {
-        'estimativa': float(auc_macro),
-        'li': auc_li,
-        'ls': auc_ls
-    }
+    li, ls = bootstrap_ci(_auc_macro, len(y_true_np), n_bootstrap, seed)
+    return {'estimativa': float(roc_auc_score(y_true, y_probs, multi_class='ovr', average='macro')), 'li': li, 'ls': ls}
 
 
-def gerar_grad_cam_fn(df_fn, model, nome_modelo, device, class_names, n=8):
-    if df_fn.empty or nome_modelo == "vit": return
-    print(f"\n[XAI - {nome_modelo.upper()}] Extraindo mapas de atenção para os {n} Falsos Negativos de maior confiança.")
-    df_amostra = df_fn.nlargest(n, "confidence")
+def gerar_grad_cam_fn(df_fn, model, nome_modelo, device, class_names, n=8, dir_saida: str = DIR_FIGURAS_ERROS):
+    """Grad-CAM dos ``n`` falsos negativos de maior confiança (apenas CNNs).
+
+    O mapa é sobreposto à mesma imagem que entrou no modelo (com padding por
+    reflexão e redimensionada), o que mantém o alinhamento em imagens não
+    quadradas.
+    """
+    if df_fn.empty or nome_modelo == "vit":
+        return
+    print(f"\n[XAI - {nome_modelo.upper()}] Grad-CAM dos {n} falsos negativos de maior confiança.")
+    os.makedirs(dir_saida, exist_ok=True)
     gcam = GradCAMManual(model.to(device), nome_modelo)
+    try:
+        for i, row in df_fn.nlargest(n, "confidence").iterrows():
+            entrada = _GEOMETRIA(Image.open(row["filepath"]).convert("RGB"))
+            tensor = _PARA_TENSOR(entrada).unsqueeze(0).to(device)
+            mapa = gcam.gerar_mapa(tensor, class_names.index(row["predicted_label"]))
+            plt.imshow(sobrepor_heatmap(np.asarray(entrada) / 255.0, mapa))
+            plt.title(f"True: {row['true_label']} | Pred: {row['predicted_label']}\nConf: {row['confidence']:.2f}")
+            plt.axis("off")
+            plt.savefig(os.path.join(dir_saida, f"fn_{nome_modelo}_{i}.png"), bbox_inches='tight')
+            plt.close()
+    finally:
+        gcam.remover_hooks()
 
-    for i, row in df_amostra.iterrows():
-        img = Image.open(row["filepath"]).convert("RGB")
-        tensor = _VAL_TRANSFORM(img).unsqueeze(0).to(device)
-        mapa = gcam.gerar_mapa(tensor, class_names.index(row["predicted_label"]))
-            
-        overlay = sobrepor_heatmap(np.array(img.resize((IMG_SIZE, IMG_SIZE)))/255.0, mapa)
-        plt.imshow(overlay)
-        plt.title(f"True: {row['true_label']} | Pred: {row['predicted_label']}\nConf: {row['confidence']:.2f}")
-        plt.axis("off")
-        plt.savefig(f"results/figures/erros/fn_{nome_modelo}_{i}.png", bbox_inches='tight')
-        plt.close()
 
-    gcam.remover_hooks()
+def main():
+    """Falsos negativos e padrões por modelo, seguidos do McNemar entre modelos-base."""
+    for m in ("resnet50", "efficientnet", "vit"):
+        try:
+            analisar_padroes_fn(extrair_falsos_negativos(m), m)
+        except FileNotFoundError as exc:
+            print(f"[{m}] predições ausentes: {exc}")
+    comparar_todos_modelos_mcnemar()
+    print(f"Análise concluída. Verifique {DIR_FIGURAS_ERROS}/")
+
 
 if __name__ == "__main__":
-    modelos = ["resnet50", "efficientnet", "vit"]
-    for m in modelos:
-        try:
-            df_fn = extrair_falsos_negativos(m)
-            analisar_padroes_fn(df_fn, m)
-        except Exception as e:
-            pass
-            
-    comparar_todos_modelos_mcnemar()
-    print("Análise concluída. Verifique a pasta results/figures/erros/")
+    main()

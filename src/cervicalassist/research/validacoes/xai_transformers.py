@@ -1,96 +1,107 @@
+"""Grad-CAM do ViT-B/16 e fidelidade ROAD (IC).
+
+``validar_xai_vit`` gera a figura de Grad-CAM e calcula o ROAD (Rong et al.,
+2022) em uma amostra estratificada que prioriza erros de HSIL. Os padrões de
+camadas, ``eigen_smooth`` e suavização gaussiana são os mesmos usados pela
+interface do CervicalAssist. A suavização afeta apenas a figura; o ROAD usa
+o mapa sem suavização.
+
+Nenhuma saída do ROAD foi preservada pela IC, de modo que nenhuma afirmação
+quantitativa de fidelidade deve ser feita sem reexecutar estas funções.
+"""
+
+from __future__ import annotations
+
 import os
+from dataclasses import dataclass, field
+
+import matplotlib
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import torch
 import torch.nn.functional as F
-from torch.utils.data import DataLoader
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from scipy.ndimage import gaussian_filter
-
 from pytorch_grad_cam import GradCAM
+from pytorch_grad_cam.metrics.road import ROADLeastRelevantFirst, ROADMostRelevantFirst
 from pytorch_grad_cam.utils.image import show_cam_on_image
 from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
+from scipy.ndimage import gaussian_filter
+from torch.utils.data import DataLoader
+
 from cervicalassist.xai.vit_gradcam import reshape_vit_patches
 
-from pytorch_grad_cam.metrics.road import ROADMostRelevantFirst, ROADLeastRelevantFirst
+matplotlib.use("Agg")
 
-os.makedirs("results/figures/xai", exist_ok=True)
-from dataclasses import dataclass, field
+DIR_FIGURAS_XAI = "results/figures/xai"
+_MEAN = np.array([0.485, 0.456, 0.406])
+_STD = np.array([0.229, 0.224, 0.225])
 
 
 @dataclass
 class RoadFidelityScores:
+    """Escores ROAD por amostra.
+
+    Attributes:
+        most_relevant: MoRF (remoção dos pixels mais relevantes primeiro);
+            menor é melhor.
+        least_relevant: LeRF (remoção dos menos relevantes primeiro); maior é
+            melhor.
+    """
+
     most_relevant: list[float] = field(default_factory=list)
     least_relevant: list[float] = field(default_factory=list)
 
     def summarise(self) -> None:
-        print("\n" + "=" * 50)
-        print("ROAD Fidelity Evaluation (ViT-B/16 Grad-CAM)")
-        print("=" * 50)
+        """Imprime as médias de MoRF e LeRF."""
+        print("\n" + "=" * 50 + "\nROAD Fidelity Evaluation (ViT-B/16 Grad-CAM)\n" + "=" * 50)
         print(f"  MostRelevantFirst : {np.mean(self.most_relevant):.4f}")
-        print(f"  LeastRelevantFirst : {np.mean(self.least_relevant):.4f}")
+        print(f"  LeastRelevantFirst: {np.mean(self.least_relevant):.4f}")
         print("=" * 50)
 
 
 def _resolver_dataset(dataloader_or_dataset):
-    if isinstance(dataloader_or_dataset, DataLoader):
-        return dataloader_or_dataset.dataset
-    return dataloader_or_dataset
+    return dataloader_or_dataset.dataset if isinstance(dataloader_or_dataset, DataLoader) else dataloader_or_dataset
 
 
-def _selecionar_indices_diversos(model: torch.nn.Module, dataset, device: torch.device, class_names: list, n_amostras: int = 8, seed: int = 42) -> tuple[list, pd.DataFrame]:
+def _selecionar_indices_diversos(model, dataset, device, class_names: list, n_amostras: int = 8,
+                                 seed: int = 42) -> tuple[list, pd.DataFrame]:
+    """Escolhe metade erros (priorizando HSIL verdadeira) e o resto por classe, na confiança mediana.
+
+    Returns:
+        ``(índices escolhidos, tabela com verdadeiro, previsto e confiança de todas as amostras)``.
+    """
     model.eval()
-    loader = DataLoader(dataset, batch_size=32, shuffle=False)
-
     registros = []
-    idx_global = 0
     with torch.no_grad():
-        for imgs, labels in loader:
-            imgs = imgs.to(device)
-            probs = F.softmax(model(imgs), dim=1).cpu()
+        for imgs, labels in DataLoader(dataset, batch_size=32, shuffle=False):
+            probs = F.softmax(model(imgs.to(device)), dim=1).cpu()
             confs, preds = probs.max(dim=1)
             for i in range(imgs.size(0)):
-                registros.append({
-                    "idx": idx_global,
-                    "true": int(labels[i].item()),
-                    "pred": int(preds[i].item()),
-                    "conf": float(confs[i].item()),
-                })
-                idx_global += 1
-
+                registros.append({"idx": len(registros), "true": int(labels[i]), "pred": int(preds[i]),
+                                  "conf": float(confs[i])})
     df = pd.DataFrame(registros)
     df["erro"] = df["true"] != df["pred"]
 
     selecionados = []
-
-    erros = df[df["erro"]].copy()
+    erros = df[df["erro"]].sample(frac=1.0, random_state=seed)
     if not erros.empty:
         if "HSIL" in class_names:
-            hsil_idx = class_names.index("HSIL")
-            erros["prioridade"] = (erros["true"] == hsil_idx).astype(int)
-            erros = erros.sort_values("prioridade", ascending=False)
-        erros = erros.sample(frac=1.0, random_state=seed)
-        erros = erros.sort_values("prioridade", ascending=False) if "prioridade" in erros.columns else erros
-        vagas_erro = max(1, n_amostras // 2)
-        selecionados += erros["idx"].head(vagas_erro).tolist()
+            erros = erros.assign(prioridade=(erros["true"] == class_names.index("HSIL")).astype(int))
+            erros = erros.sort_values("prioridade", ascending=False, kind="stable")
+        selecionados += erros["idx"].head(max(1, n_amostras // 2)).tolist()
 
     restantes = n_amostras - len(selecionados)
-    classes_unicas = sorted(df["true"].unique())
+    classes = sorted(df["true"].unique())
     pool = df[~df["idx"].isin(selecionados)].copy()
     rodada = 0
     while restantes > 0 and not pool.empty and rodada < 10 * max(n_amostras, 1):
-        classe = classes_unicas[rodada % len(classes_unicas)]
-        candidatos = pool[pool["true"] == classe]
+        candidatos = pool[pool["true"] == classes[rodada % len(classes)]]
         if not candidatos.empty:
-            mediana = candidatos["conf"].median()
-            escolhido = (candidatos["conf"] - mediana).abs().idxmin()
+            escolhido = (candidatos["conf"] - candidatos["conf"].median()).abs().idxmin()
             selecionados.append(int(pool.loc[escolhido, "idx"]))
             pool = pool.drop(escolhido)
             restantes -= 1
         rodada += 1
-
     return selecionados, df
 
 
@@ -107,135 +118,107 @@ def validar_xai_vit(
     seed: int = 42,
     sufixo_arquivo: str = "",
     indices: list | None = None,
+    dir_saida: str = DIR_FIGURAS_XAI,
 ) -> RoadFidelityScores:
-    print("\n[XAI - VIT] Gerando mapas de atenção")
-    model.to(device)
-    model.eval()
+    """Gera a figura de Grad-CAM do ViT e calcula o ROAD por amostra.
 
+    Args:
+        model: ViT-B/16 treinado.
+        dataloader_or_dataset: Fonte das amostras (transformação de validação).
+        device: Dispositivo.
+        class_names: Classes na ordem dos índices.
+        n_amostras: Amostras na figura.
+        n_camadas_alvo: Quantas camadas ``ln_1`` finais são agregadas.
+        eigen_smooth: Usa a primeira componente principal das ativações.
+        amostragem_estratificada: Usa ``_selecionar_indices_diversos``; se
+            ``False``, as primeiras ``n_amostras``.
+        suavizar_visual_sigma: Sigma da gaussiana aplicada só à figura.
+        seed: Semente da seleção.
+        sufixo_arquivo: Sufixo do PNG gerado.
+        indices: Índices explícitos, que dispensam a seleção.
+        dir_saida: Pasta da figura.
+
+    Returns:
+        Escores ROAD das amostras.
+    """
+    model.to(device).eval()
     dataset = _resolver_dataset(dataloader_or_dataset)
-
     if indices is None:
-        if amostragem_estratificada:
-            indices, _ = _selecionar_indices_diversos(model, dataset, device, class_names, n_amostras, seed)
-        else:
-            indices = list(range(min(n_amostras, len(dataset))))
+        indices = (_selecionar_indices_diversos(model, dataset, device, class_names, n_amostras, seed)[0]
+                   if amostragem_estratificada else list(range(min(n_amostras, len(dataset)))))
 
     n_camadas_alvo = max(1, min(n_camadas_alvo, len(model.encoder.layers)))
-    target_layers = [model.encoder.layers[-(i + 1)].ln_1 for i in range(n_camadas_alvo)]
-    vit_gradcam = GradCAM(model=model, target_layers=target_layers, reshape_transform=reshape_vit_patches)
-
-    road_first = ROADMostRelevantFirst(percentile=80)
-    road_least = ROADLeastRelevantFirst(percentile=80)
+    vit_gradcam = GradCAM(model=model, target_layers=[model.encoder.layers[-(i + 1)].ln_1 for i in range(n_camadas_alvo)],
+                          reshape_transform=reshape_vit_patches)
+    road_first, road_least = ROADMostRelevantFirst(percentile=80), ROADLeastRelevantFirst(percentile=80)
 
     scores_first, scores_least = [], []
-    n_total = len(indices)
-    fig, axes = plt.subplots(n_total, 3, figsize=(9, 3 * n_total))
-    if n_total == 1:
+    fig, axes = plt.subplots(len(indices), 3, figsize=(9, 3 * len(indices)))
+    if len(indices) == 1:
         axes = axes[None, :]
 
-    for count, idx in enumerate(indices):
+    for linha, idx in enumerate(indices):
         img, label = dataset[idx]
         img_tensor = img.unsqueeze(0).to(device)
-
         with torch.no_grad():
-            probs = F.softmax(model(img_tensor), dim=1)
-            conf, pred_class = probs.max(dim=1)
-            pred_class = pred_class.item()
-            conf = conf.item()
-
+            conf, pred = F.softmax(model(img_tensor), dim=1).max(dim=1)
+        pred_class, conf = pred.item(), conf.item()
         targets = [ClassifierOutputTarget(pred_class)]
-
         with torch.enable_grad():
             model.zero_grad()
             grayscale_cam = vit_gradcam(input_tensor=img_tensor, targets=targets, eigen_smooth=eigen_smooth)
+        scores_first.append(float(road_first(img_tensor, grayscale_cam, targets, model)))
+        scores_least.append(float(road_least(img_tensor, grayscale_cam, targets, model)))
 
-        score_m = road_first(img_tensor, grayscale_cam, targets, model)
-        scores_first.append(float(score_m))
-        score_l = road_least(img_tensor, grayscale_cam, targets, model)
-        scores_least.append(float(score_l))
-
-        pred_label = class_names[pred_class]
-        true_label = class_names[int(label)]
-
-        img_np = img.cpu().numpy().transpose(1, 2, 0)
-        mean = np.array([0.485, 0.456, 0.406])
-        std = np.array([0.229, 0.224, 0.225])
-        img_np = np.clip(std * img_np + mean, 0, 1)
-
+        img_np = np.clip(_STD * img.cpu().numpy().transpose(1, 2, 0) + _MEAN, 0, 1)
         cam_display = grayscale_cam[0].copy()
         if suavizar_visual_sigma > 0:
             cam_display = gaussian_filter(cam_display, sigma=suavizar_visual_sigma)
-            faixa = cam_display.max() - cam_display.min()
-            cam_display = (cam_display - cam_display.min()) / (faixa + 1e-7)
+            cam_display = (cam_display - cam_display.min()) / (cam_display.max() - cam_display.min() + 1e-7)
 
-        visualization = show_cam_on_image(img_np, cam_display, use_rgb=True)
-
+        pred_label, true_label = class_names[pred_class], class_names[int(label)]
         erro = true_label != pred_label
-        cor = "red" if erro else "black"
-        tag_erro = "  [ERRO]" if erro else ""
-
-        axes[count, 0].imshow(img_np)
-        axes[count, 0].set_title(f"T: {true_label} | P: {pred_label} ({conf:.0%}){tag_erro}", color=cor, fontsize=9)
-        axes[count, 0].axis("off")
-
-        axes[count, 1].imshow(cam_display, cmap='jet', vmin=0, vmax=1)
-        axes[count, 1].set_title("Heatmap", color="gray")
-        axes[count, 1].axis("off")
-
-        axes[count, 2].imshow(visualization)
-        axes[count, 2].set_title("Overlay XAI", color="blue")
-        axes[count, 2].axis("off")
+        axes[linha, 0].imshow(img_np)
+        axes[linha, 0].set_title(f"T: {true_label} | P: {pred_label} ({conf:.0%}){'  [ERRO]' if erro else ''}",
+                                 color="red" if erro else "black", fontsize=9)
+        axes[linha, 1].imshow(cam_display, cmap='jet', vmin=0, vmax=1)
+        axes[linha, 1].set_title("Heatmap", color="gray")
+        axes[linha, 2].imshow(show_cam_on_image(img_np, cam_display, use_rgb=True))
+        axes[linha, 2].set_title("Overlay XAI", color="blue")
+        for ax in axes[linha]:
+            ax.axis("off")
 
     plt.tight_layout()
-    caminho = f"results/figures/xai/vit_gradcam{sufixo_arquivo}.png"
+    os.makedirs(dir_saida, exist_ok=True)
+    caminho = os.path.join(dir_saida, f"vit_gradcam{sufixo_arquivo}.png")
     plt.savefig(caminho, dpi=200, bbox_inches='tight')
     plt.close()
 
-    fidelity_scores = RoadFidelityScores(most_relevant=scores_first, least_relevant=scores_least)
-    fidelity_scores.summarise()
-    print(f"-> comparacao salva em: {caminho}")
+    scores = RoadFidelityScores(most_relevant=scores_first, least_relevant=scores_least)
+    scores.summarise()
+    print(f"-> figura salva em: {caminho}")
+    return scores
 
-    return fidelity_scores
 
+def comparar_configuracoes_vit_gradcam(model, dataloader_or_dataset, device, class_names: list,
+                                       n_amostras: int = 8, seed: int = 42) -> tuple[RoadFidelityScores, RoadFidelityScores]:
+    """Compara, nas mesmas amostras, duas configurações de Grad-CAM do ViT pelo ROAD.
 
-def comparar_configuracoes_vit_gradcam(
-    model: torch.nn.Module,
-    dataloader_or_dataset,
-    device: torch.device,
-    class_names: list,
-    n_amostras: int = 8,
-    seed: int = 42,
-) -> tuple[RoadFidelityScores, RoadFidelityScores]:
+    A: só a última camada, sem ``eigen_smooth`` e sem suavização.
+    B: três últimas camadas, ``eigen_smooth`` e suavização (a configuração em uso).
+
+    Returns:
+        ``(escores de A, escores de B)``.
+    """
     dataset = _resolver_dataset(dataloader_or_dataset)
     indices, _ = _selecionar_indices_diversos(model, dataset, device, class_names, n_amostras, seed)
-
-    print(f"\n>>> {len(indices)} amostras selecionadas (estratificadas, com erros quando existem) -- usadas nas DUAS configs abaixo")
-
-    print("\n>>> Config A (ATUAL): 1 camada (ln_1 do último bloco), sem eigen_smooth, sem suavização")
-    scores_a = validar_xai_vit(
-        model, dataset, device, class_names, indices=indices,
-        n_camadas_alvo=1, eigen_smooth=False, suavizar_visual_sigma=0.0,
-        sufixo_arquivo="_A_atual",
-    )
-
-    print("\n>>> Config B (PROPOSTA): últimas 3 camadas agregadas + eigen_smooth + suavização cosmética")
-    scores_b = validar_xai_vit(
-        model, dataset, device, class_names, indices=indices,
-        n_camadas_alvo=3, eigen_smooth=True, suavizar_visual_sigma=6.0,
-        sufixo_arquivo="_B_proposta",
-    )
-
-    print("\n" + "=" * 60)
-    print("COMPARAÇÃO DE FIDELIDADE ROAD -- mesmas imagens, duas configs")
-    print("=" * 60)
-    print(f"{'Métrica':<26}{'A (atual)':>15}{'B (proposta)':>15}")
-    print(f"{'MoRF (quanto < melhor)':<26}{np.mean(scores_a.most_relevant):>15.4f}{np.mean(scores_b.most_relevant):>15.4f}")
-    print(f"{'LeRF (quanto > melhor)':<26}{np.mean(scores_a.least_relevant):>15.4f}{np.mean(scores_b.least_relevant):>15.4f}")
-    print("=" * 60)
-    print("Compare visualmente: results/figures/xai/vit_gradcam_A_atual.png  vs  vit_gradcam_B_proposta.png")
-
+    print(f"\n>>> {len(indices)} amostras, usadas nas duas configurações")
+    scores_a = validar_xai_vit(model, dataset, device, class_names, indices=indices, n_camadas_alvo=1,
+                               eigen_smooth=False, suavizar_visual_sigma=0.0, sufixo_arquivo="_A_uma_camada")
+    scores_b = validar_xai_vit(model, dataset, device, class_names, indices=indices, n_camadas_alvo=3,
+                               eigen_smooth=True, suavizar_visual_sigma=6.0, sufixo_arquivo="_B_em_uso")
+    print("\n" + "=" * 60 + "\nCOMPARAÇÃO DE FIDELIDADE ROAD\n" + "=" * 60)
+    print(f"{'Métrica':<26}{'A (1 camada)':>15}{'B (em uso)':>15}")
+    print(f"{'MoRF (menor é melhor)':<26}{np.mean(scores_a.most_relevant):>15.4f}{np.mean(scores_b.most_relevant):>15.4f}")
+    print(f"{'LeRF (maior é melhor)':<26}{np.mean(scores_a.least_relevant):>15.4f}{np.mean(scores_b.least_relevant):>15.4f}")
     return scores_a, scores_b
-
-
-if __name__ == "__main__":
-    print("Modulo executado!")
