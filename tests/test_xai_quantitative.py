@@ -84,15 +84,18 @@ def test_deletion_insertion_rewards_correct_ordering():
     assert ins_good > ins_bad
 
 
-def test_randomized_copies_are_cumulative_and_keep_original():
+def test_randomized_stages_are_cumulative_and_keep_original():
     torch.manual_seed(0)
     model = build_model("resnet50", num_classes=3, pretrained=False).eval()
     reference = {k: v.clone() for k, v in model.state_dict().items()}
-    copies = q.randomized_copies(model, "resnet50", seed=1)
-    assert len(copies) == len(q.RANDOMIZATION_STAGES["resnet50"])
+    snapshots = [
+        {k: v.clone() for k, v in m.state_dict().items() if k in ("fc.weight", "layer4.0.conv1.weight", "conv1.weight")}
+        for m in q.randomized_stages(model, "resnet50", seed=1)
+    ]
+    assert len(snapshots) == len(q.RANDOMIZATION_STAGES["resnet50"])
     for key, value in model.state_dict().items():
         assert torch.equal(value, reference[key])
-    first, last = copies[0].state_dict(), copies[-1].state_dict()
+    first, last = snapshots[0], snapshots[-1]
     assert not torch.equal(first["fc.weight"], reference["fc.weight"])
     assert torch.equal(first["layer4.0.conv1.weight"], reference["layer4.0.conv1.weight"])
     assert not torch.equal(last["conv1.weight"], reference["conv1.weight"])

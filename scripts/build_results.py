@@ -527,6 +527,23 @@ def build(L: Ledgers) -> str:
             f"Decisão: H1 {'confirmada — o stacking é não inferior ao comparador' if non_inferior else 'não confirmada — não foi possível concluir não inferioridade'}"
             f"{'; há também superioridade' if superior else ''}."
         )
+        doc.p(
+            "A decisão formal compara o stacking apenas com o comparador pré-especificado. Em valores absolutos, a "
+            "sensibilidade para HSIL no CRIC foi: "
+            + "; ".join(
+                f"{NAMES[c]} {with_ci(L.entry('external_cric', 'cric', c, 'sensitivity_HSIL'))}" for c in CLASSIFIERS
+            )
+            + ". A confirmação da H1 não indica desempenho adequado para uso; ver H2 e as matrizes de confusão."
+        )
+        doc.p(
+            "Sensibilidade para NILM no CRIC (proporção de células negativas reconhecidas como NILM): "
+            + "; ".join(
+                f"{NAMES[c]} {with_ci(L.entry('external_cric', 'cric', c, 'sensitivity_NILM'))}" for c in CLASSIFIERS
+            )
+            + ". As matrizes de confusão mostram que a maior parte das células foi sugerida como LSIL, o que caracteriza "
+            "falha de generalização por mudança de domínio (esfregaço convencional, coloração e aquisição diferentes das "
+            "bases de desenvolvimento)."
+        )
         rows = [(f"Stacking − {NAMES[comparator]} (primária)", "stacking", diff)]
         for clf in ("resnet50", "efficientnet", "vit"):
             if clf != comparator:
@@ -833,7 +850,7 @@ def build(L: Ledgers) -> str:
         )
         doc.table(["Modelo", "Distância do pico ao núcleo"], rows)
         doc.p("Pranchas de casos selecionados por regra determinística em outputs/figures/xai/.")
-        doc.source(x)
+        doc.source(*(n for n in L.data if n.startswith("xai_") and n != "xai_quantitative"))
     else:
         doc.p("Medidas quantitativas dos mapas pendentes.")
     rows = []
@@ -933,6 +950,12 @@ def _first_value(L: Ledgers, ledger: str, dataset: str, metric: str) -> float | 
 
 def main() -> int:
     ledgers = Ledgers()
+    xai = [name for name in ledgers.data if name.startswith("xai_")]
+    if xai:
+        ledgers.data["xai_quantitative"] = {
+            "entries": [e for name in xai for e in ledgers.data[name]["entries"]],
+            "tables": {k: v for name in xai for k, v in ledgers.data[name].get("tables", {}).items()},
+        }
     text = build(ledgers)
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     with open(REPORT, "w", encoding="utf-8", newline="\n") as f:

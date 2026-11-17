@@ -96,29 +96,23 @@ def mean_with_ci(
 
 def sanity_check(maker: MapMaker, rows: list[SplitRow], ledger: Ledger) -> None:
     root = datasets_root()
+    groups = [r.group for r in rows]
+    prepared = [maker.prepare(root / row.relative_path, row.origin) for row in rows]
     for key in maker.keys:
         model = maker.predictor.models[key]
-        copies = q.randomized_copies(model.module, model.arch_key, seed=SEED)
-        spearman: list[list[float]] = [[] for _ in copies]
-        similarity: list[list[float]] = [[] for _ in copies]
-        for row in rows:
-            pre = maker.prepare(root / row.relative_path, row.origin)
-            target = int(np.argmax(maker.predict(pre, model.module)))
-            original = maker.heatmap(key, pre, target)
-            for i, randomized in enumerate(copies):
+        targets = [int(np.argmax(maker.predict(pre, model.module))) for pre in prepared]
+        originals = [maker.heatmap(key, pre, t) for pre, t in zip(prepared, targets, strict=True)]
+        for i, randomized in enumerate(q.randomized_stages(model.module, model.arch_key, seed=SEED)):
+            spearman, similarity = [], []
+            for pre, target, original in zip(prepared, targets, originals, strict=True):
                 other = maker.heatmap(key, pre, target, module=randomized)
-                spearman[i].append(q.spearman(original, other))
-                similarity[i].append(q.ssim(original, other))
-        groups = [r.group for r in rows]
-        for i in range(len(copies)):
+                spearman.append(q.spearman(original, other))
+                similarity.append(q.ssim(original, other))
             stage = "+".join(q.RANDOMIZATION_STAGES[model.arch_key][i])
             mean_with_ci(
-                ledger, "test:sanity", maker.name(key), f"spearman_stage_{i + 1}", spearman[i], groups, stage=stage
+                ledger, "test:sanity", maker.name(key), f"spearman_stage_{i + 1}", spearman, groups, stage=stage
             )
-            mean_with_ci(
-                ledger, "test:sanity", maker.name(key), f"ssim_stage_{i + 1}", similarity[i], groups, stage=stage
-            )
-        del copies
+            mean_with_ci(ledger, "test:sanity", maker.name(key), f"ssim_stage_{i + 1}", similarity, groups, stage=stage)
         torch.cuda.empty_cache()
 
 
@@ -433,16 +427,20 @@ def plates(
     )
 
 
+STAGES = ("sanity", "concentration", "removal", "cric", "plates")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--device", default=None)
     parser.add_argument("--primary-side", type=int, required=True)
+    parser.add_argument("--stage", choices=STAGES, required=True)
     args = parser.parse_args()
 
     set_deterministic()
     maker = MapMaker(BatchPredictor(args.device))
     rows = load_split("test")
-    ledger = Ledger("xai_quantitative")
+    ledger = Ledger(f"xai_{args.stage}")
     ledger.add_input(split_path("test"))
     ledger.parameters = {
         "seed": SEED,
@@ -451,18 +449,25 @@ def main() -> int:
         "removal_baseline": "desfoque gaussiano",
         "grid": 14,
     }
+    if args.stage == "sanity":
+        sample = stratified_sample(rows, 20)
+        ledger.tables["sanity_sample"] = [r.cell_id for r in sample]
+        sanity_check(maker, sample, ledger)
+        spatial_agreement(maker, sample, ledger)
+    elif args.stage == "concentration":
+        per_cell = concentration(maker, rows, ledger)
+        ledger.tables["nucleus_energy_by_cell"] = per_cell
+    elif args.stage == "removal":
+        sample = stratified_sample(rows, 40)
+        ledger.tables["removal_sample"] = [r.cell_id for r in sample]
+        removal_fidelity(maker, sample, ledger)
+    elif args.stage == "cric":
+        cric_peak_distance(maker, ledger, args.primary_side)
+    else:
+        from cervicalassist.evaluation.ledger import METRICS_DIR, read_ledger
 
-    sample_100 = stratified_sample(rows, 20)
-    sample_200 = stratified_sample(rows, 40)
-    ledger.tables["sanity_sample"] = [r.cell_id for r in sample_100]
-    ledger.tables["removal_sample"] = [r.cell_id for r in sample_200]
-
-    sanity_check(maker, sample_100, ledger)
-    spatial_agreement(maker, sample_100, ledger)
-    per_cell = concentration(maker, rows, ledger)
-    removal_fidelity(maker, sample_200, ledger)
-    cric = cric_peak_distance(maker, ledger, args.primary_side)
-    plates(maker, ledger, per_cell, cric, args.primary_side)
+        per_cell = read_ledger(METRICS_DIR / "xai_concentration.json")["tables"]["nucleus_energy_by_cell"]
+        plates(maker, ledger, per_cell, cric_sample(), args.primary_side)
     print("gravado em", ledger.write())
     return 0
 

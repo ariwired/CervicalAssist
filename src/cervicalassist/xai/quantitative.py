@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import copy
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 
 import cv2
 import numpy as np
@@ -155,16 +155,16 @@ def blurred_baseline(image: torch.Tensor, kernel: int = 51, sigma: float = 25.0)
     return TF.gaussian_blur(image, [kernel, kernel], [sigma, sigma])
 
 
-def randomized_copies(model: torch.nn.Module, arch_key: str, seed: int = 0) -> list[torch.nn.Module]:
-    """Cópias do modelo com camadas reinicializadas de forma cumulativa.
+def randomized_stages(model: torch.nn.Module, arch_key: str, seed: int = 0) -> Iterator[torch.nn.Module]:
+    """Uma cópia do modelo com camadas reinicializadas de forma cumulativa.
 
-    A primeira cópia tem só o topo reinicializado; cada cópia seguinte soma o
-    estágio abaixo, até a entrada. Cada parâmetro recebe ruído gaussiano com o
-    desvio do parâmetro original.
+    Devolve sempre a mesma cópia, alterada a cada passo: primeiro só o topo,
+    depois o topo e o estágio abaixo, até a entrada. Cada parâmetro recebe
+    ruído gaussiano com o desvio do parâmetro original. O modelo original não
+    é alterado e só uma cópia fica em memória.
     """
     generator = torch.Generator().manual_seed(seed)
-    current = copy.deepcopy(model)
-    copies: list[torch.nn.Module] = []
+    current = copy.deepcopy(model).eval()
     modules = dict(current.named_modules())
     for stage in RANDOMIZATION_STAGES[arch_key]:
         for name in stage:
@@ -172,5 +172,5 @@ def randomized_copies(model: torch.nn.Module, arch_key: str, seed: int = 0) -> l
                 std = float(parameter.detach().float().std()) if parameter.numel() > 1 else 1.0
                 noise = torch.randn(parameter.shape, generator=generator) * (std if std > 0 else 1.0)
                 parameter.data.copy_(noise.to(parameter.device, parameter.dtype))
-        copies.append(copy.deepcopy(current).eval())
-    return copies
+        yield current
+    del current
