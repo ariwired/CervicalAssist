@@ -14,6 +14,8 @@ dependencies = [
     "opencv-python>=4.10",
     "matplotlib>=3.9",
     "scipy",
+    "statsmodels>=0.14",
+    "PyYAML>=6",
     "joblib>=1.3",
     "scikit-learn==1.7.2",
     "grad-cam==1.5.4",
@@ -24,7 +26,7 @@ dependencies = [
 [project.optional-dependencies]
 app = ["streamlit>=1.50"]
 research = ["optuna", "python-dotenv", "tqdm", "seaborn"]
-dev = ["pytest"]
+dev = ["pytest", "pytest-cov", "hypothesis", "ruff", "mypy", "types-PyYAML"]
 
 [project.scripts]
 cervicalassist-rebuild-meta = "cervicalassist.stacking.cli:main"
@@ -35,3 +37,19 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["src/cervicalassist/research", "demo"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"
+ignore_missing_imports = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+files = ["src/cervicalassist/evaluation"]
