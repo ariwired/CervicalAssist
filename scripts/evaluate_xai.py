@@ -317,7 +317,7 @@ def plate(maker: MapMaker, title: str, cells: list[tuple[str, Path, str, str]], 
             ax.set_xticks([])
             ax.set_yticks([])
     fig.suptitle(title, fontsize=9)
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0, 1, 0.985))
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGURES_DIR / filename, dpi=130)
     plt.close(fig)
