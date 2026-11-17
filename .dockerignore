@@ -1,0 +1,14 @@
+.git
+.venv
+.claude
+docs
+tests
+var
+results
+outputs/cric
+outputs/runs
+outputs/figures
+frontend/node_modules
+frontend/dist
+frontend/test-results
+**/__pycache__
