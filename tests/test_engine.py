@@ -1,8 +1,7 @@
 import numpy as np
 import pytest
 
-from cervicalassist.errors import InvalidImageError, MissingArtifactError, PreprocessingError
-from cervicalassist.errors import XAIError
+from cervicalassist.errors import InvalidImageError, MissingArtifactError, PreprocessingError, XAIError
 from cervicalassist.inference import InferenceEngine
 from cervicalassist.vision import load_image
 from cervicalassist.xai import generate_gradcam
