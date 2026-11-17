@@ -71,7 +71,7 @@ class Preprocessor:
         if key not in self.profiles:
             raise PreprocessingError(
                 f"Perfil desconhecido: {name!r}",
-                user_message=f"Origem da imagem inválida. Opções: {', '.join(self.profiles)}.",
+                user_message=f"Perfil de pré-processamento inválido. Opções: {', '.join(self.profiles)}.",
             )
         return self.profiles[key]
 

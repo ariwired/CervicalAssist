@@ -52,4 +52,4 @@ mypy_path = "src"
 ignore_missing_imports = true
 warn_unused_ignores = true
 disallow_untyped_defs = true
-files = ["src/cervicalassist/evaluation"]
+files = ["src/cervicalassist/evaluation", "src/cervicalassist/triage", "src/cervicalassist/config/integrity.py", "src/cervicalassist/external"]

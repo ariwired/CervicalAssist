@@ -60,7 +60,7 @@ class InferenceEngine:
     def predict(
         self,
         image: Any,
-        dataset_profile: str,
+        dataset_profile: str = "external",
         generate_xai: bool = True,
         explain_stacking: bool = True,
     ) -> dict:
