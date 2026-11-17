@@ -52,6 +52,12 @@ extend-exclude = ["src/cervicalassist/research", "demo"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
 
+[tool.ruff.lint.per-file-ignores]
+"scripts/build_results.py" = ["E501"]
+"scripts/verify_results.py" = ["E501"]
+"scripts/benchmark_latency.py" = ["E501"]
+"scripts/collect_engineering.py" = ["E501"]
+
 [tool.mypy]
 python_version = "3.12"
 mypy_path = "src"
