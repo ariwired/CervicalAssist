@@ -70,4 +70,5 @@ files = ["src/cervicalassist/evaluation", "src/cervicalassist/triage", "src/cerv
 cervicalassist = ["persistence/migrations/*.mako"]
 
 [tool.coverage.run]
+omit = ["*/persistence/migrations/*"]
 source = ["cervicalassist.evaluation", "cervicalassist.services", "cervicalassist.triage", "cervicalassist.api", "cervicalassist.persistence", "cervicalassist.external"]
