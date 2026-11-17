@@ -12,7 +12,7 @@ from ...evaluation.ledger import git_dirty
 
 PROTOCOL_PATH = REPO_ROOT / "configs" / "protocol_cric.yaml"
 PROTOCOL_HASH_PATH = REPO_ROOT / "configs" / "protocol_cric.sha256"
-GUARDED_PATHS: tuple[str, ...] = ("src", "configs", "models")
+GUARDED_PATHS: tuple[str, ...] = ("src", "configs", "models", "scripts")
 
 
 def recorded_hash(path: Path = PROTOCOL_HASH_PATH) -> str:

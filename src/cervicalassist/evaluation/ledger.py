@@ -190,7 +190,8 @@ class Ledger:
     def write(self, directory: Path = METRICS_DIR) -> Path:
         directory.mkdir(parents=True, exist_ok=True)
         path = directory / f"{self.analysis}.json"
-        path.write_text(json.dumps(self.to_dict(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(self.to_dict(), ensure_ascii=False, indent=2) + "\n")
         return path
 
 
