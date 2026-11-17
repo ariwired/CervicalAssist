@@ -30,7 +30,6 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-app = ["streamlit>=1.50"]
 research = ["optuna", "python-dotenv", "tqdm", "seaborn"]
 dev = ["pytest", "pytest-cov", "hypothesis", "ruff", "mypy", "types-PyYAML", "httpx"]
 
