@@ -1,0 +1,59 @@
+# Desvios de protocolo e decisões registradas
+
+Cada item informa data, o que mudou em relação ao pré-projeto ou ao protocolo congelado, o motivo e o impacto. Os valores numéricos citados estão nos artefatos de `outputs/metrics/` e em `reports/RESULTADOS_TCC.md`.
+
+## Decisões tomadas antes da avaliação externa
+
+### 1. Enquadramento ético da avaliação externa (16/11/2026)
+- Registro: a autora declarou que a avaliação externa, por ser apenas validação em base pública (CRIC Cervix, licença CC BY 4.0, sem identificação de pacientes), não requer apreciação por comitê de ética.
+- Não há registro de data de verificação desse enquadramento com a orientação. O texto da declaração foi gravado no campo `ethics` de `configs/protocol_cric.yaml` antes da inferência.
+- Impacto: a inferência no CRIC foi executada com base nessa declaração. Recomenda-se confirmar com a orientação e citar a Resolução CNS 510/2016 no texto.
+
+### 2. Margem de não inferioridade da H1 (16/11/2026)
+- A margem de 5 p.p. de sensibilidade para HSIL foi confirmada pela autora antes do congelamento.
+
+### 3. Geração canônica (16/11/2026)
+- Os checkpoints disponíveis reproduziram as predições salvas de validação e teste da geração de 1.092 células (diferença absoluta máxima abaixo da tolerância de 1e-3 em todas as células; ver `generation_reproduction.json`). Cenário A do plano: a geração do pré-projeto é a canônica.
+- Os CSV de split foram reconstruídos a partir dos nomes de arquivo das predições (validação e teste) e do complemento no disco (treino); as contagens por classe do treino coincidem com as do OOF registrado.
+- Impacto: nenhum desvio em relação ao pré-projeto.
+
+### 4. Comparador da H1 (16/11/2026)
+- Pré-projeto: comparação com "o melhor modelo isolado", que no teste interno seria o ViT-B/16.
+- Protocolo: comparador escolhido pela maior sensibilidade para HSIL na validação canônica, antes de qualquer análise do CRIC. O escolhido foi o ResNet50. O ViT-B/16 entra como comparação secundária.
+- Motivo: escolher o comparador olhando o teste é seleção pós-hoc.
+- Impacto: muda o comparador da hipótese principal em relação ao texto do pré-projeto.
+
+### 5. Meta-modelo (16/11/2026)
+- A regressão logística (C=0,01) não foi a campeã da validação cruzada registrada nos logs; os registros apontam GradientBoosting ou RandomForest conforme a execução. Não foi encontrado no histórico dos repositórios o critério que levou à escolha da regressão logística.
+- Protocolo: a regressão logística é fixada como meta-modelo primário por requisito de projeto (explicação local aditiva e exata). RandomForest e GradientBoosting, com os hiperparâmetros registrados, aparecem como análise de sensibilidade.
+- Impacto: as métricas de teste do stacking não são estimativa livre de seleção; isso é declarado nos resultados.
+
+### 6. Perfil de pré-processamento (16/11/2026)
+- A interface deixou de pedir a base de origem da imagem. O padrão é o perfil "Externo" (CLAHE com clipLimit 2,0, regra da IC para tudo que não é Herlev). Os perfis SIPaKMeD e Herlev ficam disponíveis apenas como reprodução de pesquisa.
+- No CRIC, o perfil primário é o externo; clipLimit 1,0 é análise de sensibilidade pré-registrada.
+
+### 7. Estatística refeita (16/11/2026)
+- Bootstrap agrupado por imagem de origem, McNemar para dados agrupados (Durkalski et al., 2003) com correção de Holm, kappas com intervalo, calibração e cobertura-risco substituem a estatística da IC (bootstrap por célula e McNemar sem correção).
+- Os p-valores de McNemar publicados no pré-projeto correspondem ao teste qui-quadrado com correção de continuidade, não ao teste exato; os dois são relatados.
+
+### 8. Limiares de triagem e temperaturas (16/11/2026)
+- Limiar de P(HSIL), limiar de entropia e temperaturas de calibração escolhidos na validação canônica e congelados em `configs/triage_policy.yaml` e no protocolo antes do teste interno e do CRIC.
+
+## Eventos após o congelamento do protocolo
+
+### 9. Commits de código após o congelamento (16 e 17/11/2026)
+- Depois do commit de congelamento foram feitos commits que alteram código sem efeito sobre a inferência ou a estatística: interface web, remoção do Streamlit, troca do mapa de cores das sobreposições (jet para viridis), variável de ambiente para a raiz do repositório, métricas de explicabilidade e correções de lint (renomeação de variável e de importações).
+- O arquivo de protocolo, seu hash e os hashes dos artefatos do modelo, da política de triagem e dos splits não mudaram. A avaliação externa verificou esses hashes e exigiu árvore limpa antes de rodar; o commit da execução está registrado em cada artefato `external_*.json`.
+- Impacto: nenhum sobre os números; registrado por transparência.
+
+### 10. Execução interrompida e repetida (17/11/2026)
+- A primeira execução da avaliação externa foi interrompida pelo ambiente por falta de memória da máquina, depois de concluir duas das quatro variantes de inferência e antes de qualquer cálculo estatístico. A execução foi repetida por inteiro, com o mesmo protocolo. A inferência é determinística; nenhum resultado parcial foi usado para decisão.
+
+### 11. Exclusões no CRIC
+- Nenhuma célula foi excluída por falha de leitura ou de recorte (`outputs/cric/exclusions.csv`).
+
+## Limitações declaradas no lugar de verificação
+
+- Vazamento entre dobras do OOF (P0-2, item 4): os arquivos de OOF não têm identificador de célula e a ordem das linhas do treino original não é recuperável, então não foi possível atribuir cada linha a uma dobra. Como na geração da IC o grupo do Herlev era o próprio arquivo, células irmãs do Herlev podem ter caído em dobras diferentes; o OOF do meta-modelo pode ser otimista no Herlev. Fica como limitação.
+- Concentração dos mapas no núcleo: a pasta do Herlev disponível não tem as máscaras de segmentação; a medida foi feita só no SIPaKMeD, com os contornos distribuídos junto dos recortes.
+- Conteinerização e CI: Docker não está instalado na máquina de desenvolvimento e não houve push; `docker compose up` e o workflow de CI não foram executados.
