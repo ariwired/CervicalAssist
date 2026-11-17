@@ -168,7 +168,7 @@ class InferenceEngine:
             "predicted_class": label,
             "ensemble": {"probabilities": ensemble_probs, "confidence": ensemble_probs[label]},
             "base_models": base_models,
-            "stacking_features": dict(zip(feature_names, [float(v) for v in X[0]])),
+            "stacking_features": dict(zip(feature_names, [float(v) for v in X[0]], strict=False)),
             "stacking_explanation": stacking_explanation,
             "xai": xai,
             "images": {"original_square": pre.original_square, "model_input": pre.model_input_rgb},

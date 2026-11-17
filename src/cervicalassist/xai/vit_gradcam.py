@@ -4,6 +4,7 @@ import numpy as np
 import torch
 
 from .base import Explainer
+from .overlay import overlay_heatmap
 
 
 def reshape_vit_patches(tensor: torch.Tensor, grid_height: int = 14, grid_width: int = 14) -> torch.Tensor:
@@ -21,7 +22,6 @@ class ViTGradCAMExplainer(Explainer):
 
     def explain(self, model, tensor_batch, model_input_rgb, target_idx, cfg):
         from pytorch_grad_cam import GradCAM
-        from pytorch_grad_cam.utils.image import show_cam_on_image
         from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
         from scipy.ndimage import gaussian_filter
 
@@ -30,14 +30,16 @@ class ViTGradCAMExplainer(Explainer):
         sigma = float(cfg.get("visual_gaussian_sigma", self.DEFAULT_SIGMA))
         layers = [model.encoder.layers[-(i + 1)].ln_1 for i in range(n_layers)]
 
-        with GradCAM(model=model, target_layers=layers, reshape_transform=reshape_vit_patches) as cam:
-            with torch.enable_grad():
-                model.zero_grad()
-                gray = cam(
-                    input_tensor=tensor_batch.clone(),
-                    targets=[ClassifierOutputTarget(int(target_idx))],
-                    eigen_smooth=eigen_smooth,
-                )
+        with (
+            GradCAM(model=model, target_layers=layers, reshape_transform=reshape_vit_patches) as cam,
+            torch.enable_grad(),
+        ):
+            model.zero_grad()
+            gray = cam(
+                input_tensor=tensor_batch.clone(),
+                targets=[ClassifierOutputTarget(int(target_idx))],
+                eigen_smooth=eigen_smooth,
+            )
         model.zero_grad(set_to_none=True)
 
         heatmap = gray[0].copy()
@@ -45,7 +47,7 @@ class ViTGradCAMExplainer(Explainer):
             heatmap = gaussian_filter(heatmap, sigma=sigma)
             span = heatmap.max() - heatmap.min()
             heatmap = (heatmap - heatmap.min()) / (span + 1e-7)
-        overlay = show_cam_on_image(model_input_rgb.astype(np.float32) / 255.0, heatmap, use_rgb=True)
+        overlay = overlay_heatmap(model_input_rgb, np.clip(heatmap, 0.0, 1.0))
         return heatmap.astype(np.float32), overlay
 
     def target_layers(self, cfg):
