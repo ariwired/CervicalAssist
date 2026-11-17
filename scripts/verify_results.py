@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+import re
 import sys
 from typing import Any
 
@@ -288,6 +289,15 @@ def report_numbers(check: Checker, L: Ledgers) -> None:
         return
     missing = unmatched_numbers(REPORT.read_text(encoding="utf-8"), ledger_candidates(L))
     check.true(f"números do relatório sem correspondência no ledger: {sorted(set(missing))[:20]}", not missing)
+    text = REPORT.read_text(encoding="utf-8")
+    for match in re.finditer(r"(sim|não) <!-- check ([^|]+)\|([^|]+)\|([^|]+)\|([^|]+)\|(sim|não) -->", text):
+        shown, name, dataset, classifier, metric, recorded = match.groups()
+        value = L.value(name, dataset, classifier, metric)
+        expected = None if value is None else ("sim" if value else "não")
+        check.true(
+            f"decisão no relatório difere do ledger: {name}/{dataset}/{classifier}/{metric}",
+            shown == recorded == expected,
+        )
 
 
 def protocol(check: Checker, L: Ledgers) -> None:

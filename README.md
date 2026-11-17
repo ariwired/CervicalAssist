@@ -82,8 +82,10 @@ As bases ficam fora do repositório, em `~/datasets` (ou no caminho da variável
 | Congelamento do protocolo | `python scripts/freeze_protocol.py --margin 0.05 --ethics-note "..."` |
 | Recortes do CRIC | `python scripts/prepare_cric.py` |
 | Avaliação externa | `python scripts/evaluate_external.py` |
-| Explicabilidade | `python scripts/evaluate_xai.py --primary-side 140` |
+| Explicabilidade (uma etapa por vez) | `python scripts/evaluate_xai.py --primary-side 140 --stage sanity` (e `concentration`, `removal`, `cric`, `plates`) |
 | Latência | `python scripts/benchmark_latency.py` |
+| Testes, cobertura e acessibilidade | `python scripts/collect_engineering.py` |
+| Documento da API | `python scripts/export_openapi.py` |
 | Relatório de resultados | `python scripts/build_results.py` |
 | Verificação de todos os números | `python scripts/verify_results.py` |
 

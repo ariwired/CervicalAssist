@@ -34,6 +34,14 @@ PAIR_ORDER = (
 )
 
 
+def yes_no(L: Ledgers, ledger: str, dataset: str, classifier: str, metric: str) -> str:
+    value = L.value(ledger, dataset, classifier, metric)
+    if value is None:
+        return "—"
+    text = "sim" if value else "não"
+    return f"{text} <!-- check {ledger}|{dataset}|{classifier}|{metric}|{text} -->"
+
+
 class Doc:
     def __init__(self) -> None:
         self.lines: list[str] = []
@@ -444,8 +452,8 @@ def build(L: Ledgers) -> str:
         doc.p(
             "Planejamento antes da inferência: efeito de delineamento para HSIL no CRIC de "
             f"{ratio(L.value('external_design', 'cric:hsil', 'stacking', 'design_effect'))}, meia-amplitude esperada do IC "
-            f"da sensibilidade para HSIL de {pp(L.value('external_design', 'cric:hsil', 'stacking', 'expected_ci_half_width_recall'))}. "
-            "A diferença verdadeira mínima para poder convencional (oitenta por cento) de concluir não inferioridade foi de "
+            f"da sensibilidade para HSIL de {pp(L.value('external_design', 'cric:hsil', 'stacking', 'expected_ci_half_width_recall'))}; "
+            "a diferença verdadeira mínima para poder convencional (oitenta por cento) de concluir não inferioridade foi de "
             f"{pp(_first_value(L, 'external_design', 'cric:hsil', 'min_true_difference_for_80_power'))}, ou seja, a H1 só tem poder "
             "adequado se o stacking for de fato melhor que o comparador."
         )
@@ -516,16 +524,14 @@ def build(L: Ledgers) -> str:
         label = f"stacking-minus-{comparator}"
         diff = L.entry("external_cric", "cric", label, "h1_diff_sensitivity_HSIL")
         lower = L.value("external_cric", "cric", label, "h1_one_sided_lower_bound_95")
-        non_inferior = L.value("external_cric", "cric", label, "h1_non_inferior")
-        superior = L.value("external_cric", "cric", label, "h1_superior")
         doc.p(
             f"Comparador definido na validação: {NAMES[comparator]}. Diferença pareada (stacking − comparador): "
             f"{with_ci(diff, pp)} (IC bilateral de 90%). Limite inferior unilateral de 95%: {pp(lower)}; margem: "
-            f"{pp(-margin)}."
+            f"{pp(-margin)}"
         )
         doc.p(
-            f"Decisão: H1 {'confirmada — o stacking é não inferior ao comparador' if non_inferior else 'não confirmada — não foi possível concluir não inferioridade'}"
-            f"{'; há também superioridade' if superior else ''}."
+            f"Decisão: H1 confirmada (não inferior): {yes_no(L, 'external_cric', 'cric', label, 'h1_non_inferior')}; "
+            f"superioridade: {yes_no(L, 'external_cric', 'cric', label, 'h1_superior')}."
         )
         doc.p(
             "A decisão formal compara o stacking apenas com o comparador pré-especificado. Em valores absolutos, a "
@@ -587,7 +593,6 @@ def build(L: Ledgers) -> str:
                     e = L.entry("external_h2", f"{internal}-minus-cric", clf, f"h2_diff_{metric}")
                     if e is None:
                         continue
-                    confirmed = L.value("external_h2", f"{internal}-minus-cric", clf, f"h2_confirmed_{metric}")
                     rows.append(
                         [
                             NAMES[clf],
@@ -595,7 +600,7 @@ def build(L: Ledgers) -> str:
                             pct(e["extra"]["internal_value"]),
                             pct(e["extra"]["external_value"]),
                             with_ci(e, pp),
-                            "—" if confirmed is None else ("sim" if confirmed else "não"),
+                            yes_no(L, "external_h2", f"{internal}-minus-cric", clf, f"h2_confirmed_{metric}"),
                         ]
                     )
             doc.p(f"Interno: {ORIGIN_NAMES[internal]}.")
@@ -619,14 +624,14 @@ def build(L: Ledgers) -> str:
 
         doc.h(3, "Classes sem correspondência direta")
         rows = []
-        for label, target in (("ASC-US", "LSIL"), ("ASC-H", "HSIL"), ("SCC", "HSIL")):
+        for native, target in (("ASC-US", "LSIL"), ("ASC-H", "HSIL"), ("SCC", "HSIL")):
             for clf in CLASSIFIERS:
                 rows.append(
                     [
-                        label,
+                        native,
                         NAMES[clf],
-                        with_ci(L.entry("external_secondary", f"cric:{label}", clf, f"fraction_predicted_{target}")),
-                        with_ci(L.entry("external_secondary", f"cric:{label}", clf, "fraction_predicted_abnormal")),
+                        with_ci(L.entry("external_secondary", f"cric:{native}", clf, f"fraction_predicted_{target}")),
+                        with_ci(L.entry("external_secondary", f"cric:{native}", clf, "fraction_predicted_abnormal")),
                     ]
                 )
         doc.table(
@@ -680,7 +685,7 @@ def build(L: Ledgers) -> str:
                     count(L.value("external_sensitivity", variant, "all", "n_cells")),
                     with_ci(L.entry("external_sensitivity", variant, "stacking", "sensitivity_HSIL")),
                     with_ci(L.entry("external_sensitivity", variant, comparator, "sensitivity_HSIL")),
-                    "sim" if L.value("external_sensitivity", variant, label, "h1_non_inferior") else "não",
+                    yes_no(L, "external_sensitivity", variant, f"stacking-minus-{comparator}", "h1_non_inferior"),
                 ]
             )
         doc.table(
@@ -887,8 +892,8 @@ def build(L: Ledgers) -> str:
                 ds, clf = e["dataset"], e["classifier"]
                 rows.append(
                     [
-                        ds,
-                        clf,
+                        {"cpu": "CPU", "cuda": "GPU"}.get(ds, ds),
+                        {"sem_xai": "sem mapas", "com_xai": "com mapas"}.get(clf, clf),
                         ratio(e["value"]),
                         ratio(L.value("performance_latency", ds, clf, "total_ms_p95")),
                         ratio(L.value("performance_latency", ds, clf, "total_ms_max")),
