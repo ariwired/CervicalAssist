@@ -1,19 +1,21 @@
 from __future__ import annotations
 
-NATIVE_CLASSES = frozenset({
-    "Superficial-Intermediate",
-    "Parabasal",
-    "Metaplastic",
-    "normal_columnar",
-    "normal_intermediate",
-    "normal_superficiel",
-    "Koilocytotic",
-    "Dyskeratotic",
-    "light_dysplastic",
-    "moderate_dysplastic",
-    "severe_dysplastic",
-    "carcinoma_in_situ",
-})
+NATIVE_CLASSES = frozenset(
+    {
+        "Superficial-Intermediate",
+        "Parabasal",
+        "Metaplastic",
+        "normal_columnar",
+        "normal_intermediate",
+        "normal_superficiel",
+        "Koilocytotic",
+        "Dyskeratotic",
+        "light_dysplastic",
+        "moderate_dysplastic",
+        "severe_dysplastic",
+        "carcinoma_in_situ",
+    }
+)
 
 BETHESDA_MAPPING = {
     "normal_superficiel": "NILM",

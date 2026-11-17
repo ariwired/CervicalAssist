@@ -136,11 +136,13 @@ class InferenceEngine:
     ) -> dict:
         try:
             out = generate_gradcam(model.arch_key, model.module, batch, pre.model_input_rgb, target_idx, cfg)
-            out.update({
-                "target_class": info["predicted_class"],
-                "target_probability": info["confidence"],
-                "error": None,
-            })
+            out.update(
+                {
+                    "target_class": info["predicted_class"],
+                    "target_probability": info["confidence"],
+                    "error": None,
+                }
+            )
             return out
         except XAIError as exc:
             logger.exception("Grad-CAM falhou para %s", model.key)

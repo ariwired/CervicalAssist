@@ -52,14 +52,18 @@ class Preprocessor:
     def __init__(self, manifest: dict):
         pp = manifest["preprocessing"]
         self.image_size = int(pp["image_size"])
-        self._geometric = transforms.Compose([
-            PadToSquare(),
-            transforms.Resize((self.image_size, self.image_size), antialias=True),
-        ])
-        self._to_tensor = transforms.Compose([
-            transforms.ToTensor(),
-            transforms.Normalize(pp["normalize_mean"], pp["normalize_std"]),
-        ])
+        self._geometric = transforms.Compose(
+            [
+                PadToSquare(),
+                transforms.Resize((self.image_size, self.image_size), antialias=True),
+            ]
+        )
+        self._to_tensor = transforms.Compose(
+            [
+                transforms.ToTensor(),
+                transforms.Normalize(pp["normalize_mean"], pp["normalize_std"]),
+            ]
+        )
         self.profiles = _build_profiles(pp["profiles"])
 
     def get_profile(self, name: str) -> PreprocessingProfile:

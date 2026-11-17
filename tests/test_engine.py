@@ -65,8 +65,14 @@ def test_gradcam_per_architecture(synthetic_engine, random_image, key):
     pre = synthetic_engine.preprocessor(load_image(random_image), "herlev")
     batch = pre.tensor.unsqueeze(0)
     model = synthetic_engine.models[key]
-    out = generate_gradcam(model.arch_key, model.module, batch, pre.model_input_rgb, 0,
-                           synthetic_engine.manifest["base_models"][key].get("gradcam", {}))
+    out = generate_gradcam(
+        model.arch_key,
+        model.module,
+        batch,
+        pre.model_input_rgb,
+        0,
+        synthetic_engine.manifest["base_models"][key].get("gradcam", {}),
+    )
     assert out["overlay"].shape == (224, 224, 3)
     with pytest.raises(XAIError):
         generate_gradcam("unknown", model.module, batch, pre.model_input_rgb, 0, {})

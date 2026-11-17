@@ -12,8 +12,8 @@ def render_summary(result: dict) -> None:
     with left:
         st.markdown(
             f"""<div class="result-card"><div class="lbl">Predição final (stacking)</div>
-            <div class="cls">{result['predicted_class']}</div>
-            <div class="conf">Confiança do ensemble: {pct(result['ensemble']['confidence'])}</div></div>""",
+            <div class="cls">{result["predicted_class"]}</div>
+            <div class="conf">Confiança do ensemble: {pct(result["ensemble"]["confidence"])}</div></div>""",
             unsafe_allow_html=True,
         )
     with right:

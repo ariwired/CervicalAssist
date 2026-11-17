@@ -168,13 +168,15 @@ def verify_against_recorded(estimator, manifest: dict, repo_root: Path = REPO_RO
             y_true[mask], y_pred[mask], labels=classes, target_names=classes, output_dict=True, zero_division=0
         )
         for c in classes:
-            rows.append({
-                "dataset_origem": origem,
-                "classe": c,
-                "precision": report[c]["precision"],
-                "recall": report[c]["recall"],
-                "f1": report[c]["f1-score"],
-            })
+            rows.append(
+                {
+                    "dataset_origem": origem,
+                    "classe": c,
+                    "precision": report[c]["precision"],
+                    "recall": report[c]["recall"],
+                    "f1": report[c]["f1-score"],
+                }
+            )
     new = pd.DataFrame(rows)
     rec = pd.read_csv(csv_rec)
     merged = rec.merge(new, on=["dataset_origem", "classe"], suffixes=("_gravado", "_reconstruido"))

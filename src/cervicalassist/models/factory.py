@@ -52,8 +52,5 @@ def available_models() -> list[str]:
 def build_model(name: str, num_classes: int, pretrained: bool = True) -> nn.Module:
     logger.info("Carregando arquitetura: %s", name)
     if name not in _REGISTRY:
-        raise ValueError(
-            f"[Erro] Modelo '{name}' não reconhecido. "
-            f"Opções de modelo disponíveis: {available_models()}"
-        )
+        raise ValueError(f"[Erro] Modelo '{name}' não reconhecido. Opções de modelo disponíveis: {available_models()}")
     return _REGISTRY[name](num_classes, pretrained)

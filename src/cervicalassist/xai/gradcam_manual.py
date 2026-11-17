@@ -24,9 +24,7 @@ class GradCAMManual:
         else:
             raise ValueError("GradCAMManual suporta apenas resnet50 e efficientnet.")
 
-        self._hook_handles.append(
-            camada.register_forward_hook(lambda m, i, o: setattr(self, "_ativacoes", o.detach()))
-        )
+        self._hook_handles.append(camada.register_forward_hook(lambda m, i, o: setattr(self, "_ativacoes", o.detach())))
         self._hook_handles.append(
             camada.register_full_backward_hook(lambda m, i, o: setattr(self, "_gradientes", o[0].detach()))
         )
