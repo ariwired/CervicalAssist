@@ -1,0 +1,128 @@
+title: Protocolo da avaliação externa no CRIC Cervix
+frozen_on: '2026-11-16'
+code_commit: 5082f7b5d44cefafc001335a1570125a326c9e10
+ethics: Base pública (CC BY 4.0), sem dados de pacientes identificáveis; em 16/11/2026 a autora declarou que a avaliação,
+  por ser apenas validação em base pública, não requer apreciação por comitê de ética. Não há registro de data de
+  verificação com a orientação.
+dataset:
+  name: CRIC Cervix Cell Classification
+  source: figshare, coleção 10.6084/m9.figshare.c.4960286.v2, licença CC BY 4.0
+  files:
+    classifications.csv: e1f50183998ddb7392d2a0d4c96dce44c00dbe3833df03f266cc36e047445de5
+    classifications.json: b62ba969742fad7607b7be46f4b7cc840fcbe24b2275fef1d2e92c15b0bb3483
+    images_digest: 75a7d4db6083856c3656218859b840611e2cd2717ed1677e48461b5286f96e87
+    n_images: 400
+  unit: célula
+  group: imagem (image_id)
+  primary_classes:
+    Negative for intraepithelial lesion: NILM
+    LSIL: LSIL
+    HSIL: HSIL
+  secondary_classes:
+  - ASC-US
+  - ASC-H
+  - SCC
+artifacts:
+  results/models/resnet50_best.pth: f8fdfa5c7098dfe13940b17265928ee17eb1291a4318fac186fce7fa17b328cb
+  results/models/efficientnet_best.pth: 17115887bb6e52b0e5a6443d323dc3d63d2deae79b68e7b805d2da7961d57314
+  results/models/vit_best.pth: 8f7b4bd5afbffae7f7363979a69de0b8b5deaf8623d4c7eeb8732e676e6a83c5
+  models/stacking_logreg.joblib: c0198a43b9912190947be0edcf6ef076f2fac626f0b04d88981aab2b700e7992
+  models/model_manifest.json: d9d62c86a1174223e6d0cc6f0df809013e31c46cb72a57d3421bbab569f22597
+  configs/triage_policy.yaml: c9a209e908bd2c98180aa70099f390349fb9f6240ffc865f390f300ee93e96e2
+  data/splits/train_split.csv: 1ad07bfe6b95565ec4259ead4b3b0fa05115f6da885266086004c2a0c0a88386
+  data/splits/val_split.csv: 261bce726a058575438fc34656ccf98ce4d3ed16670e20fe92b02e867e7dee3a
+  data/splits/test_split.csv: 6dac4988970f6071c638641d3e0a75eb53d1cfcfed5dac2fd35808445183b2ab
+class_order:
+- HSIL
+- LSIL
+- NILM
+classifiers:
+- resnet50
+- efficientnet
+- vit
+- stacking
+meta_model:
+  primary: regressão logística (C=0,01, class_weight balanced, random_state 42, max_iter 2000)
+  criterion: 'critério de projeto: a explicação local do stacking precisa ser aditiva e exata (coeficiente × entrada),
+    o que só o modelo linear oferece; a escolha não se baseia em desempenho'
+  sensitivity:
+  - RandomForest
+  - GradientBoosting
+cropping:
+  windows:
+    primary: 140
+    factor_0.75: 105
+    factor_1.5: 210
+  procedure: janela quadrada centrada no núcleo que reproduz, em mediana, a razão núcleo/recorte das células NILM
+    do SIPaKMeD no treino canônico, com o diâmetro de núcleo NILM do CRIC medido por limiarização em amostra de
+    50 células; arredondada para múltiplo de 10 px
+  nucleus_to_crop_ratio_median: 0.230436032949365
+  cric_nucleus_diameter_median_px: 32.82010283092609
+  border: reflexão sem repetição da borda; análise de sensibilidade excluindo células com reflexão
+  overlap: células com janelas sobrepostas são mantidas
+preprocessing:
+  primary_profile: external
+  primary_clahe_clip_limit: 2.0
+  sensitivity_profile: herlev
+  sensitivity_clahe_clip_limit: 1.0
+frozen_from_validation:
+  h1_comparator: resnet50
+  h1_comparator_rule: maior recall de HSIL na validação; empate pelo menor número de HSIL→NILM e depois pela ordem
+    resnet50, efficientnet, vit
+  triage_hsil_threshold: 0.40034645154698806
+  triage_entropy_threshold: 0.5629724367100492
+  temperatures:
+    resnet50: 1.1817114749701907
+    efficientnet: 0.8648417699617637
+    vit: 1.2173073765913087
+    stacking: 0.6871307017174318
+hypotheses:
+  h1:
+    statement: o stacking é não inferior ao comparador em sensibilidade para HSIL no CRIC
+    primary_metric: sensibilidade (recall) para HSIL
+    margin: 0.05
+    margin_rationale: diferença considerada pequena para um sistema de apoio cuja saída é revisada por humano
+    rule: não inferior se o limite inferior do IC unilateral de 95% da diferença pareada (stacking − comparador),
+      por bootstrap agrupado por imagem, for maior que −margem; superioridade relatada se o limite for maior que
+      zero
+  h2:
+    statement: o desempenho cai do teste interno para o CRIC
+    metrics:
+    - sensitivity_HSIL
+    - f1_macro
+    - balanced_accuracy
+    internal_sets:
+    - test:herlev
+    - test
+    rule: confirmada para um classificador e métrica se o IC de 95% da diferença (interno − externo), por bootstrap
+      independente nos dois conjuntos, excluir zero com sinal positivo
+statistics:
+  n_boot: 10000
+  seed: 20261116
+  second_seed: 20261117
+  internal_seed_for_h2: 20261118
+  ci_level: 0.95
+  ci_method: bootstrap agrupado por imagem, percentil; BCa relatado quando disponível
+  multiple_comparisons: Holm dentro de cada família de seis pares, alfa 0,05 bilateral
+  paired_tests: McNemar exato e McNemar para dados agrupados (Durkalski); a decisão usa o agrupado
+  seed_stability_tolerance: 0.005
+power:
+  icc_correctness_internal_hsil: 0.35002551803929094
+  n_hsil_cells: 1703.0
+  n_hsil_images: 44
+  design_effect: 24.194585854805627
+  expected_ci_half_width_recall: 0.1031417961658196
+  min_true_difference_for_80_power: 0.055
+secondary_analyses:
+- métricas por classe, agregadas, binária anormal versus NILM, discriminação, calibração e concordância
+- predição seletiva e política de triagem
+- 'ASC-H e SCC: proporção prevista como HSIL e como anormal; ASC-US: proporção prevista como LSIL e anormal'
+- 'análise exploratória por imagem: risco = máximo de P(HSIL); rótulo = alguma célula HSIL ou SCC (alternativa:
+  alguma célula anormal)'
+sensitivity_analyses:
+- perfil CLAHE 1,0
+- janelas de recorte × 0,75 e × 1,5
+- exclusão das células cuja janela usa reflexão
+- meta-modelos RandomForest e GradientBoosting
+- calibração por temperatura ajustada na validação, sem aplicar às entradas do stacking
+exclusions: apenas falhas de leitura ou de recorte, registradas com motivo; nenhuma exclusão após a inferência
