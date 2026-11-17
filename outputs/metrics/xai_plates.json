@@ -1,0 +1,96 @@
+{
+  "analysis": "xai_plates",
+  "created_utc": "2026-11-17T22:58:40+00:00",
+  "commit": "0fdc0ac0967bc7933c45efe2c73475e4f6c4d6da",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "1.26.4",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.7.2",
+    "statsmodels": "0.15.0",
+    "torch": "2.5.1+cu121",
+    "cuda": "12.1"
+  },
+  "inputs": {
+    "data/splits/test_split.csv": "6dac4988970f6071c638641d3e0a75eb53d1cfcfed5dac2fd35808445183b2ab"
+  },
+  "protocol_sha256": null,
+  "parameters": {
+    "seed": 20261116,
+    "n_boot": 10000,
+    "vit_sigma_for_metrics": 0.0,
+    "removal_baseline": "desfoque gaussiano",
+    "grid": 14
+  },
+  "entries": [],
+  "tables": {
+    "plates": {
+      "hsil_correto": [
+        "herlev:149315671-149315740-001",
+        "herlev:149315671-149315740-002",
+        "herlev:149315671-149315740-003",
+        "herlev:149315671-149315740-004",
+        "herlev:149315671-149315749-001",
+        "herlev:149315671-149315749-002"
+      ],
+      "hsil_sugerido_nilm": [
+        "herlev:153826963-153826970-001",
+        "herlev:153826963-153826976-001",
+        "herlev:153826963-153826976-002",
+        "herlev:153826963-153826976-003",
+        "herlev:153826963-153826982-001",
+        "herlev:153826963-153826982-002"
+      ],
+      "hsil_outros_erros": [
+        "herlev:149316941-149316952-001",
+        "herlev:149357849-149357857-001",
+        "herlev:149357849-149357857-003",
+        "herlev:149357849-149357867-001",
+        "herlev:149358108-149358125-001",
+        "herlev:153276386-153276405-002"
+      ],
+      "modelos_discordam": [
+        "herlev:149316754-149316779-001",
+        "herlev:149317114-149317152-002",
+        "herlev:149357849-149357857-003",
+        "herlev:149357849-149357867-002",
+        "herlev:153276386-153276405-003",
+        "herlev:153276386-153276414-001"
+      ],
+      "menor_concentracao_no_nucleo": [
+        "sipakmed:Superficial-Intermediate:029_01",
+        "sipakmed:Superficial-Intermediate:001_01",
+        "sipakmed:Superficial-Intermediate:063_04",
+        "sipakmed:Superficial-Intermediate:051_05",
+        "sipakmed:Superficial-Intermediate:080_08",
+        "sipakmed:Superficial-Intermediate:035_07"
+      ],
+      "maior_concentracao_no_nucleo": [
+        "sipakmed:Dyskeratotic:162_01",
+        "sipakmed:Dyskeratotic:002_08",
+        "sipakmed:Dyskeratotic:114_08",
+        "sipakmed:Koilocytotic:087_07",
+        "sipakmed:Metaplastic:242_02",
+        "sipakmed:Koilocytotic:151_05"
+      ],
+      "cric_hsil_correto": [
+        "cric:4:11449",
+        "cric:4:11451",
+        "cric:4:11452",
+        "cric:4:11453",
+        "cric:4:11454",
+        "cric:4:11455"
+      ],
+      "cric_hsil_erro": [
+        "cric:60:9447",
+        "cric:60:9451",
+        "cric:60:9452",
+        "cric:60:9464",
+        "cric:60:9480",
+        "cric:60:9481"
+      ]
+    },
+    "plate_rule": "primeiras células por ordem de identificador em cada categoria; extremos de concentração pela média entre modelos"
+  }
+}

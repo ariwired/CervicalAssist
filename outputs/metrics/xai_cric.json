@@ -1,0 +1,105 @@
+{
+  "analysis": "xai_cric",
+  "created_utc": "2026-11-17T22:56:35+00:00",
+  "commit": "0fdc0ac0967bc7933c45efe2c73475e4f6c4d6da",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "1.26.4",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.7.2",
+    "statsmodels": "0.15.0",
+    "torch": "2.5.1+cu121",
+    "cuda": "12.1"
+  },
+  "inputs": {
+    "data/splits/test_split.csv": "6dac4988970f6071c638641d3e0a75eb53d1cfcfed5dac2fd35808445183b2ab"
+  },
+  "protocol_sha256": null,
+  "parameters": {
+    "seed": 20261116,
+    "n_boot": 10000,
+    "vit_sigma_for_metrics": 0.0,
+    "removal_baseline": "desfoque gaussiano",
+    "grid": 14
+  },
+  "entries": [
+    {
+      "dataset": "cric:xai_sample",
+      "classifier": "resnet50",
+      "metric": "peak_distance_to_nucleus_center",
+      "value": 0.24491195792938797,
+      "ci_low": 0.21696662870731112,
+      "ci_high": 0.26217490311984176,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 201,
+      "n_groups": 13,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.22370191466073633,
+        "bca_high": 0.2656619111765058,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:xai_sample",
+      "classifier": "efficientnet",
+      "metric": "peak_distance_to_nucleus_center",
+      "value": 0.23644599100115538,
+      "ci_low": 0.15162233121334578,
+      "ci_high": 0.30415474711054746,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 201,
+      "n_groups": 13,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.1681809541951114,
+        "bca_high": 0.32550022742884105,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:xai_sample",
+      "classifier": "vit",
+      "metric": "peak_distance_to_nucleus_center",
+      "value": 0.3384212781972931,
+      "ci_low": 0.2928468341768533,
+      "ci_high": 0.3748335692616983,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 201,
+      "n_groups": 13,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.30181414522260536,
+        "bca_high": 0.38671216784585316,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:xai_sample",
+      "classifier": "baseline_centered",
+      "metric": "peak_distance_to_nucleus_center",
+      "value": 0.003156726701725659,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    }
+  ],
+  "tables": {}
+}
