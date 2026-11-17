@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import json
 import math
 import platform
@@ -10,18 +9,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from ..config.integrity import sha256_file
 from ..config.paths import REPO_ROOT
 from .resampling import BootstrapResult, Interval
 
 METRICS_DIR = REPO_ROOT / "outputs" / "metrics"
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def git_commit(root: Path = REPO_ROOT) -> str:

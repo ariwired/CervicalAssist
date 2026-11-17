@@ -222,3 +222,15 @@ def load_recorded_oof(directory: Path = PREDICTIONS_DIR) -> tuple[IntArray, Floa
         blocks.append(np.asarray([r["all_probs"] for r in rows], dtype=np.float64))
     assert labels is not None
     return np.asarray([CLASS_NAMES.index(v) for v in labels], dtype=np.int64), np.hstack(blocks)
+
+
+def raw_relative_path(filepath: str) -> str:
+    name = filepath.replace("\\", "/").rsplit("/", 1)[-1]
+    m = _SIPAKMED.search(name)
+    if m:
+        cls = m.group("cls")
+        return f"Sipakmed/im_{cls}/im_{cls}/CROPPED/{m.group('image')}_{m.group('cell')}.bmp"
+    m = _HERLEV.search(name)
+    if m:
+        return f"Herlev/{m.group('part')}/{m.group('cls')}/{m.group('prefix')}-{m.group('cell')}.BMP"
+    raise ValueError(f"unrecognized cell path: {filepath!r}")

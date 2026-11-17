@@ -9,6 +9,7 @@ import torch
 from PIL import Image
 
 from cervicalassist.config import REPO_ROOT, load_manifest
+from cervicalassist.config.integrity import sha256_file
 from cervicalassist.models import build_model
 
 CHECKPOINT_NAMES = {"resnet50": 1, "efficientnet_b0": 2, "vit_b16": 3}
@@ -39,6 +40,7 @@ def synthetic_manifest_path(tmp_path_factory, manifest) -> Path:
         path = root / f"{key}.pth"
         torch.save(model.state_dict(), path)
         cfg["checkpoint_candidates"] = [str(path)]
+        cfg["checkpoint_sha256"] = sha256_file(path)
     manifest_path = root / "model_manifest.json"
     manifest_path.write_text(json.dumps(patched), encoding="utf-8")
     return manifest_path
