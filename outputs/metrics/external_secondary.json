@@ -1,0 +1,724 @@
+{
+  "analysis": "external_secondary",
+  "created_utc": "2026-11-17T20:21:02+00:00",
+  "commit": "4b08c347775ec7b9a8b4e67be16b814ae699ca8a",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "1.26.4",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.7.2",
+    "statsmodels": "0.15.0",
+    "torch": "2.5.1+cu121",
+    "cuda": "12.1"
+  },
+  "inputs": {
+    "outputs/cric/predictions.parquet": "5d17804d86b6be2378f3dcedcd6d51d4f6d90562f2b204c00541bbd9e5bd1b47",
+    "outputs/cric/predictions_clahe_1.parquet": "fd395898c754c66ddb0fa4d9ef6b4ee9aaeeeddb58db051cc075f640e2fd888e",
+    "outputs/cric/predictions_window_factor_0.75.parquet": "afee9205a4a24ae4be4e4c4389ea6a58c89e044d0e29c5699fb3e55857796a63",
+    "outputs/cric/predictions_window_factor_1.5.parquet": "b813e382b8208ff1ba7a22dd0e6b8639121c52fc20418490f02fc1683fd9d671"
+  },
+  "protocol_sha256": "022c91994b2458d903c33b18201664ee134ca7d9e6e95f9f537410ea1eacba76",
+  "parameters": {
+    "seed": 20261116,
+    "n_boot": 10000,
+    "margin": 0.05,
+    "comparator": "resnet50"
+  },
+  "entries": [
+    {
+      "dataset": "cric:ASC-US",
+      "classifier": "resnet50",
+      "metric": "fraction_predicted_LSIL",
+      "value": 0.9174917491749175,
+      "ci_low": 0.8846153846153846,
+      "ci_high": 0.9464012251148545,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 606,
+      "n_groups": 180,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8823402763432688,
+        "bca_high": 0.9450281887571454,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:ASC-US",
+      "classifier": "resnet50",
+      "metric": "fraction_predicted_abnormal",
+      "value": 0.9653465346534653,
+      "ci_low": 0.9424692355022304,
+      "ci_high": 0.9842022116903634,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 606,
+      "n_groups": 180,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9390445341442246,
+        "bca_high": 0.982254843174014,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:ASC-US",
+      "classifier": "efficientnet",
+      "metric": "fraction_predicted_LSIL",
+      "value": 0.9306930693069307,
+      "ci_low": 0.8981624939161926,
+      "ci_high": 0.9574132492113565,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 606,
+      "n_groups": 180,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8937536489757164,
+        "bca_high": 0.9551724137931035,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:ASC-US",
+      "classifier": "efficientnet",
+      "metric": "fraction_predicted_abnormal",
+      "value": 0.9636963696369637,
+      "ci_low": 0.9429025868096015,
+      "ci_high": 0.9808036284364339,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 606,
+      "n_groups": 180,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9399542490415769,
+        "bca_high": 0.9793650793650793,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:ASC-US",
+      "classifier": "vit",
+      "metric": "fraction_predicted_LSIL",
+      "value": 0.966996699669967,
+      "ci_low": 0.9476190476190476,
+      "ci_high": 0.9828926905132193,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 606,
+      "n_groups": 180,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9446850670213326,
+        "bca_high": 0.9812792511700468,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:ASC-US",
+      "classifier": "vit",
+      "metric": "fraction_predicted_abnormal",
+      "value": 0.9867986798679867,
+      "ci_low": 0.9753954305799648,
+      "ci_high": 0.9953847926267282,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 606,
+      "n_groups": 180,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9727048681068542,
+        "bca_high": 0.9947344711023367,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:ASC-US",
+      "classifier": "stacking",
+      "metric": "fraction_predicted_LSIL",
+      "value": 0.9455445544554455,
+      "ci_low": 0.9194393721831657,
+      "ci_high": 0.9667832167832168,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 606,
+      "n_groups": 180,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9173843598628517,
+        "bca_high": 0.9653679496188234,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:ASC-US",
+      "classifier": "stacking",
+      "metric": "fraction_predicted_abnormal",
+      "value": 0.9785478547854786,
+      "ci_low": 0.963855421686747,
+      "ci_high": 0.9901643368839044,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 606,
+      "n_groups": 180,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9610888743991036,
+        "bca_high": 0.9890282131661442,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:ASC-H",
+      "classifier": "resnet50",
+      "metric": "fraction_predicted_HSIL",
+      "value": 0.024864864864864864,
+      "ci_low": 0.009389571215690045,
+      "ci_high": 0.045558735535956484,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 925,
+      "n_groups": 41,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.011000013665079645,
+        "bca_high": 0.04951811829771131,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:ASC-H",
+      "classifier": "resnet50",
+      "metric": "fraction_predicted_abnormal",
+      "value": 0.9913513513513513,
+      "ci_low": 0.9789746669312135,
+      "ci_high": 1.0,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 925,
+      "n_groups": 41,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9733394050215362,
+        "bca_high": 1.0,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:ASC-H",
+      "classifier": "efficientnet",
+      "metric": "fraction_predicted_HSIL",
+      "value": 0.10702702702702703,
+      "ci_low": 0.045748921975429194,
+      "ci_high": 0.19205765210180215,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 925,
+      "n_groups": 41,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.052164992035435474,
+        "bca_high": 0.20938299411066857,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:ASC-H",
+      "classifier": "efficientnet",
+      "metric": "fraction_predicted_abnormal",
+      "value": 0.9967567567567568,
+      "ci_low": 0.9915660107256529,
+      "ci_high": 1.0,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 925,
+      "n_groups": 41,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9900301424587324,
+        "bca_high": 0.9991635938258723,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:ASC-H",
+      "classifier": "vit",
+      "metric": "fraction_predicted_HSIL",
+      "value": 0.13405405405405404,
+      "ci_low": 0.05084745762711865,
+      "ci_high": 0.24059333560997634,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 925,
+      "n_groups": 41,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.06385700124321397,
+        "bca_high": 0.2823586795262943,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:ASC-H",
+      "classifier": "vit",
+      "metric": "fraction_predicted_abnormal",
+      "value": 0.9989189189189189,
+      "ci_low": 0.9967741067398174,
+      "ci_high": 1.0,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 925,
+      "n_groups": 41,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9955272683810907,
+        "bca_high": 1.0,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:ASC-H",
+      "classifier": "stacking",
+      "metric": "fraction_predicted_HSIL",
+      "value": 0.06594594594594595,
+      "ci_low": 0.022051747302592704,
+      "ci_high": 0.12696909445141313,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 925,
+      "n_groups": 41,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.028657895842307112,
+        "bca_high": 0.14627454739873555,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:ASC-H",
+      "classifier": "stacking",
+      "metric": "fraction_predicted_abnormal",
+      "value": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 925,
+      "n_groups": 41,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 1.0,
+        "bca_high": 1.0,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:SCC",
+      "classifier": "resnet50",
+      "metric": "fraction_predicted_HSIL",
+      "value": 0.024844720496894408,
+      "ci_low": 0.0056179775280898875,
+      "ci_high": 0.05263157894736842,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 161,
+      "n_groups": 21,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.006493506493506494,
+        "bca_high": 0.056074766355140186,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:SCC",
+      "classifier": "resnet50",
+      "metric": "fraction_predicted_abnormal",
+      "value": 0.7888198757763976,
+      "ci_low": 0.5471645991869072,
+      "ci_high": 0.9807783018867923,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 161,
+      "n_groups": 21,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.40996056910285456,
+        "bca_high": 0.9559748427672956,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:SCC",
+      "classifier": "efficientnet",
+      "metric": "fraction_predicted_HSIL",
+      "value": 0.037267080745341616,
+      "ci_low": 0.006848150218991716,
+      "ci_high": 0.08333333333333333,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 161,
+      "n_groups": 21,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.009950248756218905,
+        "bca_high": 0.09285714285714286,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:SCC",
+      "classifier": "efficientnet",
+      "metric": "fraction_predicted_abnormal",
+      "value": 0.8757763975155279,
+      "ci_low": 0.6902108648186823,
+      "ci_high": 1.0,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 161,
+      "n_groups": 21,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5763174687277847,
+        "bca_high": 1.0,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:SCC",
+      "classifier": "vit",
+      "metric": "fraction_predicted_HSIL",
+      "value": 0.08695652173913043,
+      "ci_low": 0.036360342555994754,
+      "ci_high": 0.15190126582278476,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 161,
+      "n_groups": 21,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.037037037037037035,
+        "bca_high": 0.1532258064516129,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:SCC",
+      "classifier": "vit",
+      "metric": "fraction_predicted_abnormal",
+      "value": 0.9565217391304348,
+      "ci_low": 0.9170726087445207,
+      "ci_high": 0.9927536231884058,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 161,
+      "n_groups": 21,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8977667983894736,
+        "bca_high": 0.9858702049188447,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:SCC",
+      "classifier": "stacking",
+      "metric": "fraction_predicted_HSIL",
+      "value": 0.031055900621118012,
+      "ci_low": 0.008401610644257719,
+      "ci_high": 0.064,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 161,
+      "n_groups": 21,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.009433962264150943,
+        "bca_high": 0.0658230071672034,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:SCC",
+      "classifier": "stacking",
+      "metric": "fraction_predicted_abnormal",
+      "value": 0.906832298136646,
+      "ci_low": 0.7574412741360227,
+      "ci_high": 1.0,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 161,
+      "n_groups": 21,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.6604775464812543,
+        "bca_high": 1.0,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:image:hsil_or_scc",
+      "classifier": "stacking",
+      "metric": "n_images_positive",
+      "value": 45.0,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": 400,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "cric:image:hsil_or_scc",
+      "classifier": "stacking",
+      "metric": "auroc",
+      "value": 0.8174021909233177,
+      "ci_low": 0.7457992402104033,
+      "ci_high": 0.8797881986561542,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 400,
+      "n_groups": 400,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7360162296665673,
+        "bca_high": 0.8749918572079994,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:image:hsil_or_scc",
+      "classifier": "stacking",
+      "metric": "sensitivity_at_threshold",
+      "value": 0.6,
+      "ci_low": 0.4523809523809524,
+      "ci_high": 0.7435897435897436,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 400,
+      "n_groups": 400,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.4473684210526316,
+        "bca_high": 0.7380952380952381,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:image:hsil_or_scc",
+      "classifier": "stacking",
+      "metric": "specificity_at_threshold",
+      "value": 0.8366197183098592,
+      "ci_low": 0.79767622029544,
+      "ci_high": 0.8732394366197183,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 400,
+      "n_groups": 400,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7949438202247191,
+        "bca_high": 0.8714285714285714,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:image:any_abnormal",
+      "classifier": "stacking",
+      "metric": "n_images_positive",
+      "value": 341.0,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": 400,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "cric:image:any_abnormal",
+      "classifier": "stacking",
+      "metric": "auroc",
+      "value": 0.3739748496446145,
+      "ci_low": 0.324154180908762,
+      "ci_high": 0.4241868987701823,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 400,
+      "n_groups": 400,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.32477052008393376,
+        "bca_high": 0.42500467644565926,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:image:any_abnormal",
+      "classifier": "stacking",
+      "metric": "sensitivity_at_threshold",
+      "value": 0.24633431085043989,
+      "ci_low": 0.20059880239520958,
+      "ci_high": 0.2920353982300885,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 400,
+      "n_groups": 400,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.2028803058360626,
+        "bca_high": 0.29410016033330844,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "cric:image:any_abnormal",
+      "classifier": "stacking",
+      "metric": "specificity_at_threshold",
+      "value": 0.9830508474576272,
+      "ci_low": 0.9423076923076923,
+      "ci_high": 1.0,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 400,
+      "n_groups": 400,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9036504753416016,
+        "bca_high": 1.0,
+        "unstable": false
+      }
+    }
+  ],
+  "tables": {
+    "cric:ASC-US|resnet50|predicted_counts": [
+      29,
+      556,
+      21
+    ],
+    "cric:ASC-US|efficientnet|predicted_counts": [
+      20,
+      564,
+      22
+    ],
+    "cric:ASC-US|vit|predicted_counts": [
+      12,
+      586,
+      8
+    ],
+    "cric:ASC-US|stacking|predicted_counts": [
+      20,
+      573,
+      13
+    ],
+    "cric:ASC-H|resnet50|predicted_counts": [
+      23,
+      894,
+      8
+    ],
+    "cric:ASC-H|efficientnet|predicted_counts": [
+      99,
+      823,
+      3
+    ],
+    "cric:ASC-H|vit|predicted_counts": [
+      124,
+      800,
+      1
+    ],
+    "cric:ASC-H|stacking|predicted_counts": [
+      61,
+      864,
+      0
+    ],
+    "cric:SCC|resnet50|predicted_counts": [
+      4,
+      123,
+      34
+    ],
+    "cric:SCC|efficientnet|predicted_counts": [
+      6,
+      135,
+      20
+    ],
+    "cric:SCC|vit|predicted_counts": [
+      14,
+      140,
+      7
+    ],
+    "cric:SCC|stacking|predicted_counts": [
+      5,
+      141,
+      15
+    ]
+  }
+}
