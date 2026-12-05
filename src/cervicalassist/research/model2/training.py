@@ -253,4 +253,5 @@ def save_history(result: TrainResult, path: Path) -> None:
             indent=2,
         ),
         encoding="utf-8",
+        newline="\n",
     )

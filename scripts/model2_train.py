@@ -136,7 +136,7 @@ def main() -> int:
         "weights": str(weights_path.relative_to(REPO_ROOT).as_posix()),
         "weights_sha256": sha256_file(weights_path),
     }
-    (out_dir / "run.json").write_text(json.dumps(run, indent=2, ensure_ascii=False), encoding="utf-8")
+    (out_dir / "run.json").write_text(json.dumps(run, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
     print(f"melhor época {result.best_epoch} | AUPRC macro val {result.best_score:.4f} | pesos {weights_path}")
     return 0
 
