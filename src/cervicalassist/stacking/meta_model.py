@@ -7,6 +7,7 @@ from pathlib import Path
 import joblib
 import numpy as np
 
+from ..config.integrity import verify_sha256
 from ..errors import MetaModelError, MissingArtifactError
 
 logger = logging.getLogger("cervicalassist.stacking")
@@ -43,10 +44,7 @@ def _explain_importances(est, names: list[str], X: np.ndarray, target_class: str
         "kind": "global_importance",
         "target_class": target_class,
         "intercept": None,
-        "items": [
-            {"feature": n, "value": float(X[0][i]), "importance": float(imp[i])}
-            for i, n in enumerate(names)
-        ],
+        "items": [{"feature": n, "value": float(X[0][i]), "importance": float(imp[i])} for i, n in enumerate(names)],
     }
 
 
@@ -99,7 +97,9 @@ def _warn_on_sklearn_mismatch(path: Path) -> None:
 
         built_with = json.loads(provenance.read_text(encoding="utf-8")).get("sklearn_version")
         if built_with and built_with != sklearn.__version__:
-            logger.warning("Meta-modelo gerado com scikit-learn %s; ambiente atual: %s.", built_with, sklearn.__version__)
+            logger.warning(
+                "Meta-modelo gerado com scikit-learn %s; ambiente atual: %s.", built_with, sklearn.__version__
+            )
     except Exception:
         pass
 
@@ -107,6 +107,7 @@ def _warn_on_sklearn_mismatch(path: Path) -> None:
 def load_meta_model(path: Path, manifest: dict) -> MetaModel:
     if not Path(path).is_file():
         raise MissingArtifactError([f"{path}  ({REBUILD_HINT})"])
+    verify_sha256(Path(path), manifest["stacking"].get("meta_model_sha256"), "meta-modelo")
     try:
         estimator = joblib.load(path)
     except Exception as exc:

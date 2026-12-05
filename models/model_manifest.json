@@ -33,6 +33,16 @@
       "Normalize(ImageNet)"
     ],
     "profiles": {
+      "external": {
+        "label": "Externo (padrão do pipeline)",
+        "clahe_clip_limit": 2.0,
+        "clahe_tile_grid_size": [
+          8,
+          8
+        ],
+        "research_only": false,
+        "source": "regra da IC: tudo que não é Herlev usa clipLimit 2,0"
+      },
       "sipakmed": {
         "label": "SIPaKMeD",
         "clahe_clip_limit": 2.0,
@@ -40,7 +50,8 @@
           8,
           8
         ],
-        "source": "src/arquitetura/preprocess_utils.py (_CLIP_LIMIT_PADRAO) — usado para tudo que não contém 'herlev' no caminho"
+        "source": "src/arquitetura/preprocess_utils.py (_CLIP_LIMIT_PADRAO) — usado para tudo que não contém 'herlev' no caminho",
+        "research_only": true
       },
       "herlev": {
         "label": "Herlev",
@@ -49,9 +60,11 @@
           8,
           8
         ],
-        "source": "src/arquitetura/preprocess_utils.py (_CLIP_LIMIT_HERLEV)"
+        "source": "src/arquitetura/preprocess_utils.py (_CLIP_LIMIT_HERLEV)",
+        "research_only": true
       }
-    }
+    },
+    "default_profile": "external"
   },
   "base_models": {
     "resnet50": {
@@ -63,7 +76,7 @@
       "checkpoint_candidates": [
         "results/models/resnet50_best.pth"
       ],
-      "checkpoint_sha256": null,
+      "checkpoint_sha256": "f8fdfa5c7098dfe13940b17265928ee17eb1291a4318fac186fce7fa17b328cb",
       "training_params_file": "experiments/configs/params_resnet50.json",
       "gradcam": {
         "method": "GradCAMManual",
@@ -80,7 +93,7 @@
         "results/models/efficientnet_best.pth",
         "results/models/efficient_best.pth"
       ],
-      "checkpoint_sha256": null,
+      "checkpoint_sha256": "17115887bb6e52b0e5a6443d323dc3d63d2deae79b68e7b805d2da7961d57314",
       "training_params_file": "experiments/configs/params_efficientnet.json",
       "gradcam": {
         "method": "GradCAMManual",
@@ -96,7 +109,7 @@
       "checkpoint_candidates": [
         "results/models/vit_best.pth"
       ],
-      "checkpoint_sha256": null,
+      "checkpoint_sha256": "8f7b4bd5afbffae7f7363979a69de0b8b5deaf8623d4c7eeb8732e676e6a83c5",
       "training_params_file": "experiments/configs/params_vit.json",
       "gradcam": {
         "method": "pytorch-grad-cam",
@@ -141,6 +154,43 @@
       "file": "experiments/configs/params_stacking.json",
       "says": "GradientBoosting (learning_rate 0.05, max_depth 3, n_estimators 100)",
       "note": "Registro de outra execução; reconstruído a partir dos OOF NÃO reproduz stacking_metricas_dominio.csv (herlev diverge). Não é o baseline."
+    },
+    "meta_model_sha256": "c0198a43b9912190947be0edcf6ef076f2fac626f0b04d88981aab2b700e7992"
+  },
+  "canonical_generation": {
+    "name": "ic-1092",
+    "description": "Geração da IC com teste de 1.092 células; os checkpoints registrados reproduzem as predições salvas de validação e teste.",
+    "reproduction": {
+      "artifact": "outputs/metrics/generation_reproduction.json",
+      "tolerance": 0.001
+    },
+    "splits": {
+      "train": {
+        "file": "data/splits/train_split.csv",
+        "sha256": "1ad07bfe6b95565ec4259ead4b3b0fa05115f6da885266086004c2a0c0a88386",
+        "n_cells": 3169
+      },
+      "val": {
+        "file": "data/splits/val_split.csv",
+        "sha256": "261bce726a058575438fc34656ccf98ce4d3ed16670e20fe92b02e867e7dee3a",
+        "n_cells": 705
+      },
+      "test": {
+        "file": "data/splits/test_split.csv",
+        "sha256": "6dac4988970f6071c638641d3e0a75eb53d1cfcfed5dac2fd35808445183b2ab",
+        "n_cells": 1092
+      }
+    },
+    "recorded_predictions": {
+      "results/predictions/resnet50_previsoes_oof.json": "45b3a60a6d39b39f9c80a109408e07802841ac31b7e248b5187ecd75f513ec36",
+      "results/predictions/resnet50_previsoes_val.json": "a66f1c35684405f72d93a835f055b64d036481e3264a2d175f999413dfc92126",
+      "results/predictions/resnet50_previsoes_test.json": "a4f8dcdcab9cd314d4ede3ba67301a9ce8be98e83f2b0c1e2549eb94f3181c84",
+      "results/predictions/efficientnet_previsoes_oof.json": "deff68a9e81299a3ea9bc2b4992114563b03c4be7ffd39e78cbdb26cd9d9eb8e",
+      "results/predictions/efficientnet_previsoes_val.json": "de41208421de41a5b8b27ecba188c39b101695fe9a86a5e30c27449568e48382",
+      "results/predictions/efficientnet_previsoes_test.json": "a7a19c234b348e4b9a7efd40992e867fcd0efa62f55bba8ade1c45ff308c56c8",
+      "results/predictions/vit_previsoes_oof.json": "ac6bf0c65239d515a9cc60565dc8a5512c8d1eb265e7cc70bd101cab1da7d80f",
+      "results/predictions/vit_previsoes_val.json": "d5885fcd9aacc1f67c676cbd37c05fce44f3df297d806309b6f295f2784fbe76",
+      "results/predictions/vit_previsoes_test.json": "3a892228170b8288d58526faa226a63457abe2aeb12e344cf8016012d0ebafb0"
     }
   }
 }

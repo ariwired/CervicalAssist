@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -58,7 +58,7 @@ def _load_oof_matrix(manifest: dict, repo_root: Path) -> tuple[np.ndarray, np.nd
         raise MissingArtifactError(missing)
 
     blocks, labels_ref = [], None
-    for prefix, file in zip(prefixes, oof_files):
+    for prefix, file in zip(prefixes, oof_files, strict=False):
         data = json.loads(file.read_text(encoding="utf-8"))
         blocks.append(np.array([d["all_probs"] for d in data], dtype=np.float64))
         labels = [d["true_label"] for d in data]
@@ -105,7 +105,7 @@ def _build_provenance(
 
     scalar = (int, float, str, bool, type(None))
     return {
-        "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "created_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "estimator": type(estimator).__name__,
         "params_origin": spec.origin,
         "estimator_params": {k: (v if isinstance(v, scalar) else str(v)) for k, v in estimator.get_params().items()},
@@ -168,13 +168,15 @@ def verify_against_recorded(estimator, manifest: dict, repo_root: Path = REPO_RO
             y_true[mask], y_pred[mask], labels=classes, target_names=classes, output_dict=True, zero_division=0
         )
         for c in classes:
-            rows.append({
-                "dataset_origem": origem,
-                "classe": c,
-                "precision": report[c]["precision"],
-                "recall": report[c]["recall"],
-                "f1": report[c]["f1-score"],
-            })
+            rows.append(
+                {
+                    "dataset_origem": origem,
+                    "classe": c,
+                    "precision": report[c]["precision"],
+                    "recall": report[c]["recall"],
+                    "f1": report[c]["f1-score"],
+                }
+            )
     new = pd.DataFrame(rows)
     rec = pd.read_csv(csv_rec)
     merged = rec.merge(new, on=["dataset_origem", "classe"], suffixes=("_gravado", "_reconstruido"))

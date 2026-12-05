@@ -6,7 +6,7 @@ import torch
 import torch.nn.functional as F
 
 from .base import Explainer
-from .overlay import overlay_jet
+from .overlay import overlay_heatmap
 
 
 class GradCAMManual:
@@ -24,9 +24,7 @@ class GradCAMManual:
         else:
             raise ValueError("GradCAMManual suporta apenas resnet50 e efficientnet.")
 
-        self._hook_handles.append(
-            camada.register_forward_hook(lambda m, i, o: setattr(self, "_ativacoes", o.detach()))
-        )
+        self._hook_handles.append(camada.register_forward_hook(lambda m, i, o: setattr(self, "_ativacoes", o.detach())))
         self._hook_handles.append(
             camada.register_full_backward_hook(lambda m, i, o: setattr(self, "_gradientes", o[0].detach()))
         )
@@ -67,7 +65,7 @@ class ManualGradCAMExplainer(Explainer):
             cam.remover_hooks()
             model.zero_grad(set_to_none=True)
         heatmap = cv2.resize(mapa.astype(np.float32), (size, size), interpolation=cv2.INTER_LINEAR)
-        return heatmap, overlay_jet(model_input_rgb, mapa)
+        return heatmap, overlay_heatmap(model_input_rgb, mapa)
 
     def target_layers(self, cfg):
         return [self.LAYERS[self.arch_key]]

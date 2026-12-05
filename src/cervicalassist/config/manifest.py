@@ -15,18 +15,14 @@ REQUIRED_PREPROCESSING_FIELDS = ("image_size", "normalize_mean", "normalize_std"
 
 def expected_feature_order(manifest: dict) -> list[str]:
     classes = manifest["class_order"]
-    return [
-        f"{cfg['feature_prefix']}_{c}"
-        for cfg in manifest["base_models"].values()
-        for c in classes
-    ]
+    return [f"{cfg['feature_prefix']}_{c}" for cfg in manifest["base_models"].values() for c in classes]
 
 
 def _read_json(path: Path) -> dict:
     if not path.is_file():
         raise ManifestError(f"Manifest não encontrado: {path}")
     try:
-        with open(path, "r", encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             return json.load(f)
     except (OSError, json.JSONDecodeError) as exc:
         raise ManifestError(f"Manifest ilegível ({path}): {exc}") from exc

@@ -14,9 +14,15 @@ def test_assemble_features_order(manifest):
     X, names = assemble_features(_uniform_probs(manifest), manifest)
     assert X.shape == (1, 9)
     assert names == [
-        "resnet50_HSIL", "resnet50_LSIL", "resnet50_NILM",
-        "efficientnet_HSIL", "efficientnet_LSIL", "efficientnet_NILM",
-        "vit_HSIL", "vit_LSIL", "vit_NILM",
+        "resnet50_HSIL",
+        "resnet50_LSIL",
+        "resnet50_NILM",
+        "efficientnet_HSIL",
+        "efficientnet_LSIL",
+        "efficientnet_NILM",
+        "vit_HSIL",
+        "vit_LSIL",
+        "vit_NILM",
     ]
 
 

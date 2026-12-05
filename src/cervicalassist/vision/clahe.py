@@ -14,8 +14,8 @@ def obter_clip_limit(caminho_imagem: str) -> float:
 def apply_clahe(image: Image.Image, clip_limit: float = CLIP_LIMIT_DEFAULT) -> Image.Image:
     img_np = np.array(image)
     lab = cv2.cvtColor(img_np, cv2.COLOR_RGB2LAB)
-    l, a, b = cv2.split(lab)
+    lightness, a, b = cv2.split(lab)
     clahe = cv2.createCLAHE(clipLimit=clip_limit, tileGridSize=TILE_GRID_SIZE)
-    cl = clahe.apply(l)
+    cl = clahe.apply(lightness)
     merged = cv2.merge((cl, a, b))
     return Image.fromarray(cv2.cvtColor(merged, cv2.COLOR_LAB2RGB))

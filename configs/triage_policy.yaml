@@ -1,0 +1,19 @@
+version: '1'
+frozen_on: '2026-11-16'
+hsil_threshold: 0.40034645154698806
+entropy_threshold: 0.5629724367100492
+selection:
+  dataset: validação da geração canônica
+  hsil_threshold: maior limiar de P(HSIL) do ensemble com recall de HSIL >= 0.95
+  entropy_threshold: percentil 90 da entropia normalizada do ensemble
+  inputs:
+    results/predictions/resnet50_previsoes_val.json: a66f1c35684405f72d93a835f055b64d036481e3264a2d175f999413dfc92126
+    results/predictions/efficientnet_previsoes_val.json: de41208421de41a5b8b27ecba188c39b101695fe9a86a5e30c27449568e48382
+    results/predictions/vit_previsoes_val.json: d5885fcd9aacc1f67c676cbd37c05fce44f3df297d806309b6f295f2784fbe76
+    models/stacking_logreg.joblib: c0198a43b9912190947be0edcf6ef076f2fac626f0b04d88981aab2b700e7992
+rules:
+  prioritaria: P(HSIL) do ensemble >= hsil_threshold, ou algum modelo-base prevê HSIL
+    sem unanimidade
+  inconclusiva: os três modelos-base em classes distintas, ou entropia normalizada
+    >= entropy_threshold
+  rotina: demais casos

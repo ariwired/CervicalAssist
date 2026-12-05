@@ -7,6 +7,7 @@ from pathlib import Path
 import torch
 
 from ..config import resolve_repo_path
+from ..config.integrity import verify_sha256
 from ..errors import IncompatibleCheckpointError, MissingArtifactError
 from .checkpoints import load_state_dict
 from .device import resolve_device
@@ -22,6 +23,7 @@ class LoadedModel:
     arch_key: str
     module: torch.nn.Module
     checkpoint_path: Path
+    checkpoint_sha256: str = ""
 
 
 class ModelRepository:
@@ -52,12 +54,12 @@ class ModelRepository:
             raise MissingArtifactError(missing)
         status = self.checkpoint_status()
         return {
-            key: self._load_one(cfg, key, status[key]["found"])
-            for key, cfg in self.manifest["base_models"].items()
+            key: self._load_one(cfg, key, status[key]["found"]) for key, cfg in self.manifest["base_models"].items()
         }
 
     def _load_one(self, cfg: dict, key: str, path: Path) -> LoadedModel:
         n = len(self.class_order)
+        digest = verify_sha256(path, cfg.get("checkpoint_sha256"), cfg["display_name"])
         model = build_model(cfg["arch_key"], num_classes=n, pretrained=False)
         self._apply_checkpoint(model, cfg, path)
         model = model.to(self.device)
@@ -70,6 +72,7 @@ class ModelRepository:
             arch_key=cfg["arch_key"],
             module=model,
             checkpoint_path=path,
+            checkpoint_sha256=digest,
         )
 
     def _apply_checkpoint(self, model: torch.nn.Module, cfg: dict, path: Path) -> None:
@@ -81,8 +84,7 @@ class ModelRepository:
             raise IncompatibleCheckpointError(
                 f"{path} incompatível com {cfg['arch_key']} ({n} classes): {str(exc)[:600]}",
                 user_message=(
-                    f"O checkpoint {path.name} é incompatível com a arquitetura "
-                    f"{cfg['display_name']} ({n} classes)."
+                    f"O checkpoint {path.name} é incompatível com a arquitetura {cfg['display_name']} ({n} classes)."
                 ),
             ) from exc
 

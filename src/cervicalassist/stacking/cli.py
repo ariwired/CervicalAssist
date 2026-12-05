@@ -14,11 +14,15 @@ META_CHOICES = ["GradientBoosting", "RandomForest", "LogisticRegression"]
 
 
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(description="Reconstrói e serializa o meta-modelo de stacking a partir dos OOF existentes.")
+    ap = argparse.ArgumentParser(
+        description="Reconstrói e serializa o meta-modelo de stacking a partir dos OOF existentes."
+    )
     ap.add_argument("--out", default=None, help="Saída .joblib (padrão: stacking.artifact_path do manifest).")
     ap.add_argument("--meta", default=None, choices=META_CHOICES, help="Override manual do tipo de meta-modelo.")
     ap.add_argument("--meta-params", default=None, help="JSON de hiperparâmetros para --meta.")
-    ap.add_argument("--from-json", action="store_true", help="Usa o campeão de experiments/configs/params_stacking.json.")
+    ap.add_argument(
+        "--from-json", action="store_true", help="Usa o campeão de experiments/configs/params_stacking.json."
+    )
     ap.add_argument("--no-verify", action="store_true", help="Não comparar com stacking_metricas_dominio.csv.")
     ap.add_argument("--force", action="store_true", help="Sobrescrever artefato existente.")
     return ap
@@ -32,7 +36,9 @@ def _report_verification(verification: dict, is_variant: bool) -> None:
     if verification["matches"]:
         print(f"\n[OK] Métricas por domínio idênticas às gravadas (max |dif| = {verification['max_abs_diff']:.2e}).")
         return
-    print(f"\n[ATENÇÃO] Divergência vs. stacking_metricas_dominio.csv (max |dif| = {verification['max_abs_diff']:.4f}).")
+    print(
+        f"\n[ATENÇÃO] Divergência vs. stacking_metricas_dominio.csv (max |dif| = {verification['max_abs_diff']:.4f})."
+    )
     if is_variant:
         print("          Esperado: esta variante não é o meta-modelo que gerou as métricas gravadas.")
     else:

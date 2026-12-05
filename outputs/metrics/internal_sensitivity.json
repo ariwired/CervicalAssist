@@ -1,0 +1,6131 @@
+{
+  "analysis": "internal_sensitivity",
+  "created_utc": "2026-11-17T01:33:14+00:00",
+  "commit": "d8d723249a1ace54ba78b8431c7fc414f8ec3b2f",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "1.26.4",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.7.2",
+    "statsmodels": "0.15.0",
+    "torch": "2.5.1+cu121",
+    "cuda": "12.1"
+  },
+  "inputs": {
+    "results/predictions/resnet50_previsoes_val.json": "a66f1c35684405f72d93a835f055b64d036481e3264a2d175f999413dfc92126",
+    "results/predictions/efficientnet_previsoes_val.json": "de41208421de41a5b8b27ecba188c39b101695fe9a86a5e30c27449568e48382",
+    "results/predictions/vit_previsoes_val.json": "d5885fcd9aacc1f67c676cbd37c05fce44f3df297d806309b6f295f2784fbe76",
+    "results/predictions/resnet50_previsoes_test.json": "a4f8dcdcab9cd314d4ede3ba67301a9ce8be98e83f2b0c1e2549eb94f3181c84",
+    "results/predictions/efficientnet_previsoes_test.json": "a7a19c234b348e4b9a7efd40992e867fcd0efa62f55bba8ade1c45ff308c56c8",
+    "results/predictions/vit_previsoes_test.json": "3a892228170b8288d58526faa226a63457abe2aeb12e344cf8016012d0ebafb0",
+    "models/stacking_logreg.joblib": "c0198a43b9912190947be0edcf6ef076f2fac626f0b04d88981aab2b700e7992",
+    "models/model_manifest.json": "d9d62c86a1174223e6d0cc6f0df809013e31c46cb72a57d3421bbab569f22597",
+    "configs/triage_policy.yaml": "c9a209e908bd2c98180aa70099f390349fb9f6240ffc865f390f300ee93e96e2",
+    "data/splits/train_split.csv": "1ad07bfe6b95565ec4259ead4b3b0fa05115f6da885266086004c2a0c0a88386",
+    "data/splits/val_split.csv": "261bce726a058575438fc34656ccf98ce4d3ed16670e20fe92b02e867e7dee3a",
+    "data/splits/test_split.csv": "6dac4988970f6071c638641d3e0a75eb53d1cfcfed5dac2fd35808445183b2ab"
+  },
+  "protocol_sha256": null,
+  "parameters": {
+    "seed": 20261116,
+    "second_seed": 20261117,
+    "n_boot": 10000,
+    "ci_level": 0.95
+  },
+  "entries": [
+    {
+      "dataset": "val:lsil+nilm",
+      "classifier": "origin_probe",
+      "metric": "auroc_origin",
+      "value": 0.8130283816425121,
+      "ci_low": 0.7059282947332577,
+      "ci_high": 0.8901956842583997,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 624,
+      "n_groups": 175,
+      "n_undefined": 0,
+      "extra": {
+        "n_herlev": 72,
+        "n_sipakmed": 552,
+        "bca_low": 0.7120447687592456,
+        "bca_high": 0.894549414632666,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "val:lsil",
+      "classifier": "origin_probe",
+      "metric": "auroc_origin",
+      "value": 0.8429663608562692,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": 248,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "val:nilm",
+      "classifier": "origin_probe",
+      "metric": "auroc_origin",
+      "value": 0.7829341317365268,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": 376,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test",
+      "classifier": "all",
+      "metric": "cells_removed_for_leakage",
+      "value": 1.0,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": 1,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "hsil_to_nilm_count",
+      "value": 48.0,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "accuracy",
+      "value": 0.8735105407882676,
+      "ci_low": 0.8427905819738517,
+      "ci_high": 0.900935316618477,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8414035335463506,
+        "bca_high": 0.8995832499903265,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "balanced_accuracy",
+      "value": 0.8137119541339876,
+      "ci_low": 0.7745126285893588,
+      "ci_high": 0.850841476731889,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7732565132792246,
+        "bca_high": 0.8501323524025691,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "f1_macro",
+      "value": 0.8205366886126391,
+      "ci_low": 0.7800564939924305,
+      "ci_high": 0.8568885185914087,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7805521059344479,
+        "bca_high": 0.8572424418392722,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "f1_weighted",
+      "value": 0.8721630042265233,
+      "ci_low": 0.8411022525082162,
+      "ci_high": 0.9000088667651842,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8398623677656314,
+        "bca_high": 0.8986545663335336,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "mcc",
+      "value": 0.7882832047280589,
+      "ci_low": 0.7360345983715146,
+      "ci_high": 0.8341749009972607,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7333449936149031,
+        "bca_high": 0.8316175587252465,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "kappa",
+      "value": 0.7875838755735143,
+      "ci_low": 0.7355125688011992,
+      "ci_high": 0.8330978479294884,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7340577569651957,
+        "bca_high": 0.8320468736281997,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "kappa_quadratic",
+      "value": 0.681880808253048,
+      "ci_low": 0.5988044946897736,
+      "ci_high": 0.7552193015886544,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5957660644196262,
+        "bca_high": 0.7530397912012168,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "hsil_to_nilm_rate",
+      "value": 0.32653061224489793,
+      "ci_low": 0.23076923076923078,
+      "ci_high": 0.42683269388873657,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.23417721518987342,
+        "bca_high": 0.4314235206208914,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "binary_sensitivity",
+      "value": 0.8797127468581688,
+      "ci_low": 0.837889305320946,
+      "ci_high": 0.915448299553418,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8353437258706384,
+        "bca_high": 0.9136111980054872,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "binary_specificity",
+      "value": 0.9269662921348315,
+      "ci_low": 0.8811373865949057,
+      "ci_high": 0.9639481973434535,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.868149628386738,
+        "bca_high": 0.958904109589041,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "pabak",
+      "value": 0.8056828597616865,
+      "ci_low": 0.7459985195797517,
+      "ci_high": 0.8574041065745818,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7411499991181143,
+        "bca_high": 0.8531349825182342,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "prevalence_index",
+      "value": -0.00458295142071494,
+      "ci_low": -0.13967260637111578,
+      "ci_high": 0.1342672944545142,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": -0.13893060456325818,
+        "bca_high": 0.13502077035973936,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "bias_index",
+      "value": -0.025664527956003668,
+      "ci_low": -0.055773192602501555,
+      "ci_high": 0.005450212812506206,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": -0.05347301084826832,
+        "bca_high": 0.008242245475021403,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "sensitivity_HSIL",
+      "value": 0.6190476190476191,
+      "ci_low": 0.5193761180679786,
+      "ci_high": 0.7152790450121654,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5174825174825175,
+        "bca_high": 0.7131147540983607,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "sensitivity_LSIL",
+      "value": 0.8951219512195122,
+      "ci_low": 0.8474017429938483,
+      "ci_high": 0.9337349397590361,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8453001369599986,
+        "bca_high": 0.932128235403182,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "sensitivity_NILM",
+      "value": 0.9269662921348315,
+      "ci_low": 0.8811373865949057,
+      "ci_high": 0.9639481973434535,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.868149628386738,
+        "bca_high": 0.958904109589041,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "specificity_HSIL",
+      "value": 0.9533898305084746,
+      "ci_low": 0.9324593420857133,
+      "ci_high": 0.971341459290555,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9299749084770808,
+        "bca_high": 0.9699495072318749,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "specificity_LSIL",
+      "value": 0.960352422907489,
+      "ci_low": 0.9286843019217411,
+      "ci_high": 0.9842189247506186,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9134747254817757,
+        "bca_high": 0.9794271876788256,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "specificity_NILM",
+      "value": 0.8797127468581688,
+      "ci_low": 0.837889305320946,
+      "ci_high": 0.915448299553418,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8353437258706384,
+        "bca_high": 0.9136111980054872,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "ppv_HSIL",
+      "value": 0.674074074074074,
+      "ci_low": 0.5522388059701493,
+      "ci_high": 0.7894736842105263,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5447761194029851,
+        "bca_high": 0.7822786684523124,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "ppv_LSIL",
+      "value": 0.9314720812182741,
+      "ci_low": 0.8720626631853786,
+      "ci_high": 0.9727633076576934,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8488398136147915,
+        "bca_high": 0.9656218138299684,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "ppv_NILM",
+      "value": 0.8807829181494662,
+      "ci_low": 0.8370776113191845,
+      "ci_high": 0.9168083796670116,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.834820547738026,
+        "bca_high": 0.9154299876086923,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "npv_HSIL",
+      "value": 0.9414225941422594,
+      "ci_low": 0.9208713533760148,
+      "ci_high": 0.9594909360602164,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.919069651664188,
+        "bca_high": 0.9585211310396935,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "npv_LSIL",
+      "value": 0.9383070301291249,
+      "ci_low": 0.9107123860182371,
+      "ci_high": 0.9612307617060127,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.907563025210084,
+        "bca_high": 0.9594766059493238,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "npv_NILM",
+      "value": 0.9262759924385633,
+      "ci_low": 0.876679274535496,
+      "ci_high": 0.965183752417795,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8603553696618768,
+        "bca_high": 0.959114139693356,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "f1_HSIL",
+      "value": 0.6453900709219859,
+      "ci_low": 0.5525219234566469,
+      "ci_high": 0.7272727272727273,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5543090049704852,
+        "bca_high": 0.7274614862767996,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "f1_LSIL",
+      "value": 0.9129353233830846,
+      "ci_low": 0.8728234415088535,
+      "ci_high": 0.9441283088601937,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8686533034386208,
+        "bca_high": 0.9420621029042674,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "f1_NILM",
+      "value": 0.9032846715328468,
+      "ci_low": 0.8710285920726673,
+      "ci_high": 0.9304175754534283,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.869298797563487,
+        "bca_high": 0.929273749653933,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "sensitivity_HSIL_wilson_low",
+      "value": 0.5384595311498068,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "sensitivity_HSIL_wilson_high",
+      "value": 0.6935721680503757,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "sensitivity_LSIL_wilson_low",
+      "value": 0.8617074075207295,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "sensitivity_LSIL_wilson_high",
+      "value": 0.9212011027171975,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "sensitivity_NILM_wilson_low",
+      "value": 0.9017168302009944,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "resnet50",
+      "metric": "sensitivity_NILM_wilson_high",
+      "value": 0.9461166577563214,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "hsil_to_nilm_count",
+      "value": 36.0,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "accuracy",
+      "value": 0.8863428047662695,
+      "ci_low": 0.8603079309758586,
+      "ci_high": 0.909728783099251,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8591616978821456,
+        "bca_high": 0.9088334227824834,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "balanced_accuracy",
+      "value": 0.8410942891818278,
+      "ci_low": 0.803819468196599,
+      "ci_high": 0.8751697583967134,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8020442441076525,
+        "bca_high": 0.8734824249562961,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "f1_macro",
+      "value": 0.8417228488017977,
+      "ci_low": 0.8039699049583108,
+      "ci_high": 0.8742290156487088,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8039136015799773,
+        "bca_high": 0.8740901209118634,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "f1_weighted",
+      "value": 0.8864478315785519,
+      "ci_low": 0.8600499424604304,
+      "ci_high": 0.9098531777690099,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8590103777325855,
+        "bca_high": 0.9088609102809172,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "mcc",
+      "value": 0.8107570288279627,
+      "ci_low": 0.7664674332961791,
+      "ci_high": 0.8497327574400907,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7649881003651148,
+        "bca_high": 0.848000829390268,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "kappa",
+      "value": 0.8105772825476658,
+      "ci_low": 0.7660193626708164,
+      "ci_high": 0.8495811912455525,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7651732632484053,
+        "bca_high": 0.8483863729374733,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "kappa_quadratic",
+      "value": 0.7300123398483147,
+      "ci_low": 0.6520160917689397,
+      "ci_high": 0.7991150454286493,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.6475956245907587,
+        "bca_high": 0.7961478197123271,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "hsil_to_nilm_rate",
+      "value": 0.24489795918367346,
+      "ci_low": 0.15178417487684728,
+      "ci_high": 0.3430689327516952,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.15967570204965753,
+        "bca_high": 0.3525213169844107,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "binary_sensitivity",
+      "value": 0.9084380610412927,
+      "ci_low": 0.8733891273247496,
+      "ci_high": 0.9382029506105681,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8700697988252548,
+        "bca_high": 0.9360613170214459,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "binary_specificity",
+      "value": 0.9269662921348315,
+      "ci_low": 0.8891255806622504,
+      "ci_high": 0.9591003945537893,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8839386710245379,
+        "bca_high": 0.9557156789230316,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "pabak",
+      "value": 0.8350137488542622,
+      "ci_low": 0.7858406792844179,
+      "ci_high": 0.8787327566711896,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7825703627205434,
+        "bca_high": 0.8763198061187341,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "prevalence_index",
+      "value": 0.01008249312557287,
+      "ci_low": -0.12790697674418605,
+      "ci_high": 0.149738162640245,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": -0.12776704885836732,
+        "bca_high": 0.14979750184795435,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "bias_index",
+      "value": -0.010999083409715857,
+      "ci_low": -0.03632616089914226,
+      "ci_high": 0.014599325351457958,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": -0.03564652594825694,
+        "bca_high": 0.015318086720227437,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "sensitivity_HSIL",
+      "value": 0.6938775510204082,
+      "ci_low": 0.5944055944055944,
+      "ci_high": 0.7878787878787878,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5882352941176471,
+        "bca_high": 0.7821339668253507,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "sensitivity_LSIL",
+      "value": 0.9024390243902439,
+      "ci_low": 0.8629032258064516,
+      "ci_high": 0.9359525057710268,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8615248765439113,
+        "bca_high": 0.9349952144734296,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "sensitivity_NILM",
+      "value": 0.9269662921348315,
+      "ci_low": 0.8891255806622504,
+      "ci_high": 0.9591003945537893,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8839386710245379,
+        "bca_high": 0.9557156789230316,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "specificity_HSIL",
+      "value": 0.951271186440678,
+      "ci_low": 0.9307133308375928,
+      "ci_high": 0.9692144373673036,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9290683096289057,
+        "bca_high": 0.9680603878169023,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "specificity_LSIL",
+      "value": 0.960352422907489,
+      "ci_low": 0.9392177905112059,
+      "ci_high": 0.9788277635611013,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9338028169014084,
+        "bca_high": 0.9759229534510433,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "specificity_NILM",
+      "value": 0.9084380610412927,
+      "ci_low": 0.8733891273247496,
+      "ci_high": 0.9382029506105681,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8700697988252548,
+        "bca_high": 0.9360613170214459,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "ppv_HSIL",
+      "value": 0.6891891891891891,
+      "ci_low": 0.5757575757575758,
+      "ci_high": 0.7959183673469388,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5693430656934306,
+        "bca_high": 0.7908438662977857,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "ppv_LSIL",
+      "value": 0.9319899244332494,
+      "ci_low": 0.8897829696394687,
+      "ci_high": 0.9646017699115044,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8795512569625107,
+        "bca_high": 0.9607290705691806,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "ppv_NILM",
+      "value": 0.9065934065934066,
+      "ci_low": 0.8674024425705147,
+      "ci_high": 0.9377291105121294,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8647511749613351,
+        "bca_high": 0.9362143885770383,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "npv_HSIL",
+      "value": 0.9522799575821845,
+      "ci_low": 0.9325352334255411,
+      "ci_high": 0.9695982627578719,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9303293475728818,
+        "bca_high": 0.968363849041776,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "npv_LSIL",
+      "value": 0.9423631123919308,
+      "ci_low": 0.9177323089238876,
+      "ci_high": 0.9628572411082728,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9153632157141575,
+        "bca_high": 0.9616438356164384,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "npv_NILM",
+      "value": 0.9284403669724771,
+      "ci_low": 0.888663967611336,
+      "ci_high": 0.9612280998359445,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8813768122639106,
+        "bca_high": 0.9582577132486388,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "f1_HSIL",
+      "value": 0.6915254237288135,
+      "ci_low": 0.60431654676259,
+      "ci_high": 0.7676056338028169,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.6037290557777794,
+        "bca_high": 0.7674418604651163,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "f1_LSIL",
+      "value": 0.9169764560099133,
+      "ci_low": 0.884437596302003,
+      "ci_high": 0.9426050586646614,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8835809172758815,
+        "bca_high": 0.9417877720361347,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "f1_NILM",
+      "value": 0.9166666666666666,
+      "ci_low": 0.8888888888888888,
+      "ci_high": 0.9397409116163541,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8875802114089444,
+        "bca_high": 0.9391143911439115,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "sensitivity_HSIL_wilson_low",
+      "value": 0.6152255609035648,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "sensitivity_HSIL_wilson_high",
+      "value": 0.7626546349367322,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "sensitivity_LSIL_wilson_low",
+      "value": 0.8698727437958923,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "sensitivity_LSIL_wilson_high",
+      "value": 0.9275340721871815,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "sensitivity_NILM_wilson_low",
+      "value": 0.9017168302009944,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "efficientnet",
+      "metric": "sensitivity_NILM_wilson_high",
+      "value": 0.9461166577563214,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "hsil_to_nilm_count",
+      "value": 13.0,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "accuracy",
+      "value": 0.9019248395967002,
+      "ci_low": 0.875,
+      "ci_high": 0.9254431328746872,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8731060790171948,
+        "bca_high": 0.9240120754630086,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "balanced_accuracy",
+      "value": 0.8767339108841674,
+      "ci_low": 0.845305629883643,
+      "ci_high": 0.9056747677535081,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8430920992413898,
+        "bca_high": 0.9040889460955346,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "f1_macro",
+      "value": 0.8686309257535512,
+      "ci_low": 0.8333861779374876,
+      "ci_high": 0.8993064829527554,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8324104579102387,
+        "bca_high": 0.8986797093472161,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "f1_weighted",
+      "value": 0.903099207955885,
+      "ci_low": 0.8773321502861674,
+      "ci_high": 0.9259928978611174,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8752564584574638,
+        "bca_high": 0.9245978514431175,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "mcc",
+      "value": 0.838224331591228,
+      "ci_low": 0.7938513786750655,
+      "ci_high": 0.8764137218221771,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.791142580829654,
+        "bca_high": 0.8745102171790102,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "kappa",
+      "value": 0.838000502358448,
+      "ci_low": 0.7928357154115058,
+      "ci_high": 0.8762918651431855,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7906494983093331,
+        "bca_high": 0.8747524541214357,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "kappa_quadratic",
+      "value": 0.8063381299181231,
+      "ci_low": 0.7366903505570825,
+      "ci_high": 0.8639678561582116,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7246819151227408,
+        "bca_high": 0.8576153335770549,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "hsil_to_nilm_rate",
+      "value": 0.08843537414965986,
+      "ci_low": 0.041379310344827586,
+      "ci_high": 0.1401288767188523,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.046728377489046825,
+        "bca_high": 0.14831411141904102,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "binary_sensitivity",
+      "value": 0.947935368043088,
+      "ci_low": 0.9249987322515214,
+      "ci_high": 0.9676376651158617,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9224411947633339,
+        "bca_high": 0.966131907308378,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "binary_specificity",
+      "value": 0.9269662921348315,
+      "ci_low": 0.8842648585537767,
+      "ci_high": 0.9626563757973617,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8738151487279211,
+        "bca_high": 0.9580152671755725,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "pabak",
+      "value": 0.8753437213565536,
+      "ci_low": 0.8275505624580928,
+      "ci_high": 0.916167915635619,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8199216364377835,
+        "bca_high": 0.9120879120879122,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "prevalence_index",
+      "value": 0.03024747937671861,
+      "ci_low": -0.10693609022556388,
+      "ci_high": 0.17105379805897722,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": -0.10679151425371762,
+        "bca_high": 0.1713112069437428,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "bias_index",
+      "value": 0.00916590284142988,
+      "ci_low": -0.013035989744017339,
+      "ci_high": 0.0334841628959276,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": -0.010763209393346379,
+        "bca_high": 0.03725697223691428,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "sensitivity_HSIL",
+      "value": 0.7959183673469388,
+      "ci_low": 0.7230769230769231,
+      "ci_high": 0.867552103622906,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.715765407972653,
+        "bca_high": 0.8613138686131386,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "sensitivity_LSIL",
+      "value": 0.9073170731707317,
+      "ci_low": 0.8680351906158358,
+      "ci_high": 0.9407744874715261,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8671497584541062,
+        "bca_high": 0.9403336815945177,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "sensitivity_NILM",
+      "value": 0.9269662921348315,
+      "ci_low": 0.8842648585537767,
+      "ci_high": 0.9626563757973617,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8738151487279211,
+        "bca_high": 0.9580152671755725,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "specificity_HSIL",
+      "value": 0.9523305084745762,
+      "ci_low": 0.9303421318036927,
+      "ci_high": 0.9707838334476796,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9277754114735992,
+        "bca_high": 0.9694571048278028,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "specificity_LSIL",
+      "value": 0.9515418502202643,
+      "ci_low": 0.9243933977722271,
+      "ci_high": 0.9742813918305597,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9164007144213727,
+        "bca_high": 0.9706320070463963,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "specificity_NILM",
+      "value": 0.947935368043088,
+      "ci_low": 0.9249987322515214,
+      "ci_high": 0.9676376651158617,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9224411947633339,
+        "bca_high": 0.966131907308378,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "ppv_HSIL",
+      "value": 0.7222222222222222,
+      "ci_low": 0.6136363636363636,
+      "ci_high": 0.8238993710691824,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.6044193757663344,
+        "bca_high": 0.8169934640522876,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "ppv_LSIL",
+      "value": 0.9185185185185185,
+      "ci_low": 0.8662113664363383,
+      "ci_high": 0.9570715533349582,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8541175714532404,
+        "bca_high": 0.9528795811518325,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "ppv_NILM",
+      "value": 0.9446564885496184,
+      "ci_low": 0.9184884696616464,
+      "ci_high": 0.9664821681485561,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9156726931605373,
+        "bca_high": 0.9649122807017544,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "npv_HSIL",
+      "value": 0.9677072120559742,
+      "ci_low": 0.9529144912303106,
+      "ci_high": 0.980498374864572,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9511002444987775,
+        "bca_high": 0.9793992010763727,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "npv_LSIL",
+      "value": 0.9446064139941691,
+      "ci_low": 0.9203904732776099,
+      "ci_high": 0.9647519582245431,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9183759064745483,
+        "bca_high": 0.9637462235649547,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "npv_NILM",
+      "value": 0.9312169312169312,
+      "ci_low": 0.8874293329026006,
+      "ci_high": 0.9659259890213894,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8754487507442283,
+        "bca_high": 0.9615384615384616,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "f1_HSIL",
+      "value": 0.7572815533980582,
+      "ci_low": 0.6804108595096291,
+      "ci_high": 0.8231297985432116,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.6770336105429515,
+        "bca_high": 0.8210314621478606,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "f1_LSIL",
+      "value": 0.912883435582822,
+      "ci_low": 0.8765586751468468,
+      "ci_high": 0.9408987404824593,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8756456076027901,
+        "bca_high": 0.9402826875389504,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "f1_NILM",
+      "value": 0.9357277882797732,
+      "ci_low": 0.9092920353982301,
+      "ci_high": 0.9574868918608725,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9062991319855551,
+        "bca_high": 0.9555315304068386,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "sensitivity_HSIL_wilson_low",
+      "value": 0.7236255200226551,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "sensitivity_HSIL_wilson_high",
+      "value": 0.8531389894177983,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "sensitivity_LSIL_wilson_low",
+      "value": 0.8753425313653338,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "sensitivity_LSIL_wilson_high",
+      "value": 0.9317298217811711,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "sensitivity_NILM_wilson_low",
+      "value": 0.9017168302009944,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "vit",
+      "metric": "sensitivity_NILM_wilson_high",
+      "value": 0.9461166577563214,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "hsil_to_nilm_count",
+      "value": 31.0,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "accuracy",
+      "value": 0.8936755270394133,
+      "ci_low": 0.8666021661592219,
+      "ci_high": 0.9178512493688937,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8647399480782799,
+        "bca_high": 0.916591015647647,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "balanced_accuracy",
+      "value": 0.8555705939999093,
+      "ci_low": 0.8194992918877684,
+      "ci_high": 0.8887196019304937,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8177579943129752,
+        "bca_high": 0.88728193928287,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "f1_macro",
+      "value": 0.852698933500637,
+      "ci_low": 0.8157390457105661,
+      "ci_high": 0.88550567358546,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8151727868737715,
+        "bca_high": 0.885084354072138,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "f1_weighted",
+      "value": 0.894518537924947,
+      "ci_low": 0.8681835473480332,
+      "ci_high": 0.9182511095372036,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.865994389711136,
+        "bca_high": 0.9171020667474938,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "mcc",
+      "value": 0.8237017767544236,
+      "ci_low": 0.7779320292239615,
+      "ci_high": 0.8637833809610711,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7754538157711874,
+        "bca_high": 0.8618520298936811,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "kappa",
+      "value": 0.8233186047647967,
+      "ci_low": 0.7773820503100133,
+      "ci_high": 0.8631892141167561,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7755123154982364,
+        "bca_high": 0.8619918276693712,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "kappa_quadratic",
+      "value": 0.7514277216189323,
+      "ci_low": 0.6746936985301073,
+      "ci_high": 0.8185384343723902,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.6690460320469168,
+        "bca_high": 0.8144460135523168,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "hsil_to_nilm_rate",
+      "value": 0.2108843537414966,
+      "ci_low": 0.1276595744680851,
+      "ci_high": 0.30113807502738227,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.13555125955308914,
+        "bca_high": 0.31111730978910274,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "binary_sensitivity",
+      "value": 0.9156193895870736,
+      "ci_low": 0.8819438038130382,
+      "ci_high": 0.9440003110419907,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8794051638164837,
+        "bca_high": 0.9423805971300829,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "binary_specificity",
+      "value": 0.9344569288389513,
+      "ci_low": 0.8932016849584917,
+      "ci_high": 0.968355501900163,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8836141578229745,
+        "bca_high": 0.9638843724930835,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "pabak",
+      "value": 0.8496791934005499,
+      "ci_low": 0.7992194821062122,
+      "ci_high": 0.8942652329749103,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7933868820691677,
+        "bca_high": 0.8905911716687932,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "prevalence_index",
+      "value": 0.01008249312557287,
+      "ci_low": -0.12712820519214735,
+      "ci_high": 0.15,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": -0.12612261599870941,
+        "bca_high": 0.1513265377090587,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "bias_index",
+      "value": -0.010999083409715857,
+      "ci_low": -0.0361672942109044,
+      "ci_high": 0.015356153609972252,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": -0.03447575540220681,
+        "bca_high": 0.017543859649122806,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "sensitivity_HSIL",
+      "value": 0.7346938775510204,
+      "ci_low": 0.6439393939393939,
+      "ci_high": 0.8214285714285714,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.6375838926174496,
+        "bca_high": 0.8157894736842105,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "sensitivity_LSIL",
+      "value": 0.8975609756097561,
+      "ci_low": 0.8542274052478134,
+      "ci_high": 0.9342409274466759,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8539325842696629,
+        "bca_high": 0.9339019189765458,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "sensitivity_NILM",
+      "value": 0.9344569288389513,
+      "ci_low": 0.8932016849584917,
+      "ci_high": 0.968355501900163,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8836141578229745,
+        "bca_high": 0.9638843724930835,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "specificity_HSIL",
+      "value": 0.9491525423728814,
+      "ci_low": 0.9269356597600873,
+      "ci_high": 0.9681599952523664,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9246376104588967,
+        "bca_high": 0.9665936576457613,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "specificity_LSIL",
+      "value": 0.9691629955947136,
+      "ci_low": 0.9440991815763928,
+      "ci_high": 0.9880774962742176,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.931308616216242,
+        "bca_high": 0.984251968503937,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "specificity_NILM",
+      "value": 0.9156193895870736,
+      "ci_low": 0.8819438038130382,
+      "ci_high": 0.9440003110419907,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8794051638164837,
+        "bca_high": 0.9423805971300829,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "ppv_HSIL",
+      "value": 0.6923076923076923,
+      "ci_low": 0.5794827586206898,
+      "ci_high": 0.8,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5724076380743871,
+        "bca_high": 0.7941176470588235,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "ppv_LSIL",
+      "value": 0.9460154241645244,
+      "ci_low": 0.8980582524271845,
+      "ci_high": 0.9790578960185072,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8779568844414896,
+        "bca_high": 0.9736842105263158,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "ppv_NILM",
+      "value": 0.9139194139194139,
+      "ci_low": 0.878727634194831,
+      "ci_high": 0.9434314629491115,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8757758729700298,
+        "bca_high": 0.9420854593911814,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "npv_HSIL",
+      "value": 0.9582887700534759,
+      "ci_low": 0.9405286343612335,
+      "ci_high": 0.9741038243956103,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9385234082421519,
+        "bca_high": 0.9728649641928846,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "npv_LSIL",
+      "value": 0.9401709401709402,
+      "ci_low": 0.915177466407355,
+      "ci_high": 0.9611660947438901,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.9130434782608695,
+        "bca_high": 0.9600603611776675,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "npv_NILM",
+      "value": 0.9357798165137615,
+      "ci_low": 0.8918405103977075,
+      "ci_high": 0.9702383412042502,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8816633500164086,
+        "bca_high": 0.9658784854117578,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "f1_HSIL",
+      "value": 0.7128712871287128,
+      "ci_low": 0.6285714285714286,
+      "ci_high": 0.7866666666666666,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.6275686800621949,
+        "bca_high": 0.7859237536656891,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "f1_LSIL",
+      "value": 0.9211514392991239,
+      "ci_low": 0.8864257282275272,
+      "ci_high": 0.9482763362543151,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.884284701402073,
+        "bca_high": 0.9469947026628055,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "f1_NILM",
+      "value": 0.924074074074074,
+      "ci_low": 0.8959602257770639,
+      "ci_high": 0.9474690053850355,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 1091,
+      "n_groups": 369,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8941178697852277,
+        "bca_high": 0.9461821644296143,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "sensitivity_HSIL_wilson_low",
+      "value": 0.6580084493423021,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "sensitivity_HSIL_wilson_high",
+      "value": 0.7994254719380577,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "sensitivity_LSIL_wilson_low",
+      "value": 0.8644241607006437,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "sensitivity_LSIL_wilson_high",
+      "value": 0.9233171181189989,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "sensitivity_NILM_wilson_low",
+      "value": 0.9102096496369942,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups",
+      "classifier": "stacking",
+      "metric": "sensitivity_NILM_wilson_high",
+      "value": 0.9524981100388705,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "hsil_to_nilm_count",
+      "value": 48.0,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "accuracy",
+      "value": 0.6043956043956044,
+      "ci_low": 0.531770514390692,
+      "ci_high": 0.6763663101604278,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5302666456493743,
+        "bca_high": 0.6745073507033676,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "balanced_accuracy",
+      "value": 0.5890493011196035,
+      "ci_low": 0.5116765182952063,
+      "ci_high": 0.6695606860381547,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5064529525438143,
+        "bca_high": 0.6639261977710396,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "f1_macro",
+      "value": 0.5895823323700182,
+      "ci_low": 0.512305252837508,
+      "ci_high": 0.6603722306955546,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5148415999889613,
+        "bca_high": 0.662712465963131,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "f1_weighted",
+      "value": 0.6064946820922124,
+      "ci_low": 0.533391529039088,
+      "ci_high": 0.6788168410281009,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5316257642986005,
+        "bca_high": 0.6767700564717888,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "mcc",
+      "value": 0.3543968513213485,
+      "ci_low": 0.23574209658695186,
+      "ci_high": 0.4712111071712208,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.22964096786218754,
+        "bca_high": 0.4654174591527806,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "kappa",
+      "value": 0.3504296100462657,
+      "ci_low": 0.23219690854894287,
+      "ci_high": 0.4649195796108418,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.23033419988417955,
+        "bca_high": 0.46289199693892696,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "kappa_quadratic",
+      "value": 0.28190601446709496,
+      "ci_low": 0.13051427231176038,
+      "ci_high": 0.4315831525898742,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.12455996683898726,
+        "bca_high": 0.42730462784165013,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "hsil_to_nilm_rate",
+      "value": 0.32653061224489793,
+      "ci_low": 0.23076923076923078,
+      "ci_high": 0.42683269388873657,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.23417721518987342,
+        "bca_high": 0.43142386984438336,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "binary_sensitivity",
+      "value": 0.745,
+      "ci_low": 0.6666666666666666,
+      "ci_high": 0.8206561007790901,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.6597938144329897,
+        "bca_high": 0.8159203980099502,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "binary_specificity",
+      "value": 0.6575342465753424,
+      "ci_low": 0.5145561719833565,
+      "ci_high": 0.8148148148148148,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.4926155235475774,
+        "bca_high": 0.7966101694915254,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "pabak",
+      "value": 0.4432234432234432,
+      "ci_low": 0.29896717008407203,
+      "ci_high": 0.5805243445692885,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.2900919467699454,
+        "bca_high": 0.5740072202166064,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "prevalence_index",
+      "value": 0.36996336996337,
+      "ci_low": 0.2565031932132304,
+      "ci_high": 0.4812065144203792,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.2557919974532649,
+        "bca_high": 0.48013245033112584,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "bias_index",
+      "value": -0.09523809523809523,
+      "ci_low": -0.18505667589297478,
+      "ci_high": -0.0037313432835820895,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": -0.18368864389662815,
+        "bca_high": -0.0035888379655841774,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "sensitivity_HSIL",
+      "value": 0.6190476190476191,
+      "ci_low": 0.5193761180679786,
+      "ci_high": 0.7152790450121654,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5174825174825175,
+        "bca_high": 0.7131147540983607,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "sensitivity_LSIL",
+      "value": 0.49056603773584906,
+      "ci_low": 0.3384615384615385,
+      "ci_high": 0.6481481481481481,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.3333333333333333,
+        "bca_high": 0.6470588235294118,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "sensitivity_NILM",
+      "value": 0.6575342465753424,
+      "ci_low": 0.5145561719833565,
+      "ci_high": 0.8148148148148148,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.4926155235475774,
+        "bca_high": 0.7966101694915254,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "specificity_HSIL",
+      "value": 0.6507936507936508,
+      "ci_low": 0.5454409363091999,
+      "ci_high": 0.7592592592592593,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.535953680501834,
+        "bca_high": 0.7518893740513615,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "specificity_LSIL",
+      "value": 0.9409090909090909,
+      "ci_low": 0.8990825688073395,
+      "ci_high": 0.974620895714194,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8920741533401254,
+        "bca_high": 0.9709636415621766,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "specificity_NILM",
+      "value": 0.745,
+      "ci_low": 0.6666666666666666,
+      "ci_high": 0.8206561007790901,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.6597938144329897,
+        "bca_high": 0.8159203980099502,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "ppv_HSIL",
+      "value": 0.674074074074074,
+      "ci_low": 0.5522388059701493,
+      "ci_high": 0.7894736842105263,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5447761194029851,
+        "bca_high": 0.7822796326927005,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "ppv_LSIL",
+      "value": 0.6666666666666666,
+      "ci_low": 0.4864864864864865,
+      "ci_high": 0.8378378378378378,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.46875,
+        "bca_high": 0.8235294117647058,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "ppv_NILM",
+      "value": 0.48484848484848486,
+      "ci_low": 0.3655913978494624,
+      "ci_high": 0.6086956521739131,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.3617021276595745,
+        "bca_high": 0.6041666666666666,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "npv_HSIL",
+      "value": 0.5942028985507246,
+      "ci_low": 0.4897959183673469,
+      "ci_high": 0.7,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.4857142857142857,
+        "bca_high": 0.6946564885496184,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "npv_LSIL",
+      "value": 0.8846153846153846,
+      "ci_low": 0.8277310924369747,
+      "ci_high": 0.9347896668548842,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8207363167358139,
+        "bca_high": 0.9311740890688259,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "npv_NILM",
+      "value": 0.8563218390804598,
+      "ci_low": 0.7650996603865126,
+      "ci_high": 0.9337748344370861,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.75,
+        "bca_high": 0.9235775941587752,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "f1_HSIL",
+      "value": 0.6453900709219859,
+      "ci_low": 0.5525219234566469,
+      "ci_high": 0.7272727272727273,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5543071161048689,
+        "bca_high": 0.7273962840272127,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "f1_LSIL",
+      "value": 0.5652173913043478,
+      "ci_low": 0.41857909532328164,
+      "ci_high": 0.6916067577282528,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.4222222222222222,
+        "bca_high": 0.6956521739130435,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "f1_NILM",
+      "value": 0.5581395348837209,
+      "ci_low": 0.4516030684500394,
+      "ci_high": 0.6597938144329897,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.4528301886792453,
+        "bca_high": 0.6624904219415758,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "sensitivity_HSIL_wilson_low",
+      "value": 0.5384595311498068,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "sensitivity_HSIL_wilson_high",
+      "value": 0.6935721680503757,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "sensitivity_LSIL_wilson_low",
+      "value": 0.3612424984784323,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "sensitivity_LSIL_wilson_high",
+      "value": 0.6211647088532004,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "sensitivity_NILM_wilson_low",
+      "value": 0.5432662599276812,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "resnet50",
+      "metric": "sensitivity_NILM_wilson_high",
+      "value": 0.7560513266068143,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "hsil_to_nilm_count",
+      "value": 36.0,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "accuracy",
+      "value": 0.6336996336996337,
+      "ci_low": 0.5609733597335974,
+      "ci_high": 0.7072243346007605,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5578851816067436,
+        "bca_high": 0.704,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "balanced_accuracy",
+      "value": 0.595124687248898,
+      "ci_low": 0.5188169174241977,
+      "ci_high": 0.6772312429625503,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5137397876095179,
+        "bca_high": 0.670645916779677,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "f1_macro",
+      "value": 0.6003239829685586,
+      "ci_low": 0.521815127485023,
+      "ci_high": 0.6736081545828668,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.52311880728956,
+        "bca_high": 0.6750389830853233,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "f1_weighted",
+      "value": 0.6311602746313596,
+      "ci_low": 0.5567199136080879,
+      "ci_high": 0.7055275207961439,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5541254744009122,
+        "bca_high": 0.7032528108109325,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "mcc",
+      "value": 0.38712035126509187,
+      "ci_low": 0.27044323769156164,
+      "ci_high": 0.5060762316143924,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.2632295021125083,
+        "bca_high": 0.49796575235301743,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "kappa",
+      "value": 0.38469166967183555,
+      "ci_low": 0.26746011113272833,
+      "ci_high": 0.501119363950204,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.26370364418612907,
+        "bca_high": 0.49775486369678285,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "kappa_quadratic",
+      "value": 0.3623749235105017,
+      "ci_low": 0.2142768197673238,
+      "ci_high": 0.5123406059741091,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.20400520602825353,
+        "bca_high": 0.504270840467254,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "hsil_to_nilm_rate",
+      "value": 0.24489795918367346,
+      "ci_low": 0.15178417487684728,
+      "ci_high": 0.3430689327516952,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.15967305144412622,
+        "bca_high": 0.35251798561151076,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "binary_sensitivity",
+      "value": 0.795,
+      "ci_low": 0.7166644385026738,
+      "ci_high": 0.8677248677248677,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7093483173980346,
+        "bca_high": 0.8622615751209607,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "binary_specificity",
+      "value": 0.6575342465753424,
+      "ci_low": 0.5189873417721519,
+      "ci_high": 0.8142989417989416,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.49469815017390517,
+        "bca_high": 0.7922077922077922,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "pabak",
+      "value": 0.5164835164835164,
+      "ci_low": 0.3754385964912281,
+      "ci_high": 0.6567211016049458,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.36059525096106443,
+        "bca_high": 0.6466165413533835,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "prevalence_index",
+      "value": 0.4065934065934066,
+      "ci_low": 0.29213073074715,
+      "ci_high": 0.5160142348754448,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.2910958904109589,
+        "bca_high": 0.5145380604831655,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "bias_index",
+      "value": -0.05860805860805861,
+      "ci_low": -0.14591363263071444,
+      "ci_high": 0.029742551184597416,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": -0.14465759731112507,
+        "bca_high": 0.031007751937984496,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "sensitivity_HSIL",
+      "value": 0.6938775510204082,
+      "ci_low": 0.5944055944055944,
+      "ci_high": 0.7878787878787878,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5882352941176471,
+        "bca_high": 0.7821382553675043,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "sensitivity_LSIL",
+      "value": 0.4339622641509434,
+      "ci_low": 0.2826086956521739,
+      "ci_high": 0.5961538461538461,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.2857142857142857,
+        "bca_high": 0.6,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "sensitivity_NILM",
+      "value": 0.6575342465753424,
+      "ci_low": 0.5189873417721519,
+      "ci_high": 0.8142989417989416,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.49469815017390517,
+        "bca_high": 0.7922077922077922,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "specificity_HSIL",
+      "value": 0.6349206349206349,
+      "ci_low": 0.535031847133758,
+      "ci_high": 0.7413793103448276,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5284901565340638,
+        "bca_high": 0.7349873162521914,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "specificity_LSIL",
+      "value": 0.9409090909090909,
+      "ci_low": 0.9038435828877006,
+      "ci_high": 0.972972972972973,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8957345971563981,
+        "bca_high": 0.968609865470852,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "specificity_NILM",
+      "value": 0.795,
+      "ci_low": 0.7166644385026738,
+      "ci_high": 0.8677248677248677,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7093483173980346,
+        "bca_high": 0.8622615751209607,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "ppv_HSIL",
+      "value": 0.6891891891891891,
+      "ci_low": 0.5757575757575758,
+      "ci_high": 0.7959183673469388,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5693430656934306,
+        "bca_high": 0.7908444477195412,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "ppv_LSIL",
+      "value": 0.6388888888888888,
+      "ci_low": 0.4523617511520739,
+      "ci_high": 0.813953488372093,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.44,
+        "bca_high": 0.8055555555555556,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "ppv_NILM",
+      "value": 0.5393258426966292,
+      "ci_low": 0.41414141414141414,
+      "ci_high": 0.6744256094144017,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.40625,
+        "bca_high": 0.6666666666666666,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "npv_HSIL",
+      "value": 0.64,
+      "ci_low": 0.5327042116761743,
+      "ci_high": 0.7523858615611192,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5244755244755245,
+        "bca_high": 0.743801652892562,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "npv_LSIL",
+      "value": 0.8734177215189873,
+      "ci_low": 0.8139509715091111,
+      "ci_high": 0.9264705882352942,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8070390381719312,
+        "bca_high": 0.9220311349973682,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "npv_NILM",
+      "value": 0.8641304347826086,
+      "ci_low": 0.7777651515151517,
+      "ci_high": 0.9384615384615385,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.76,
+        "bca_high": 0.9282051282051282,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "f1_HSIL",
+      "value": 0.6915254237288135,
+      "ci_low": 0.60431654676259,
+      "ci_high": 0.7676056338028169,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.6036965921020581,
+        "bca_high": 0.7674418604651163,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "f1_LSIL",
+      "value": 0.5168539325842697,
+      "ci_low": 0.3595505617977528,
+      "ci_high": 0.6506024096385542,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.367816091954023,
+        "bca_high": 0.6588235294117647,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "f1_NILM",
+      "value": 0.5925925925925926,
+      "ci_low": 0.4858757062146893,
+      "ci_high": 0.6982248520710059,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.48311723461571404,
+        "bca_high": 0.6944444444444444,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "sensitivity_HSIL_wilson_low",
+      "value": 0.6152255609035648,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "sensitivity_HSIL_wilson_high",
+      "value": 0.7626546349367322,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "sensitivity_LSIL_wilson_low",
+      "value": 0.30950396559750293,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "sensitivity_LSIL_wilson_high",
+      "value": 0.5673464857239271,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "sensitivity_NILM_wilson_low",
+      "value": 0.5432662599276812,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "efficientnet",
+      "metric": "sensitivity_NILM_wilson_high",
+      "value": 0.7560513266068143,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "hsil_to_nilm_count",
+      "value": 13.0,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "accuracy",
+      "value": 0.7032967032967034,
+      "ci_low": 0.6339622641509434,
+      "ci_high": 0.7703703703703704,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.6290909090909091,
+        "bca_high": 0.765625,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "balanced_accuracy",
+      "value": 0.652572427265039,
+      "ci_low": 0.5802108657215278,
+      "ci_high": 0.7314637307279469,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5701534291773286,
+        "bca_high": 0.7215061631200506,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "f1_macro",
+      "value": 0.6644546758749541,
+      "ci_low": 0.58995350425478,
+      "ci_high": 0.7340851054182819,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5871836330401252,
+        "bca_high": 0.7321997047056343,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "f1_weighted",
+      "value": 0.6990210970092864,
+      "ci_low": 0.628035218712783,
+      "ci_high": 0.7676822125756708,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.6222979218294572,
+        "bca_high": 0.7637516872954218,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "mcc",
+      "value": 0.4937828846433805,
+      "ci_low": 0.38420176489124463,
+      "ci_high": 0.6030876864252245,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.3725825892127378,
+        "bca_high": 0.5947430259689443,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "kappa",
+      "value": 0.49156166651338173,
+      "ci_low": 0.37825511236856163,
+      "ci_high": 0.6003387660384598,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.37070776376277664,
+        "bca_high": 0.5946047784569193,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "kappa_quadratic",
+      "value": 0.5245261111162307,
+      "ci_low": 0.3773761327371391,
+      "ci_high": 0.6637107670650378,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.35738076830513443,
+        "bca_high": 0.6491277388020505,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "hsil_to_nilm_rate",
+      "value": 0.08843537414965986,
+      "ci_low": 0.041379310344827586,
+      "ci_high": 0.1401288767188523,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.04672786384030435,
+        "bca_high": 0.14831359078503442,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "binary_sensitivity",
+      "value": 0.91,
+      "ci_low": 0.8663788137613222,
+      "ci_high": 0.9494949494949495,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8594386844234521,
+        "bca_high": 0.9454949440262416,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "binary_specificity",
+      "value": 0.6712328767123288,
+      "ci_low": 0.52,
+      "ci_high": 0.8387096774193549,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.48471992760713084,
+        "bca_high": 0.8072353598443837,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "pabak",
+      "value": 0.6923076923076923,
+      "ci_low": 0.5636363636363637,
+      "ci_high": 0.8081180811808117,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5411340888287323,
+        "bca_high": 0.7931034482758621,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "prevalence_index",
+      "value": 0.48717948717948717,
+      "ci_low": 0.3723364261718125,
+      "ci_high": 0.5972222222222222,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.36897646914692567,
+        "bca_high": 0.5947214466169609,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "bias_index",
+      "value": 0.02197802197802198,
+      "ci_low": -0.043010752688172046,
+      "ci_high": 0.09574468085106383,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": -0.03636363636363636,
+        "bca_high": 0.10637003102001936,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "sensitivity_HSIL",
+      "value": 0.7959183673469388,
+      "ci_low": 0.7230769230769231,
+      "ci_high": 0.867552103622906,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.715778658271317,
+        "bca_high": 0.8613138686131386,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "sensitivity_LSIL",
+      "value": 0.49056603773584906,
+      "ci_low": 0.34782608695652173,
+      "ci_high": 0.6410377358490564,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.3470299690430897,
+        "bca_high": 0.6407543290053832,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "sensitivity_NILM",
+      "value": 0.6712328767123288,
+      "ci_low": 0.52,
+      "ci_high": 0.8387096774193549,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.48471992760713084,
+        "bca_high": 0.8072353598443837,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "specificity_HSIL",
+      "value": 0.6428571428571429,
+      "ci_low": 0.5362318840579711,
+      "ci_high": 0.7543859649122807,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5228584991294414,
+        "bca_high": 0.7420721268799151,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "specificity_LSIL",
+      "value": 0.9181818181818182,
+      "ci_low": 0.8739120642381512,
+      "ci_high": 0.9585492227979274,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8652331045379307,
+        "bca_high": 0.9531914893617022,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "specificity_NILM",
+      "value": 0.91,
+      "ci_low": 0.8663788137613222,
+      "ci_high": 0.9494949494949495,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8594386844234521,
+        "bca_high": 0.9454949440262416,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "ppv_HSIL",
+      "value": 0.7222222222222222,
+      "ci_low": 0.6136363636363636,
+      "ci_high": 0.8238993710691824,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.6044213655975498,
+        "bca_high": 0.8169934640522876,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "ppv_LSIL",
+      "value": 0.5909090909090909,
+      "ci_low": 0.4186046511627907,
+      "ci_high": 0.7666860465116276,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.40816326530612246,
+        "bca_high": 0.7592198495933357,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "ppv_NILM",
+      "value": 0.7313432835820896,
+      "ci_low": 0.6142857142857143,
+      "ci_high": 0.8428571428571429,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.6,
+        "bca_high": 0.8333333333333334,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "npv_HSIL",
+      "value": 0.7297297297297297,
+      "ci_low": 0.6302521008403361,
+      "ci_high": 0.8288288288288288,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.6185567010309279,
+        "bca_high": 0.8191196357273097,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "npv_LSIL",
+      "value": 0.8820960698689956,
+      "ci_low": 0.8260869565217391,
+      "ci_high": 0.9322033898305084,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8187567838964572,
+        "bca_high": 0.9273504273504274,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "npv_NILM",
+      "value": 0.883495145631068,
+      "ci_low": 0.8018867924528302,
+      "ci_high": 0.951755707038681,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7814181356856897,
+        "bca_high": 0.9408602150537635,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "f1_HSIL",
+      "value": 0.7572815533980582,
+      "ci_low": 0.6804108595096291,
+      "ci_high": 0.8231297985432116,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.6770314621213356,
+        "bca_high": 0.8210181179875617,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "f1_LSIL",
+      "value": 0.5360824742268041,
+      "ci_low": 0.39559800664451833,
+      "ci_high": 0.660377358490566,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.4,
+        "bca_high": 0.6666666666666666,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "f1_NILM",
+      "value": 0.7,
+      "ci_low": 0.588957055214724,
+      "ci_high": 0.8029197080291971,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5774408322146115,
+        "bca_high": 0.7948200677861549,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "sensitivity_HSIL_wilson_low",
+      "value": 0.7236255200226551,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "sensitivity_HSIL_wilson_high",
+      "value": 0.8531389894177983,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "sensitivity_LSIL_wilson_low",
+      "value": 0.3612424984784323,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "sensitivity_LSIL_wilson_high",
+      "value": 0.6211647088532004,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "sensitivity_NILM_wilson_low",
+      "value": 0.5572900614018867,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "vit",
+      "metric": "sensitivity_NILM_wilson_high",
+      "value": 0.7680551413529999,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "hsil_to_nilm_count",
+      "value": 31.0,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "accuracy",
+      "value": 0.6556776556776557,
+      "ci_low": 0.5815583136327817,
+      "ci_high": 0.7290836653386454,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5784665448317446,
+        "bca_high": 0.7261253413875726,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "balanced_accuracy",
+      "value": 0.6070070312953303,
+      "ci_low": 0.530206797802541,
+      "ci_high": 0.6902283868705967,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5239455931387613,
+        "bca_high": 0.6831728104131533,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "f1_macro",
+      "value": 0.6169238368364015,
+      "ci_low": 0.5365542886071476,
+      "ci_high": 0.6931409133177082,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5380290494218019,
+        "bca_high": 0.6946986452390431,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "f1_weighted",
+      "value": 0.6502045946455167,
+      "ci_low": 0.5742954091457415,
+      "ci_high": 0.7259986963442897,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5717504326647276,
+        "bca_high": 0.7241771880333912,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "mcc",
+      "value": 0.4161073625182581,
+      "ci_low": 0.295945283310851,
+      "ci_high": 0.5363996011098302,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.28669833995645,
+        "bca_high": 0.5295554287030501,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "kappa",
+      "value": 0.4127151226656902,
+      "ci_low": 0.2909124922770139,
+      "ci_high": 0.5308591316237279,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.28817970491558753,
+        "bca_high": 0.5287640703981631,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "kappa_quadratic",
+      "value": 0.40119641076769685,
+      "ci_low": 0.24736730900533951,
+      "ci_high": 0.5533949027968464,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.23707149695327312,
+        "bca_high": 0.5437166159902151,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "hsil_to_nilm_rate",
+      "value": 0.2108843537414966,
+      "ci_low": 0.1276595744680851,
+      "ci_high": 0.30113807502738227,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.13554837963157038,
+        "bca_high": 0.3111149367166918,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "binary_sensitivity",
+      "value": 0.82,
+      "ci_low": 0.75,
+      "ci_high": 0.8858453692674211,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7418753864240079,
+        "bca_high": 0.8793969849246231,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "binary_specificity",
+      "value": 0.6712328767123288,
+      "ci_low": 0.5180722891566265,
+      "ci_high": 0.836753826530612,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5,
+        "bca_high": 0.8153846153846154,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "pabak",
+      "value": 0.5604395604395604,
+      "ci_low": 0.4206847812842695,
+      "ci_high": 0.6964980544747081,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.40684410646387836,
+        "bca_high": 0.6853932584269662,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "prevalence_index",
+      "value": 0.42124542124542125,
+      "ci_low": 0.3048290834107807,
+      "ci_high": 0.5322595976941003,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.3010867704432656,
+        "bca_high": 0.5288151445116429,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "bias_index",
+      "value": -0.04395604395604396,
+      "ci_low": -0.12749003984063745,
+      "ci_high": 0.040740740740740744,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": -0.12353597759745281,
+        "bca_high": 0.044253576208495606,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "sensitivity_HSIL",
+      "value": 0.7346938775510204,
+      "ci_low": 0.6439393939393939,
+      "ci_high": 0.8214285714285714,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.6375838926174496,
+        "bca_high": 0.8157894736842105,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "sensitivity_LSIL",
+      "value": 0.41509433962264153,
+      "ci_low": 0.2641509433962264,
+      "ci_high": 0.575,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.2708333333333333,
+        "bca_high": 0.5813953488372093,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "sensitivity_NILM",
+      "value": 0.6712328767123288,
+      "ci_low": 0.5180722891566265,
+      "ci_high": 0.836753826530612,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5,
+        "bca_high": 0.8153846153846154,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "specificity_HSIL",
+      "value": 0.6190476190476191,
+      "ci_low": 0.5100605342808265,
+      "ci_high": 0.7321463723284588,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5,
+        "bca_high": 0.7232142857142857,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "specificity_LSIL",
+      "value": 0.9545454545454546,
+      "ci_low": 0.9196428571428571,
+      "ci_high": 0.9829805265055895,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.910926650095364,
+        "bca_high": 0.9794238683127572,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "specificity_NILM",
+      "value": 0.82,
+      "ci_low": 0.75,
+      "ci_high": 0.8858453692674211,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7418753864240079,
+        "bca_high": 0.8793969849246231,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "ppv_HSIL",
+      "value": 0.6923076923076923,
+      "ci_low": 0.5794827586206898,
+      "ci_high": 0.8,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5724081671102568,
+        "bca_high": 0.7941176470588235,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "ppv_LSIL",
+      "value": 0.6875,
+      "ci_low": 0.5,
+      "ci_high": 0.8695652173913043,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.4666666666666667,
+        "bca_high": 0.8536585365853658,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "ppv_NILM",
+      "value": 0.5764705882352941,
+      "ci_low": 0.45,
+      "ci_high": 0.7083333333333334,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.4411764705882353,
+        "bca_high": 0.7,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "npv_HSIL",
+      "value": 0.6666666666666666,
+      "ci_low": 0.5596282158208764,
+      "ci_high": 0.7766990291262136,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5524159743964793,
+        "bca_high": 0.7690566278579805,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "npv_LSIL",
+      "value": 0.8713692946058091,
+      "ci_low": 0.8125,
+      "ci_high": 0.9234042553191489,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.8068663886979419,
+        "bca_high": 0.92,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "npv_NILM",
+      "value": 0.8723404255319149,
+      "ci_low": 0.7863636363636364,
+      "ci_high": 0.9468097954568815,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.7700703127334426,
+        "bca_high": 0.9378366514023796,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "f1_HSIL",
+      "value": 0.7128712871287128,
+      "ci_low": 0.6285714285714286,
+      "ci_high": 0.7866666666666666,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.6275537471830215,
+        "bca_high": 0.7859237536656891,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "f1_LSIL",
+      "value": 0.5176470588235295,
+      "ci_low": 0.35714285714285715,
+      "ci_high": 0.6588235294117647,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.36363636363636365,
+        "bca_high": 0.6666666666666666,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "f1_NILM",
+      "value": 0.620253164556962,
+      "ci_low": 0.5084745762711864,
+      "ci_high": 0.7261936090225564,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 10000,
+      "seed": 20261116,
+      "n_cells": 273,
+      "n_groups": 169,
+      "n_undefined": 0,
+      "extra": {
+        "bca_low": 0.5056213850727861,
+        "bca_high": 0.7248322147651006,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "sensitivity_HSIL_wilson_low",
+      "value": 0.6580084493423021,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "sensitivity_HSIL_wilson_high",
+      "value": 0.7994254719380577,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "sensitivity_LSIL_wilson_low",
+      "value": 0.29260908779813966,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "sensitivity_LSIL_wilson_high",
+      "value": 0.549055778186556,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "sensitivity_NILM_wilson_low",
+      "value": 0.5572900614018867,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test_without_leaked_groups:herlev",
+      "classifier": "stacking",
+      "metric": "sensitivity_NILM_wilson_high",
+      "value": 0.7680551413529999,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test",
+      "classifier": "stacking",
+      "metric": "contribution_identity_max_abs_error",
+      "value": 8.881784197001252e-16,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": 1092,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test",
+      "classifier": "resnet50",
+      "metric": "mean_abs_contribution_to_HSIL",
+      "value": 0.417987948511087,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test",
+      "classifier": "resnet50",
+      "metric": "mean_abs_contribution_to_LSIL",
+      "value": 0.49560833216348277,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test",
+      "classifier": "resnet50",
+      "metric": "mean_abs_contribution_to_NILM",
+      "value": 0.5462581822243331,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test",
+      "classifier": "efficientnet",
+      "metric": "mean_abs_contribution_to_HSIL",
+      "value": 0.4466030227423641,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test",
+      "classifier": "efficientnet",
+      "metric": "mean_abs_contribution_to_LSIL",
+      "value": 0.4870703151104309,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test",
+      "classifier": "efficientnet",
+      "metric": "mean_abs_contribution_to_NILM",
+      "value": 0.5924651756381388,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test",
+      "classifier": "vit",
+      "metric": "mean_abs_contribution_to_HSIL",
+      "value": 0.4192451982360394,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test",
+      "classifier": "vit",
+      "metric": "mean_abs_contribution_to_LSIL",
+      "value": 0.5046260528931565,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "test",
+      "classifier": "vit",
+      "metric": "mean_abs_contribution_to_NILM",
+      "value": 0.5916280108402219,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    }
+  ],
+  "tables": {
+    "test_without_leaked_groups|resnet50|confusion": [
+      [
+        91,
+        8,
+        48
+      ],
+      [
+        24,
+        367,
+        19
+      ],
+      [
+        20,
+        19,
+        495
+      ]
+    ],
+    "test_without_leaked_groups|resnet50|one_vs_rest_counts": {
+      "tp": [
+        91.0,
+        367.0,
+        495.0
+      ],
+      "fp": [
+        44.0,
+        27.0,
+        67.0
+      ],
+      "fn": [
+        56.0,
+        43.0,
+        39.0
+      ],
+      "tn": [
+        900.0,
+        654.0,
+        490.0
+      ],
+      "support": [
+        147.0,
+        410.0,
+        534.0
+      ],
+      "predicted": [
+        135.0,
+        394.0,
+        562.0
+      ]
+    },
+    "test_without_leaked_groups|efficientnet|confusion": [
+      [
+        102,
+        9,
+        36
+      ],
+      [
+        25,
+        370,
+        15
+      ],
+      [
+        21,
+        18,
+        495
+      ]
+    ],
+    "test_without_leaked_groups|efficientnet|one_vs_rest_counts": {
+      "tp": [
+        102.0,
+        370.0,
+        495.0
+      ],
+      "fp": [
+        46.0,
+        27.0,
+        51.0
+      ],
+      "fn": [
+        45.0,
+        40.0,
+        39.0
+      ],
+      "tn": [
+        898.0,
+        654.0,
+        506.0
+      ],
+      "support": [
+        147.0,
+        410.0,
+        534.0
+      ],
+      "predicted": [
+        148.0,
+        397.0,
+        546.0
+      ]
+    },
+    "test_without_leaked_groups|vit|confusion": [
+      [
+        117,
+        17,
+        13
+      ],
+      [
+        22,
+        372,
+        16
+      ],
+      [
+        23,
+        16,
+        495
+      ]
+    ],
+    "test_without_leaked_groups|vit|one_vs_rest_counts": {
+      "tp": [
+        117.0,
+        372.0,
+        495.0
+      ],
+      "fp": [
+        45.0,
+        33.0,
+        29.0
+      ],
+      "fn": [
+        30.0,
+        38.0,
+        39.0
+      ],
+      "tn": [
+        899.0,
+        648.0,
+        528.0
+      ],
+      "support": [
+        147.0,
+        410.0,
+        534.0
+      ],
+      "predicted": [
+        162.0,
+        405.0,
+        524.0
+      ]
+    },
+    "test_without_leaked_groups|stacking|confusion": [
+      [
+        108,
+        8,
+        31
+      ],
+      [
+        26,
+        368,
+        16
+      ],
+      [
+        22,
+        13,
+        499
+      ]
+    ],
+    "test_without_leaked_groups|stacking|one_vs_rest_counts": {
+      "tp": [
+        108.0,
+        368.0,
+        499.0
+      ],
+      "fp": [
+        48.0,
+        21.0,
+        47.0
+      ],
+      "fn": [
+        39.0,
+        42.0,
+        35.0
+      ],
+      "tn": [
+        896.0,
+        660.0,
+        510.0
+      ],
+      "support": [
+        147.0,
+        410.0,
+        534.0
+      ],
+      "predicted": [
+        156.0,
+        389.0,
+        546.0
+      ]
+    },
+    "test_without_leaked_groups:herlev|resnet50|confusion": [
+      [
+        91,
+        8,
+        48
+      ],
+      [
+        24,
+        26,
+        3
+      ],
+      [
+        20,
+        5,
+        48
+      ]
+    ],
+    "test_without_leaked_groups:herlev|resnet50|one_vs_rest_counts": {
+      "tp": [
+        91.0,
+        26.0,
+        48.0
+      ],
+      "fp": [
+        44.0,
+        13.0,
+        51.0
+      ],
+      "fn": [
+        56.0,
+        27.0,
+        25.0
+      ],
+      "tn": [
+        82.0,
+        207.0,
+        149.0
+      ],
+      "support": [
+        147.0,
+        53.0,
+        73.0
+      ],
+      "predicted": [
+        135.0,
+        39.0,
+        99.0
+      ]
+    },
+    "test_without_leaked_groups:herlev|efficientnet|confusion": [
+      [
+        102,
+        9,
+        36
+      ],
+      [
+        25,
+        23,
+        5
+      ],
+      [
+        21,
+        4,
+        48
+      ]
+    ],
+    "test_without_leaked_groups:herlev|efficientnet|one_vs_rest_counts": {
+      "tp": [
+        102.0,
+        23.0,
+        48.0
+      ],
+      "fp": [
+        46.0,
+        13.0,
+        41.0
+      ],
+      "fn": [
+        45.0,
+        30.0,
+        25.0
+      ],
+      "tn": [
+        80.0,
+        207.0,
+        159.0
+      ],
+      "support": [
+        147.0,
+        53.0,
+        73.0
+      ],
+      "predicted": [
+        148.0,
+        36.0,
+        89.0
+      ]
+    },
+    "test_without_leaked_groups:herlev|vit|confusion": [
+      [
+        117,
+        17,
+        13
+      ],
+      [
+        22,
+        26,
+        5
+      ],
+      [
+        23,
+        1,
+        49
+      ]
+    ],
+    "test_without_leaked_groups:herlev|vit|one_vs_rest_counts": {
+      "tp": [
+        117.0,
+        26.0,
+        49.0
+      ],
+      "fp": [
+        45.0,
+        18.0,
+        18.0
+      ],
+      "fn": [
+        30.0,
+        27.0,
+        24.0
+      ],
+      "tn": [
+        81.0,
+        202.0,
+        182.0
+      ],
+      "support": [
+        147.0,
+        53.0,
+        73.0
+      ],
+      "predicted": [
+        162.0,
+        44.0,
+        67.0
+      ]
+    },
+    "test_without_leaked_groups:herlev|stacking|confusion": [
+      [
+        108,
+        8,
+        31
+      ],
+      [
+        26,
+        22,
+        5
+      ],
+      [
+        22,
+        2,
+        49
+      ]
+    ],
+    "test_without_leaked_groups:herlev|stacking|one_vs_rest_counts": {
+      "tp": [
+        108.0,
+        22.0,
+        49.0
+      ],
+      "fp": [
+        48.0,
+        10.0,
+        36.0
+      ],
+      "fn": [
+        39.0,
+        31.0,
+        24.0
+      ],
+      "tn": [
+        78.0,
+        210.0,
+        164.0
+      ],
+      "support": [
+        147.0,
+        53.0,
+        73.0
+      ],
+      "predicted": [
+        156.0,
+        32.0,
+        85.0
+      ]
+    },
+    "test|stacking|mean_abs_contribution": {
+      "classes": [
+        "HSIL",
+        "LSIL",
+        "NILM"
+      ],
+      "features": [
+        "resnet50_HSIL",
+        "resnet50_LSIL",
+        "resnet50_NILM",
+        "efficientnet_HSIL",
+        "efficientnet_LSIL",
+        "efficientnet_NILM",
+        "vit_HSIL",
+        "vit_LSIL",
+        "vit_NILM"
+      ],
+      "values": [
+        [
+          0.08985366593072688,
+          0.13869172428632198,
+          0.1894425582940381,
+          0.10242866715383356,
+          0.12145608371636295,
+          0.2227182718721676,
+          0.10343536801105369,
+          0.11557655685500454,
+          0.20023327336998117
+        ],
+        [
+          0.04497732493879604,
+          0.27044332203460353,
+          0.18018768519008324,
+          0.0491479973909652,
+          0.2739043947907133,
+          0.1640179229287524,
+          0.05054506328948266,
+          0.27442429609104985,
+          0.17965669351262398
+        ],
+        [
+          0.044876340991930844,
+          0.13175159774828152,
+          0.36963024348412077,
+          0.05328066976286822,
+          0.15244831107435028,
+          0.3867361948009203,
+          0.05289030472157109,
+          0.1588477392360459,
+          0.3798899668826049
+        ]
+      ],
+      "coefficients": [
+        [
+          0.7459533164497523,
+          -0.37339977214678105,
+          -0.3728335809469721,
+          0.7762285651867511,
+          -0.31568427185339637,
+          -0.4608243362182817,
+          0.7234251466126276,
+          -0.306558297479562,
+          -0.41714688313545195
+        ],
+        [
+          -0.3733958359472985,
+          0.7281146394709486,
+          -0.3546194715534442,
+          -0.3724551002825709,
+          0.7119224231606133,
+          -0.33936798191809747,
+          -0.35351128462008186,
+          0.7278902165448686,
+          -0.37427960134645416
+        ],
+        [
+          -0.37255748050245374,
+          -0.3547148673241674,
+          0.7274530525004163,
+          -0.40377346490418,
+          -0.3962381513072171,
+          0.8001923181363794,
+          -0.36991386199254567,
+          -0.4213319190653065,
+          0.791426484481906
+        ]
+      ],
+      "intercept": [
+        0.19638607861959295,
+        -0.0793813953170947,
+        -0.11700468330245031
+      ]
+    }
+  }
+}

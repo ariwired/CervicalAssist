@@ -38,6 +38,12 @@ def test_real_gradcam(loaded, manifest, random_image, key):
     p = pre(load_image(random_image), "herlev")
     model = loaded[key]
     device = next(model.module.parameters()).device
-    out = generate_gradcam(model.arch_key, model.module, p.tensor.unsqueeze(0).to(device), p.model_input_rgb, 0,
-                           manifest["base_models"][key].get("gradcam", {}))
+    out = generate_gradcam(
+        model.arch_key,
+        model.module,
+        p.tensor.unsqueeze(0).to(device),
+        p.model_input_rgb,
+        0,
+        manifest["base_models"][key].get("gradcam", {}),
+    )
     assert out["overlay"].shape == (224, 224, 3) and np.isfinite(out["heatmap"]).all()

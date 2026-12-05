@@ -34,6 +34,10 @@ class IncompatibleCheckpointError(CervicalAssistError):
     default_user_message = "Checkpoint ilegível ou incompatível com a arquitetura esperada."
 
 
+class IntegrityError(CervicalAssistError):
+    default_user_message = "Um artefato do modelo não corresponde ao hash registrado."
+
+
 class MetaModelError(CervicalAssistError):
     default_user_message = "Falha no meta-modelo de stacking."
 
