@@ -1,7 +1,7 @@
 {
   "analysis": "model2_origin_probe",
-  "created_utc": "2026-12-05T19:58:22+00:00",
-  "commit": "6b4a8bf1fbf9857d482ec378ef99785eb9645b54",
+  "created_utc": "2026-12-05T20:00:56+00:00",
+  "commit": "409d0caa4fc084ce27e4a229a941a8f3d4ef83de",
   "environment": {
     "python": "3.12.16",
     "platform": "Windows-11-10.0.26300-SP0",
@@ -19,7 +19,7 @@
     "outputs/model2/predictions_test.parquet": "777545bedc15957f004a6cf2d02c033799e6bb551017e1fe14558c0f74b968d2",
     "data/splits_model2/test.csv": "051e06cf0f8e2f00e56b27df896da1873810a99537a4438c93f476f0893efb94",
     "outputs/cric/predictions.parquet": "5d17804d86b6be2378f3dcedcd6d51d4f6d90562f2b204c00541bbd9e5bd1b47",
-    "outputs/model2/run.json": "fda41dbc7e6286e5f92d1395a9a38fe8b9b8b6643cfd8e0d20e3082871ca4a2d"
+    "outputs/model2/run.json": "9c7ba34ebee31e05152ba904cbd4844c094c3d0056c1281db764b2b4ffb8867c"
   },
   "protocol_sha256": null,
   "parameters": {
