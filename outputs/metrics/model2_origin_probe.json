@@ -1,0 +1,231 @@
+{
+  "analysis": "model2_origin_probe",
+  "created_utc": "2026-12-05T19:58:22+00:00",
+  "commit": "6b4a8bf1fbf9857d482ec378ef99785eb9645b54",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "1.26.4",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.7.2",
+    "statsmodels": "0.15.0",
+    "torch": "2.5.1+cu121",
+    "cuda": "12.1"
+  },
+  "inputs": {
+    "configs/protocol_model2.yaml": "68cb1d5fa73e18c1434dc5aab571f53e1f15a287eef621ab27eb4ac6a60768a3",
+    "outputs/model2/predictions_val.parquet": "4d37d0eaef5da95513de5001573185e353a07af3aebc3b3b1ca037ed81dcce7c",
+    "data/splits_model2/val.csv": "6cea2c36e0a2c8c02399ca9efab65552fe90f4f12b51d73453b136fb0d7b18aa",
+    "outputs/model2/predictions_test.parquet": "777545bedc15957f004a6cf2d02c033799e6bb551017e1fe14558c0f74b968d2",
+    "data/splits_model2/test.csv": "051e06cf0f8e2f00e56b27df896da1873810a99537a4438c93f476f0893efb94",
+    "outputs/cric/predictions.parquet": "5d17804d86b6be2378f3dcedcd6d51d4f6d90562f2b204c00541bbd9e5bd1b47",
+    "outputs/model2/run.json": "fda41dbc7e6286e5f92d1395a9a38fe8b9b8b6643cfd8e0d20e3082871ca4a2d"
+  },
+  "protocol_sha256": null,
+  "parameters": {
+    "seed": 20261205,
+    "n_boot": 2000,
+    "target_sensitivity": 0.9
+  },
+  "entries": [
+    {
+      "dataset": "val:lsil+nilm:herlev-vs-sipakmed",
+      "classifier": "model2",
+      "metric": "auroc_origin",
+      "value": 0.8112167874396136,
+      "ci_low": 0.7040166488263628,
+      "ci_high": 0.8917664591573146,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 2000,
+      "seed": 20261205,
+      "n_cells": 624,
+      "n_groups": 175,
+      "n_undefined": 0,
+      "extra": {
+        "n_first": 72,
+        "n_second": 552,
+        "bca_low": 0.7088366537014247,
+        "bca_high": 0.8945039415989029,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "val:lsil+nilm:herlev-vs-sipakmed",
+      "classifier": "model1_stacking",
+      "metric": "auroc_origin",
+      "value": 0.704483695652174,
+      "ci_low": 0.5697029012183292,
+      "ci_high": 0.8070571278195239,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 2000,
+      "seed": 20261205,
+      "n_cells": 624,
+      "n_groups": 175,
+      "n_undefined": 0,
+      "extra": {
+        "n_first": 72,
+        "n_second": 552,
+        "bca_low": 0.586073068189343,
+        "bca_high": 0.8211207895762672,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "val:lsil+nilm:herlev-vs-sipakmed",
+      "classifier": "model1_efficientnet",
+      "metric": "auroc_origin",
+      "value": 0.7714371980676329,
+      "ci_low": 0.6459847032413931,
+      "ci_high": 0.8624787269323124,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 2000,
+      "seed": 20261205,
+      "n_cells": 624,
+      "n_groups": 175,
+      "n_undefined": 0,
+      "extra": {
+        "n_first": 72,
+        "n_second": 552,
+        "bca_low": 0.6577204240262103,
+        "bca_high": 0.8706512518284081,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "val:lsil+nilm:herlev-vs-cric",
+      "classifier": "model2",
+      "metric": "auroc_origin",
+      "value": 0.7468724279835391,
+      "ci_low": 0.6239902821452749,
+      "ci_high": 0.8415782915935623,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 2000,
+      "seed": 20261205,
+      "n_cells": 1422,
+      "n_groups": 123,
+      "n_undefined": 0,
+      "extra": {
+        "n_first": 72,
+        "n_second": 1350,
+        "bca_low": 0.6137866406431389,
+        "bca_high": 0.8347366839881808,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "val:lsil+nilm:herlev-vs-cric",
+      "classifier": "model1_stacking",
+      "metric": "auroc_origin",
+      "value": 0.833724279835391,
+      "ci_low": 0.7205558661932783,
+      "ci_high": 0.9137794999868502,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 2000,
+      "seed": 20261205,
+      "n_cells": 1422,
+      "n_groups": 123,
+      "n_undefined": 0,
+      "extra": {
+        "n_first": 72,
+        "n_second": 1350,
+        "bca_low": 0.7085844069239512,
+        "bca_high": 0.9087788540867332,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "val:lsil+nilm:herlev-vs-cric",
+      "classifier": "model1_efficientnet",
+      "metric": "auroc_origin",
+      "value": 0.825679012345679,
+      "ci_low": 0.7131165447086931,
+      "ci_high": 0.9115563423816349,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 2000,
+      "seed": 20261205,
+      "n_cells": 1422,
+      "n_groups": 123,
+      "n_undefined": 0,
+      "extra": {
+        "n_first": 72,
+        "n_second": 1350,
+        "bca_low": 0.7033842075928423,
+        "bca_high": 0.9068760423337581,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "val:lsil+nilm:cric-vs-sipakmed",
+      "classifier": "model2",
+      "metric": "auroc_origin",
+      "value": 0.5651677402039721,
+      "ci_low": 0.4782935569002966,
+      "ci_high": 0.6517660576782109,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 2000,
+      "seed": 20261205,
+      "n_cells": 1902,
+      "n_groups": 210,
+      "n_undefined": 0,
+      "extra": {
+        "n_first": 1350,
+        "n_second": 552,
+        "bca_low": 0.4782050623078361,
+        "bca_high": 0.6516932416506561,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "val:lsil+nilm:cric-vs-sipakmed",
+      "classifier": "model1_stacking",
+      "metric": "auroc_origin",
+      "value": 0.797565754159957,
+      "ci_low": 0.7231454118465106,
+      "ci_high": 0.8640342978428327,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 2000,
+      "seed": 20261205,
+      "n_cells": 1902,
+      "n_groups": 210,
+      "n_undefined": 0,
+      "extra": {
+        "n_first": 1350,
+        "n_second": 552,
+        "bca_low": 0.7146651012346165,
+        "bca_high": 0.8563705589779612,
+        "unstable": false
+      }
+    },
+    {
+      "dataset": "val:lsil+nilm:cric-vs-sipakmed",
+      "classifier": "model1_efficientnet",
+      "metric": "auroc_origin",
+      "value": 0.7716626409017714,
+      "ci_low": 0.693491148606734,
+      "ci_high": 0.841845293205835,
+      "ci_method": "cluster-bootstrap-percentile",
+      "ci_level": 0.95,
+      "n_boot": 2000,
+      "seed": 20261205,
+      "n_cells": 1902,
+      "n_groups": 210,
+      "n_undefined": 0,
+      "extra": {
+        "n_first": 1350,
+        "n_second": 552,
+        "bca_low": 0.6851815140902393,
+        "bca_high": 0.837060266212038,
+        "unstable": false
+      }
+    }
+  ],
+  "tables": {}
+}

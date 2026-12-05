@@ -88,6 +88,8 @@ def main() -> int:
     splits = {s: pd.read_csv(SPLITS_DIR / f"{s}.csv") for s in SPLITS}
     device = torch.device(args.device)
     started = datetime.now(UTC).isoformat(timespec="seconds")
+    # Commit e estado da árvore no início: o código que treinou é o deste momento.
+    commit, dirty = git_commit(), git_dirty(paths=("src", "configs", "scripts"))
     print(f"dispositivo {device} | treino {len(splits['train'])} | validação {len(splits['val'])} | {started}")
 
     log_path = out_dir / "train.log"
@@ -118,8 +120,8 @@ def main() -> int:
         "smoke": args.smoke,
         "started_utc": started,
         "finished_utc": datetime.now(UTC).isoformat(timespec="seconds"),
-        "commit": git_commit(),
-        "dirty": git_dirty(paths=("src", "configs", "scripts")),
+        "commit": commit,
+        "dirty": dirty,
         "environment": environment(),
         "device": torch.cuda.get_device_name(0) if device.type == "cuda" else "cpu",
         "inputs": {

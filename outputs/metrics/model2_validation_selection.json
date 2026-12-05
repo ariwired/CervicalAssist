@@ -1,0 +1,183 @@
+{
+  "analysis": "model2_validation_selection",
+  "created_utc": "2026-12-05T19:56:57+00:00",
+  "commit": "6b4a8bf1fbf9857d482ec378ef99785eb9645b54",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "1.26.4",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.7.2",
+    "statsmodels": "0.15.0",
+    "torch": "2.5.1+cu121",
+    "cuda": "12.1"
+  },
+  "inputs": {
+    "configs/protocol_model2.yaml": "68cb1d5fa73e18c1434dc5aab571f53e1f15a287eef621ab27eb4ac6a60768a3",
+    "outputs/model2/predictions_val.parquet": "4d37d0eaef5da95513de5001573185e353a07af3aebc3b3b1ca037ed81dcce7c",
+    "data/splits_model2/val.csv": "6cea2c36e0a2c8c02399ca9efab65552fe90f4f12b51d73453b136fb0d7b18aa",
+    "outputs/model2/predictions_test.parquet": "777545bedc15957f004a6cf2d02c033799e6bb551017e1fe14558c0f74b968d2",
+    "data/splits_model2/test.csv": "051e06cf0f8e2f00e56b27df896da1873810a99537a4438c93f476f0893efb94",
+    "outputs/cric/predictions.parquet": "5d17804d86b6be2378f3dcedcd6d51d4f6d90562f2b204c00541bbd9e5bd1b47",
+    "outputs/model2/run.json": "fda41dbc7e6286e5f92d1395a9a38fe8b9b8b6643cfd8e0d20e3082871ca4a2d"
+  },
+  "protocol_sha256": null,
+  "parameters": {
+    "seed": 20261205,
+    "n_boot": 2000,
+    "target_sensitivity": 0.9
+  },
+  "entries": [
+    {
+      "dataset": "val",
+      "classifier": "model2",
+      "metric": "temperature",
+      "value": 1.3808640303634032,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": 2291,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "val",
+      "classifier": "model2",
+      "metric": "hsil_threshold",
+      "value": 0.4413265850786412,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {
+        "target_sensitivity": 0.9
+      }
+    },
+    {
+      "dataset": "val",
+      "classifier": "model2",
+      "metric": "sensitivity_HSIL_at_threshold",
+      "value": 0.9022082018927445,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "val:canonical",
+      "classifier": "model1_stacking",
+      "metric": "temperature",
+      "value": 0.6871307017174318,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": 705,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "val:canonical",
+      "classifier": "model1_stacking",
+      "metric": "hsil_threshold",
+      "value": 0.6515879278728084,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {
+        "target_sensitivity": 0.9
+      }
+    },
+    {
+      "dataset": "val:canonical",
+      "classifier": "model1_stacking",
+      "metric": "sensitivity_HSIL_at_threshold",
+      "value": 0.9012345679012346,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "val:canonical",
+      "classifier": "model1_efficientnet",
+      "metric": "temperature",
+      "value": 0.8648417699617637,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": 705,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    },
+    {
+      "dataset": "val:canonical",
+      "classifier": "model1_efficientnet",
+      "metric": "hsil_threshold",
+      "value": 0.5647554320438007,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {
+        "target_sensitivity": 0.9
+      }
+    },
+    {
+      "dataset": "val:canonical",
+      "classifier": "model1_efficientnet",
+      "metric": "sensitivity_HSIL_at_threshold",
+      "value": 0.9012345679012346,
+      "ci_low": null,
+      "ci_high": null,
+      "ci_method": null,
+      "ci_level": null,
+      "n_boot": null,
+      "seed": null,
+      "n_cells": null,
+      "n_groups": null,
+      "n_undefined": null,
+      "extra": {}
+    }
+  ],
+  "tables": {}
+}

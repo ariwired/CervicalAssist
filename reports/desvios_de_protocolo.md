@@ -57,3 +57,13 @@ Cada item informa data, o que mudou em relação ao pré-projeto ou ao protocolo
 - Vazamento entre dobras do OOF (P0-2, item 4): os arquivos de OOF não têm identificador de célula e a ordem das linhas do treino original não é recuperável, então não foi possível atribuir cada linha a uma dobra. Como na geração da IC o grupo do Herlev era o próprio arquivo, células irmãs do Herlev podem ter caído em dobras diferentes; o OOF do meta-modelo pode ser otimista no Herlev. Fica como limitação.
 - Concentração dos mapas no núcleo: a pasta do Herlev disponível não tem as máscaras de segmentação; a medida foi feita só no SIPaKMeD, com os contornos distribuídos junto dos recortes.
 - Conteinerização e CI: Docker não está instalado na máquina de desenvolvimento e não houve push; `docker compose up` e o workflow de CI não foram executados.
+
+## Emenda exploratória: modelo 2 (05/12/2026)
+
+### 12. Registro e execução
+- A emenda (`configs/protocol_model2.yaml`), o código de treino e os splits do modelo 2 foram commitados (d0845c7) antes do treino completo. O modelo 1, o protocolo do CRIC e seus artefatos não foram alterados.
+- O `outputs/model2/run.json` do treino registrou o commit do fim da execução (6b4a8bf), não o do início (d0845c7). Entre os dois só entrou `scripts/model2_evaluate.py`; o código de treino é idêntico. O script passou a gravar o commit no início.
+- Treino na RTX 3050 de 6 GB; parada antecipada na época 23, melhor época 15 pela AUPRC macro da validação.
+
+### 13. Regra do limiar de HSIL
+- O limiar foi o maior com sensibilidade para HSIL >= 0,90 na validação, como registrado. No modelo 2 a sensibilidade por argmax na validação já passava de 0,90 no CRIC (0,953), então o limiar (0,441 após temperatura) não aumentou a sensibilidade no teste em relação ao argmax. A regra não foi alterada depois de ver o teste.

@@ -1,0 +1,55 @@
+{
+  "analysis": "model2_train",
+  "smoke": false,
+  "started_utc": "2026-12-05T19:36:32+00:00",
+  "finished_utc": "2026-12-05T19:56:36+00:00",
+  "commit": "6b4a8bf1fbf9857d482ec378ef99785eb9645b54",
+  "dirty": false,
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "1.26.4",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.7.2",
+    "statsmodels": "0.15.0",
+    "torch": "2.5.1+cu121",
+    "cuda": "12.1"
+  },
+  "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "inputs": {
+    "protocol_model2.yaml": "68cb1d5fa73e18c1434dc5aab571f53e1f15a287eef621ab27eb4ac6a60768a3",
+    "params_efficientnet.json": "b9bdc56065d4cbc0b8e9063f0bab4842580131076b169fb787f23d4588cbacd0",
+    "splits_model2/train.csv": "f8466e3fe92f71df8362695cd4f1e17047705506d6a2daba15e07891d5f8da2b",
+    "splits_model2/val.csv": "6cea2c36e0a2c8c02399ca9efab65552fe90f4f12b51d73453b136fb0d7b18aa",
+    "splits_model2/test.csv": "051e06cf0f8e2f00e56b27df896da1873810a99537a4438c93f476f0893efb94"
+  },
+  "config": {
+    "max_epochs": 40,
+    "patience": 8,
+    "scheduler_patience": 3,
+    "seed": 42,
+    "workers": 4,
+    "batch_size": null,
+    "limit_train": null,
+    "limit_eval": null
+  },
+  "params": {
+    "data_otimizacao": "2026-05-02 05:10:15",
+    "modelo": "efficientnet",
+    "learning_rate": 0.0004587604755149822,
+    "weight_decay": 1.042297146664848e-06,
+    "batch_size": 16,
+    "focal_gamma": 1.1933530013838443,
+    "aug_flip_prob": 0.3725525447538285,
+    "aug_rotate_deg": 135,
+    "aug_translate": 0.1705907665471096,
+    "aug_scale_min": 0.8822985361811735,
+    "jitter_brightness": 0.033176699108267385,
+    "jitter_contrast": 0.02014186020729134,
+    "best_f1_score_otimizacao": 0.9155946192716199
+  },
+  "best_epoch": 15,
+  "best_val_macro_auprc": 0.9565091754755649,
+  "weights": "results/models/model2_efficientnet.pth",
+  "weights_sha256": "f26d1c2de0ed67b384ff58499c5b623c5a08d06c5a985ec2f70b8a9a7dc79cbf"
+}
