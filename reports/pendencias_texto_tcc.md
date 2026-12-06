@@ -1,35 +1,34 @@
 # Pendências de texto do TCC
 
-Itens a atualizar no pré-projeto e na monografia. O texto não foi editado nesta etapa.
+Situação de cada item na versão da monografia preparada para a defesa de 14/12/2026. Os itens estão separados em três grupos: bloqueantes (o texto ou a defesa ficam errados sem eles), dependentes da orientação (só a orientação pode fechar) e resolvidos.
 
-## Contexto e referências
+## Bloqueantes
 
-1. O número de casos novos do INCA citado corresponde ao triênio 2023–2025, não a 2026–2028. Conferir a estimativa vigente no documento citado.
-2. Atualizar o contexto de rastreamento: desde 2024 o Ministério da Saúde incorporou o teste de DNA-HPV como rastreamento primário no SUS, e a citologia passou a ser o exame de triagem das mulheres HPV-positivas. O CervicalAssist deve ser apresentado como apoio a essa citologia de triagem.
-3. Corrigir citações quebradas (`[? ]`): ResNet50, EfficientNet-B0, ViT-B/16, stacking, CLAHE, heurísticas de Nielsen, McNemar, Resolução CNS 510/2016, Lei 14.874/2024.
-4. Rodapé: "Curso de Análise de Desenvolvimento de Sistemas" está sem o "e".
-5. A Tabela 2 (cronograma) aparece com a linha "Fonte" antes da tabela.
-6. Incluir as referências metodológicas usadas: TRIPOD+AI (Collins et al., 2024, BMJ 385:e078378), CLAIM 2024, Durkalski et al. (2003, Statistics in Medicine 22:2417–2428), Rezende et al. (2021, Scientific Data 8:151) e Adebayo et al. (2018) para o teste de sanidade dos mapas.
-7. Conferir a ordem dos autores de Coskun, Kaplanoğlu et al. (2026, Bioengineering, DOI 10.3390/bioengineering13030289) antes de citar.
+Nenhum item de texto está aberto neste grupo. O que ainda decide a forma da defesa é a resposta da orientação à pergunta A abaixo.
 
-## Mudanças de escopo introduzidas pela implementação
+## Dependem da orientação
 
-8. API REST, interface web, persistência auditável e conteinerização deixaram de ser trabalhos futuros. Atualizar a Seção 3.6 (arquitetura) e a Seção 5.1 (trabalhos futuros).
-9. A interface Streamlit descrita no pré-projeto foi substituída por uma aplicação web (React) com fila de trabalho, revisão humana registrada, relatório imprimível e trilha de auditoria. As figuras de telas do pré-projeto precisam ser substituídas.
-10. A interface não pede mais a base de origem da imagem. Explicar o perfil de pré-processamento "Externo" e o motivo (a escolha da base passava ao modelo informação confundida com a classe HSIL).
-11. Política de triagem com fila prioritária, inconclusiva e rotina, com limiares escolhidos na validação. Descrever na metodologia.
+A. Entrega à banca: confirmar se a monografia já foi entregue e até quando pode mudar. A versão de 23/11 está guardada em `tcc/versao_2026-11-23/`. Se ela já estiver com a banca, as análises exploratórias (modelo 2 e campo inteiro) entram na apresentação como atualização posterior à entrega, e o texto novo vira a versão final pós-defesa.
 
-## Divergências metodológicas a refletir no texto
+18. Ética: o texto registra o enquadramento da avaliação no CRIC (base pública, sem identificação de pacientes, parágrafo único do art. 1º da Resolução CNS nº 510/2016). Falta a confirmação da orientação, com data, de que não é preciso submeter ao CEP. O mesmo vale para as bases SIPaKMeD e Herlev.
 
-12. Comparador da H1: o pré-projeto compara com "o melhor modelo isolado" (o ViT no teste). O protocolo escolheu o comparador na validação (ResNet50). Ver `reports/desvios_de_protocolo.md`, item 4.
-13. Meta-modelo: declarar que a regressão logística foi fixada pelo requisito de explicação aditiva exata e que não foi a campeã da validação cruzada; as métricas de teste do stacking não são livres de seleção.
-14. Estatística: substituir a descrição do bootstrap por célula e do McNemar sem correção pela estatística agrupada (bootstrap por imagem de origem, McNemar de Durkalski, Holm). Informar que os p-valores de McNemar da Tabela da IC correspondem ao qui-quadrado com correção de continuidade.
-15. Grupos: o grupo do SIPaKMeD é a imagem de agrupamento dentro da classe nativa; o do Herlev é o prefixo comum dos recortes do mesmo campo. Descrever e citar a verificação de vazamento entre partições.
-16. Confundimento entre HSIL e Herlev: todo HSIL do desenvolvimento vem do Herlev. Relatar o teste de atalho de origem e sempre apresentar métricas por origem.
-17. Avaliação externa: descrever a política de recorte do CRIC (janela centrada no núcleo, escolhida pela razão núcleo/recorte do treino), as análises de sensibilidade e o cálculo de poder feitos antes da inferência.
-18. Ética: registrar o enquadramento declarado para a avaliação no CRIC (base pública, sem dados identificáveis) e a data de confirmação com a orientação, que ainda não está registrada.
-19. Explicabilidade: os mapas da interface passaram a usar escala de cores perceptualmente uniforme; as métricas quantitativas dos mapas são exploratórias e não demonstram critério morfológico.
+20. Avaliação heurística: `reports/avaliacao_heuristica.md` continua como roteiro, sem achados. O texto não afirma que ela foi feita e sustenta a usabilidade só nas medidas automáticas de acessibilidade. Se a orientação fizer a avaliação antes da defesa, os achados entram no texto; senão, ela fica como limitação, que já está declarada.
 
-## Avaliação de usabilidade
+## Resolvidos
 
-20. Preencher `reports/avaliacao_heuristica.md` com a orientação e incorporar os achados ao texto. Sem estudo com profissionais, a usabilidade é sustentada pela avaliação heurística e pelas medidas automáticas de acessibilidade.
+1. Estimativa do INCA atualizada para o triênio 2026 a 2028, com citação.
+2. Rastreamento primário por teste de DNA-HPV no SUS descrito na introdução; o sistema é apresentado como apoio à citologia.
+3. Citações quebradas corrigidas; a compilação não deixa referência nem citação indefinida.
+4. Rodapé com "Análise e Desenvolvimento de Sistemas".
+5. A monografia não tem cronograma; o item era do pré-projeto.
+6. TRIPOD+AI, CLAIM 2024, Durkalski et al., Rezende et al. e Adebayo et al. estão nas referências e citados.
+7. Coskun, Kaplanoğlu et al. não é citado; o item deixou de se aplicar.
+8. a 11. API, interface web, persistência auditável, perfil de pré-processamento "Externo" e política de fila estão na metodologia e na arquitetura; os trabalhos futuros foram reescritos.
+12. a 17. Comparador da H1 escolhido na validação, meta-modelo declarado como não livre de seleção, estatística agrupada, definição dos grupos, confundimento entre HSIL e Herlev com o teste de atalho, e recorte, sensibilidade e poder da avaliação externa estão no texto.
+19. Escala de cores perceptualmente uniforme e caráter exploratório das métricas dos mapas estão no texto.
+
+## Itens novos, resolvidos nesta versão
+
+21. Análises exploratórias posteriores à avaliação externa (modelo 2 e campo inteiro) descritas no método, nos resultados, nas ameaças à validade, na conclusão, no resumo e no abstract, com as tabelas geradas a partir dos registros por `scripts/tcc_tabelas.py`.
+22. Todos os números do texto conferidos contra os registros por `scripts/verificar_numeros_tcc.py`.
+23. Faixa de aviso "protótipo de pesquisa, não destinado a uso clínico" em todas as telas, descrita na seção da interface.

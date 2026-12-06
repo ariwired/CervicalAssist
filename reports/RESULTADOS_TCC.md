@@ -777,9 +777,9 @@ Anormal: alguma célula não NILM no campo; prevalência 85,25%. LSIL+: alguma c
 
 Arquitetura em camadas (núcleo de inferência, serviços, API e interface web), descrita em docs/arquitetura.md.
 
-- Testes do backend: 168 aprovados, 0 com falha, 0 ignorados.
+- Testes do backend: 183 aprovados, 0 com falha, 0 ignorados.
 - Cobertura nos módulos novos: 95,41%.
-- Testes de componentes do frontend: 17 aprovados.
+- Testes de componentes do frontend: 18 aprovados.
 - Testes ponta a ponta: 3 aprovados; violações sérias ou críticas de acessibilidade somadas nas páginas verificadas: 0.
 
 Latência por imagem (ms), 200 execuções após 20 de aquecimento. Hardware: `Intel64 Family 6 Model 151 Stepping 2, GenuineIntel`, `NVIDIA GeForce RTX 3050 6GB Laptop GPU`.
