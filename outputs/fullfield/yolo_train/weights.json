@@ -1,0 +1,13 @@
+{
+  "weights": "outputs/fullfield/runs/yolo/weights/best.pt (fora do git)",
+  "weights_sha256": "d35e3d6af637c81a8e46617cb98426133f63e99fa52b83420b0c3e90c16d3879",
+  "epochs_run": 74,
+  "best_epoch": 59,
+  "val_vs_annotated_cells": {
+    "precision": 0.67715,
+    "recall": 0.69913,
+    "mAP50": 0.72179,
+    "mAP50_95": 0.55399
+  },
+  "note": "precisão subestimada: células reais sem anotação contam como falso positivo"
+}
