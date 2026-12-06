@@ -315,6 +315,298 @@ def evaluation_block(doc: Doc, L: Ledgers, ledger: str, datasets: list[str], lab
     doc.source(ledger)
 
 
+MODEL2_SETS = {"test:all": "Agregado", "test:sipakmed": "SIPaKMeD", "test:herlev": "Herlev", "test:cric": "CRIC"}
+MODEL2_NAMES = {
+    "model2": "Modelo 2",
+    "model1_stacking": "Stacking (modelo 1)",
+    "model1_efficientnet": "EfficientNet-B0 (modelo 1)",
+}
+MODEL2_METRICS = [
+    ("sensitivity_HSIL", "Sensibilidade HSIL", pct),
+    ("hsil_to_nilm_rate", "HSIL→NILM", pct),
+    ("sensitivity_NILM", "Sensibilidade NILM", pct),
+    ("balanced_accuracy", "Acurácia balanceada", pct),
+    ("f1_macro", "F1 macro", pct),
+    ("auprc_HSIL", "AUPRC HSIL", ratio),
+    ("auprc_abnormal", "AUPRC anormal", ratio),
+]
+MODEL2_THRESHOLD_METRICS = [
+    ("sensitivity_HSIL", "Sensibilidade HSIL", pct),
+    ("hsil_to_nilm_rate", "HSIL→NILM", pct),
+    ("sensitivity_NILM", "Sensibilidade NILM", pct),
+    ("binary_sensitivity", "Sensibilidade anormal", pct),
+    ("binary_specificity", "Especificidade anormal", pct),
+]
+MODEL2_DIFFS = [
+    ("diff_sensitivity_HSIL", "Δ sensibilidade HSIL", pp),
+    ("diff_hsil_to_nilm_rate", "Δ HSIL→NILM", pp),
+    ("diff_balanced_accuracy", "Δ acurácia balanceada", pp),
+    ("diff_auprc_HSIL", "Δ AUPRC HSIL", ratio),
+    ("diff_auprc_abnormal", "Δ AUPRC anormal", ratio),
+]
+PROBE_PAIRS = {
+    "val:lsil+nilm:herlev-vs-sipakmed": "Herlev × SIPaKMeD",
+    "val:lsil+nilm:herlev-vs-cric": "Herlev × CRIC",
+    "val:lsil+nilm:cric-vs-sipakmed": "CRIC × SIPaKMeD",
+}
+ARMS = {
+    "A_manual": "A: recorte manual",
+    "B1_yolo": "B1: YOLO e recortes",
+    "B2_cellpose": "B2: Cellpose e recortes",
+    "C_full": "C: campo inteiro",
+}
+CRIC_ARMS = {
+    "A_cric_annotated_max": "A: núcleos anotados, máximo",
+    "A_cric_annotated_mean": "A: núcleos anotados, média",
+    "B_yolo_max": "B1: YOLO, máximo",
+    "B_yolo_mean": "B1: YOLO, média",
+    "B_cellpose_max": "B2: Cellpose, máximo",
+    "B_cellpose_mean": "B2: Cellpose, média",
+    "C_full": "C: campo inteiro",
+}
+
+
+def number(value: float | None) -> str:
+    """Contagem inteira quando o valor é inteiro; senão, razão com três casas."""
+    if value is None:
+        return "—"
+    return count(value) if float(value).is_integer() else ratio(value)
+
+
+def model2_block(doc: Doc, L: Ledgers) -> None:
+    doc.h(3, "Modelo 2: dados")
+    if L.has("model2_splits"):
+        s = "model2_splits"
+        rows = []
+        for split, split_name in (("train", "Treino"), ("val", "Validação"), ("test", "Teste")):
+            for origin, origin_name in (("sipakmed", "SIPaKMeD"), ("herlev", "Herlev"), ("cric", "CRIC")):
+                cells = L.entry(s, split, origin, "n_cells")
+                rows.append(
+                    [split_name, origin_name, number(cells["value"] if cells else None)]
+                    + [number(L.value(s, split, origin, f"n_cells_{c}")) for c in CLASSES]
+                    + [number(cells.get("n_groups") if cells else None)]
+                    + [number(L.value(s, split, origin, "n_groups_with_HSIL"))]
+                )
+        doc.table(
+            ["Partição", "Base", "Células", "HSIL", "LSIL", "NILM", "Imagens de origem", "Imagens com HSIL"], rows
+        )
+        doc.p(
+            "Grupos (imagens de origem) presentes em mais de uma partição: "
+            f"{number(L.value(s, 'all', 'all', 'groups_in_more_than_one_split'))}, o do Herlev já registrado na auditoria. "
+            "O CRIC foi dividido por imagem; nenhuma base informa a paciente."
+        )
+        doc.source(s)
+
+    if L.has("model2_validation_selection"):
+        v = "model2_validation_selection"
+        rows = []
+        for clf, dataset in (
+            ("model2", "val"),
+            ("model1_stacking", "val:canonical"),
+            ("model1_efficientnet", "val:canonical"),
+        ):
+            rows.append(
+                [
+                    MODEL2_NAMES[clf],
+                    ratio(L.value(v, dataset, clf, "temperature")),
+                    ratio(L.value(v, dataset, clf, "hsil_threshold")),
+                    pct(L.value(v, dataset, clf, "sensitivity_HSIL_at_threshold")),
+                ]
+            )
+        doc.h(3, "Modelo 2: escolhas na validação")
+        doc.table(["Classificador", "Temperatura", "Limiar de HSIL", "Sensibilidade HSIL na validação"], rows)
+        doc.p(
+            "O modelo 2 usa a validação das três bases; o modelo 1, a validação canônica (SIPaKMeD e Herlev). "
+            "O limiar é o maior com sensibilidade para HSIL de pelo menos 90% na validação."
+        )
+        doc.source(v)
+
+    if L.has("model2_test"):
+        t = "model2_test"
+        doc.h(3, "Modelo 2: teste por base de origem")
+        header = ["Conjunto", "Classificador"] + [m[1] for m in MODEL2_METRICS]
+        rows = []
+        for dataset, dataset_name in MODEL2_SETS.items():
+            for clf, clf_name in MODEL2_NAMES.items():
+                rows.append(
+                    [dataset_name, clf_name] + [with_ci(L.entry(t, dataset, clf, m), f) for m, _, f in MODEL2_METRICS]
+                )
+        doc.table(header, rows)
+        doc.p(
+            "Sugestão pela classe de maior probabilidade. O teste do CRIC é do mesmo domínio do treino do modelo 2 "
+            "e externo para o modelo 1; a comparação entre os dois no CRIC não é entre avaliações equivalentes."
+        )
+
+        doc.h(3, "Modelo 2: com o limiar de HSIL escolhido na validação")
+        header = ["Conjunto", "Classificador"] + [m[1] for m in MODEL2_THRESHOLD_METRICS]
+        rows = []
+        for dataset, dataset_name in MODEL2_SETS.items():
+            if dataset == "test:sipakmed":
+                continue
+            for clf, clf_name in MODEL2_NAMES.items():
+                rows.append(
+                    [dataset_name, clf_name]
+                    + [with_ci(L.entry(t, dataset, f"{clf}@threshold", m), f) for m, _, f in MODEL2_THRESHOLD_METRICS]
+                )
+        doc.table(header, rows)
+
+        doc.h(3, "Modelo 2: diferenças pareadas")
+        header = ["Conjunto", "Comparação"] + [m[1] for m in MODEL2_DIFFS]
+        rows = []
+        for dataset, dataset_name in MODEL2_SETS.items():
+            for other in ("model1_stacking", "model1_efficientnet"):
+                rows.append(
+                    [dataset_name, f"Modelo 2 − {MODEL2_NAMES[other]}"]
+                    + [with_ci(L.entry(t, dataset, f"model2-minus-{other}", m), f) for m, _, f in MODEL2_DIFFS]
+                )
+        doc.table(header, rows)
+        doc.p("Diferenças pareadas nas mesmas células, com IC 95% por bootstrap agrupado por imagem de origem.")
+        doc.source(t)
+
+    if L.has("model2_origin_probe"):
+        o = "model2_origin_probe"
+        doc.h(3, "Modelo 2: teste de atalho de origem")
+        rows = [
+            [pair_name] + [with_ci(L.entry(o, pair, clf, "auroc_origin"), ratio) for clf in MODEL2_NAMES]
+            for pair, pair_name in PROBE_PAIRS.items()
+        ]
+        doc.table(["Par de bases", *MODEL2_NAMES.values()], rows)
+        doc.p(
+            "AUROC de uma regressão logística que prevê a base a partir das probabilidades do classificador, "
+            "nas células LSIL e NILM da validação, com validação cruzada agrupada. Acaso: 0,500."
+        )
+        doc.source(o)
+
+
+def fullfield_block(doc: Doc, L: Ledgers) -> None:
+    if L.has("fullfield_data"):
+        d = "fullfield_data"
+        doc.h(3, "Campo inteiro: dados")
+        rows = [
+            [
+                name,
+                number(L.value(d, split, "sipakmed", "n_images")),
+                number(L.value(d, split, "sipakmed", "n_images_abnormal")),
+                number(L.value(d, split, "sipakmed", "n_annotated_cells")),
+            ]
+            for split, name in (("train", "Treino"), ("val", "Validação"), ("test", "Teste"))
+        ]
+        doc.table(["Partição do SIPaKMeD", "Imagens de campo", "Imagens anormais", "Células anotadas"], rows)
+        doc.p(
+            f"CRIC: {number(L.value(d, 'cric', 'cric', 'n_images'))} imagens, "
+            f"{number(L.value(d, 'cric', 'cric', 'n_images_abnormal'))} com alguma célula não NILM e "
+            f"{number(L.value(d, 'cric', 'cric', 'n_images_lsil_plus'))} com alguma célula LSIL, HSIL ou SCC."
+        )
+        doc.source(d)
+
+    if L.has("fullfield_test"):
+        t = "fullfield_test"
+        doc.h(3, "Campo inteiro: teste do SIPaKMeD (anormal versus NILM por imagem de campo)")
+        rows = []
+        for agg, agg_name in (("test:max", "Máximo"), ("test:mean", "Média")):
+            for arm, arm_name in ARMS.items():
+                rows.append(
+                    [
+                        agg_name,
+                        arm_name,
+                        with_ci(L.entry(t, agg, arm, "auprc_field"), ratio),
+                        with_ci(L.entry(t, agg, arm, "auroc_field"), ratio),
+                        with_ci(L.entry(t, agg, arm, "sensitivity_field")),
+                        with_ci(L.entry(t, agg, arm, "specificity_field")),
+                        number(L.value(t, agg, arm, "fields_without_cells")),
+                        number(L.value(t, agg, arm, "cells_per_field_median")),
+                    ]
+                )
+        doc.table(
+            [
+                "Agregação",
+                "Braço",
+                "AUPRC",
+                "AUROC",
+                "Sensibilidade",
+                "Especificidade",
+                "Campos sem células",
+                "Células por campo (mediana)",
+            ],
+            rows,
+        )
+        doc.p(
+            "Sensibilidade e especificidade no limiar escolhido na validação (sensibilidade de pelo menos 90%). "
+            "No braço C, a agregação não se aplica e o valor se repete."
+        )
+        rows = []
+        for agg, agg_name in (("test:max", "Máximo"), ("test:mean", "Média")):
+            for pair in (
+                "B1_yolo-minus-A_manual",
+                "B2_cellpose-minus-A_manual",
+                "C_full-minus-A_manual",
+                "C_full-minus-B1_yolo",
+                "C_full-minus-B2_cellpose",
+            ):
+                a, b = pair.split("-minus-")
+                rows.append(
+                    [agg_name, f"{ARMS[a]} − {ARMS[b]}", with_ci(L.entry(t, agg, pair, "diff_auprc_field"), ratio)]
+                )
+        doc.table(["Agregação", "Comparação", "Δ AUPRC"], rows)
+        rows = []
+        for det, det_name in (("yolo", "YOLO"), ("cellpose", "Cellpose")):
+            rows.append(
+                [
+                    det_name,
+                    with_ci(L.entry(t, "test:cells", det, "detection_recall_iou50")),
+                    number(L.value(t, "test:cells", det, "detections_total")),
+                    ratio(L.value(t, f"test:cells_found_by_{det}", "manual", "auprc_cell")),
+                    ratio(L.value(t, f"test:cells_found_by_{det}", det, "auprc_cell")),
+                ]
+            )
+        doc.table(
+            [
+                "Detector",
+                "Células anotadas encontradas (`IoU ≥ 0.5`)",
+                "Detecções",
+                "AUPRC por célula, recorte manual",
+                "AUPRC por célula, recorte do detector",
+            ],
+            rows,
+        )
+        doc.p(
+            "AUPRC por célula nas células anotadas que o detector encontrou. "
+            f"AUPRC por célula em todos os recortes manuais: {ratio(L.value(t, 'test:cells', 'manual', 'auprc_cell'))}."
+        )
+        doc.source(t)
+
+    if L.has("fullfield_cric"):
+        c = "fullfield_cric"
+        doc.h(3, "Campo inteiro: CRIC (exploratório)")
+        rows = [
+            [
+                name,
+                with_ci(L.entry(c, "cric:abnormal", arm, "auroc_field"), ratio),
+                with_ci(L.entry(c, "cric:abnormal", arm, "auprc_field"), ratio),
+                with_ci(L.entry(c, "cric:has_lsil_plus", arm, "auroc_field"), ratio),
+                with_ci(L.entry(c, "cric:has_lsil_plus", arm, "auprc_field"), ratio),
+            ]
+            for arm, name in CRIC_ARMS.items()
+        ]
+        doc.table(["Braço", "AUROC anormal", "AUPRC anormal", "AUROC LSIL+", "AUPRC LSIL+"], rows)
+        doc.p(
+            "Anormal: alguma célula não NILM no campo; prevalência "
+            f"{pct(L.value(c, 'cric:abnormal', 'all', 'prevalence'))}. LSIL+: alguma célula LSIL, HSIL ou SCC; "
+            f"prevalência {pct(L.value(c, 'cric:has_lsil_plus', 'all', 'prevalence'))}. "
+            "Nenhum modelo deste experimento usou o CRIC no treino."
+        )
+        rows = [
+            [
+                name,
+                with_ci(L.entry(c, "cric:nuclei:all", det, "nucleus_coverage")),
+                with_ci(L.entry(c, "cric:nuclei:abnormal", det, "nucleus_coverage")),
+            ]
+            for det, name in (("yolo", "YOLO"), ("cellpose", "Cellpose"))
+        ]
+        doc.table(["Detector", "Núcleos anotados cobertos", "Núcleos anormais cobertos"], rows)
+        doc.source(c)
+
+
 def build(L: Ledgers) -> str:
     doc = Doc()
     proto = protocol()
@@ -870,6 +1162,19 @@ def build(L: Ledgers) -> str:
     doc.table(["Conjunto", "Modelo-base", "HSIL", "LSIL", "NILM"], rows)
     doc.source("internal_sensitivity", "external_cric")
 
+    if any(L.has(name) for name in ("model2_test", "fullfield_test")):
+        doc.h(2, "Análises exploratórias registradas depois da avaliação externa")
+        doc.p(
+            "Duas emendas ao protocolo, registradas depois da avaliação externa e antes de qualquer treino, "
+            "em `configs/protocol_model2.yaml` e `configs/protocol_fullfield.yaml`. Não alteram as hipóteses H1 e H2 "
+            "nem o resultado principal. O modelo 2 é uma EfficientNet-B0 treinada em SIPaKMeD, Herlev e CRIC, com o "
+            "mesmo realce de contraste para todas as bases, perda focal e amostragem que equilibra as classes dentro de "
+            "cada base. O experimento de campo inteiro compara, no SIPaKMeD, o recorte manual, a detecção com YOLO e com "
+            "Cellpose seguida do classificador de recortes e um classificador da imagem de campo inteira."
+        )
+        model2_block(doc, L)
+        fullfield_block(doc, L)
+
     doc.h(2, "Engenharia")
     doc.p(
         "Arquitetura em camadas (núcleo de inferência, serviços, API e interface web), descrita em docs/arquitetura.md."
@@ -922,6 +1227,17 @@ def build(L: Ledgers) -> str:
             "Sem estudo com profissionais e sem validação clínica; a usabilidade se apoia em avaliação heurística e em medidas automáticas.",
         ]
     )
+    if L.has("model2_splits"):
+        hsil_images = number(L.value("model2_splits", "test", "cric", "n_groups_with_HSIL"))
+        doc.bullets(
+            [
+                "Modelo 2: o teste do CRIC é do mesmo domínio do treino, e não resta base externa para esse modelo.",
+                f"Modelo 2: as células HSIL do teste do CRIC vêm de {hsil_images} imagens, e o intervalo de confiança depende desse número pequeno de grupos.",
+                "Modelo 2: ASC-US e ASC-H ficaram fora do treino e do teste.",
+                "Nenhuma base identifica a paciente; imagens da mesma paciente podem ter caído em partições diferentes do CRIC no modelo 2.",
+                "Campo inteiro: tarefa binária por imagem de campo; no CRIC, com LSIL+ como rótulo, todos os braços ficaram próximos do acaso.",
+            ]
+        )
 
     doc.h(2, "Itens para a autora completar")
     doc.bullets(

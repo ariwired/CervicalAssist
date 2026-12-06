@@ -44,6 +44,8 @@ def main() -> int:
             ledger.add_value(s, origin, "n_cells", len(part), n_groups=int(part["group"].nunique()))
             for label in CLASS_NAMES:
                 ledger.add_value(s, origin, f"n_cells_{label}", int((part["target_class"] == label).sum()))
+                with_label = part.loc[part["target_class"] == label, "group"].nunique()
+                ledger.add_value(s, origin, f"n_groups_with_{label}", int(with_label))
     per_group = df.groupby("group")["split"].nunique()
     ledger.add_value("all", "all", "groups_in_more_than_one_split", int((per_group > 1).sum()))
     ledger.tables["summary"] = summary(df).reset_index().to_dict(orient="records")
