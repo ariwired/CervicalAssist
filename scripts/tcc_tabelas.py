@@ -61,32 +61,19 @@ def table(caption: str, label: str, colspec: str, header: list[str], rows: list[
 
 
 def master(L: Ledgers) -> str:
-    """Modelo 1 e modelo 2 em cada avaliação, com o tipo de cada avaliação."""
+    """Modelo 1 e modelo 2 em cada avaliação, com o tipo de cada avaliação no nome do conjunto."""
+    stacking = "Modelo 1 (\\textit{stacking})"
     items = [
-        (
-            "Modelo 1 (\\textit{stacking})",
-            "Herlev, teste interno",
-            "Interna",
-            "internal_test",
-            "test:herlev",
-            "stacking",
-        ),
-        ("Modelo 1 (\\textit{stacking})", "CRIC, 400 imagens", "Externa", "external_cric", "cric", "stacking"),
-        (
-            "Modelo 1 (\\textit{stacking})",
-            "CRIC, teste do modelo 2",
-            "Externa",
-            "model2_test",
-            "test:cric",
-            "model1_stacking",
-        ),
-        ("Modelo 2", "Herlev, teste interno", "Interna", "model2_test", "test:herlev", "model2"),
-        ("Modelo 2", "CRIC, teste do modelo 2", "Mesmo domínio do treino", "model2_test", "test:cric", "model2"),
+        (stacking, "Herlev, teste interno", "internal_test", "test:herlev", "stacking"),
+        (stacking, "CRIC, 400 imagens (externa)", "external_cric", "cric", "stacking"),
+        (stacking, "CRIC, teste do modelo 2 (externa)", "model2_test", "test:cric", "model1_stacking"),
+        ("Modelo 2", "Herlev, teste interno", "model2_test", "test:herlev", "model2"),
+        ("Modelo 2", "CRIC, teste do modelo 2 (mesmo domínio do treino)", "model2_test", "test:cric", "model2"),
     ]
     rows = []
-    for name, dataset_name, kind, ledger, dataset, clf in items:
+    for name, dataset_name, ledger, dataset, clf in items:
         rows.append(
-            [name, dataset_name, kind]
+            [name, dataset_name]
             + [
                 with_ci(L.entry(ledger, dataset, clf, "sensitivity_HSIL")),
                 pct(L.value(ledger, dataset, clf, "hsil_to_nilm_rate")),
@@ -98,18 +85,16 @@ def master(L: Ledgers) -> str:
     return table(
         "Modelo 1 e modelo 2 por conjunto de avaliação, com a classe de maior probabilidade como sugestão. "
         "Valores em porcentagem, exceto a AUPRC, com IC 95\\% por \\textit{bootstrap} agrupado por imagem de origem. "
+        "HSIL como NILM é a proporção das células HSIL sugeridas como NILM. "
         "O teste do CRIC é externo para o modelo 1 e do mesmo domínio do treino para o modelo 2.",
         "tab:mestra",
-        ">{\\raggedright\\arraybackslash}p{2.1cm} >{\\raggedright\\arraybackslash}p{2.0cm} "
-        ">{\\raggedright\\arraybackslash}p{1.6cm} >{\\raggedleft\\arraybackslash}X "
-        ">{\\raggedleft\\arraybackslash}p{1.1cm} >{\\raggedleft\\arraybackslash}p{1.1cm} "
-        ">{\\raggedleft\\arraybackslash}p{1.3cm} >{\\raggedleft\\arraybackslash}p{1.0cm}",
+        f"{LEFT}p{{1.9cm}} {LEFT}p{{2.7cm}} {RIGHT}X "
+        f"{RIGHT}p{{1.5cm}} {RIGHT}p{{1.9cm}} {RIGHT}p{{1.6cm}} {RIGHT}p{{1.1cm}}",
         [
             "Classificador",
             "Conjunto",
-            "Avaliação",
             "Sensibilidade HSIL",
-            "HSIL sugerida como NILM",
+            "HSIL como NILM",
             "Sensibilidade NILM",
             "Acurácia balanceada",
             "AUPRC HSIL",
