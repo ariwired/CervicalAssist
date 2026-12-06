@@ -47,11 +47,11 @@ class ReviewService:
                 chosen = final_class
             review = repo.add_review(analysis, agrees, chosen, text)
             session.flush()
-            verb = "concorda com" if agrees else "discorda de"
+            verb = "concorda com a" if agrees else "discorda da"
             repo.add_audit(
                 EVENT_REVIEW_RECORDED,
                 "analise",
                 analysis.id,
-                f"Profissional {verb} a sugestão {analysis.predicted_class}; classe final {chosen}",
+                f"Profissional {verb} sugestão {analysis.predicted_class}; classe final {chosen}",
             )
             return int(review.id)
