@@ -1,7 +1,7 @@
 {
   "analysis": "fullfield_data",
-  "created_utc": "2026-12-06T01:55:12+00:00",
-  "commit": "e8c7d1fb9e24ab8dde47ed89a01b2c6868fa91be",
+  "created_utc": "2026-12-06T01:55:51+00:00",
+  "commit": "466887bf578febd0e3364227a3b143173f8c08f6",
   "environment": {
     "python": "3.12.16",
     "platform": "Windows-11-10.0.26300-SP0",
@@ -13,7 +13,7 @@
     "cuda": "12.1"
   },
   "inputs": {
-    "configs/protocol_fullfield.yaml": "fb7c28230c73fad563cec9ed5281c5b4717b0bee6856840c43f7c4f93f4d50d3",
+    "configs/protocol_fullfield.yaml": "428f4d9e18c9dbfbfdd29dcb54f7347cd5c38302568b3f3951d7065a48271214",
     "data/fullfield/images.csv": "cd04ab2f324a58cf885460348f9d2b640af379198eec58c4cc7ed34c61b66e06",
     "data/fullfield/cells.csv": "b9dd2a204bc3135043a041867f47738ff5d46baf896ad008976261f255e98df4",
     "data/fullfield/cric_images.csv": "dbedcae7cad6d99ae86dd652eb1fc4d2e2024c76c474890967da8717ca3cbc6f"

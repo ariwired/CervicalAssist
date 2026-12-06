@@ -37,7 +37,7 @@ arms:
     role: oráculo (células escolhidas pelo anotador)
     classifier: classificador de recortes (abaixo), aplicado aos recortes manuais do SIPaKMeD
   B1_yolo_crop:
-    detector: {model: yolo11s.pt (COCO), classes: [cell], imgsz: 1024, epochs: 80, patience: 15, batch: 4, seed: 42}
+    detector: {model: yolo11s.pt, pretrained: COCO, classes: [cell], imgsz: 1024, epochs: 80, patience: 15, batch: 4, seed: 42}
     training_data: imagens de treino com as caixas dos citoplasmas anotados; validação para parada antecipada
     inference: {conf: 0.25, iou: 0.5, max_det: 300}
     classifier: o mesmo classificador de recortes do braço A, aplicado às caixas detectadas com margem de 10 px
