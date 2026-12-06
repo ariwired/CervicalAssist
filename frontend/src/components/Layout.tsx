@@ -54,6 +54,21 @@ export function ServiceBanner() {
   );
 }
 
+export function ResearchNotice() {
+  return (
+    <div
+      role="note"
+      aria-label="Aviso de uso"
+      className="border-b border-inconclusive bg-inconclusive-bg px-4 py-2 text-sm text-inconclusive"
+    >
+      <p className="mx-auto max-w-[1400px]">
+        <strong>Protótipo de pesquisa, não destinado a uso clínico.</strong> Na avaliação externa, os modelos
+        não generalizaram para a citologia convencional da base CRIC.
+      </p>
+    </div>
+  );
+}
+
 export function Layout() {
   const [theme, toggleTheme] = useTheme();
   return (
@@ -92,6 +107,7 @@ export function Layout() {
           </button>
         </div>
       </header>
+      <ResearchNotice />
       <ServiceBanner />
       <main id="conteudo" className="mx-auto max-w-[1400px] px-4 py-6">
         <Outlet />
