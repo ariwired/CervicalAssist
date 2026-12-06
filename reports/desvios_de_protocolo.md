@@ -67,3 +67,14 @@ Cada item informa data, o que mudou em relação ao pré-projeto ou ao protocolo
 
 ### 13. Regra do limiar de HSIL
 - O limiar foi o maior com sensibilidade para HSIL >= 0,90 na validação, como registrado. No modelo 2 a sensibilidade por argmax na validação já passava de 0,90 no CRIC (0,953), então o limiar (0,441 após temperatura) não aumentou a sensibilidade no teste em relação ao argmax. A regra não foi alterada depois de ver o teste.
+
+## Emenda exploratória: campo inteiro e recorte automático (05 e 06/12/2026)
+
+### 14. Registro
+- A emenda (`configs/protocol_fullfield.yaml`) foi commitada (466887b) antes de qualquer treino. Dois ajustes só de formato vieram antes do primeiro treino: o nome do modelo do Cellpose (`cyto3`) e o do arquivo de pesos do YOLO (`yolo11s.pt`, a9c8a84).
+- Achado registrado na emenda antes do desenho: as imagens de campo do SIPaKMeD têm só parte das células anotadas (mediana de 3 por imagem). Por isso o YOLO treina com rótulos incompletos, a precisão da detecção não é mensurável e o braço do recorte manual funciona como oráculo.
+- A detecção roda em ambiente separado (`.venv-detect`, `requirements-detect.lock`), porque ultralytics e cellpose exigiriam trocar numpy e OpenCV do ambiente dos resultados. A telemetria do Ultralytics foi desligada.
+
+### 15. Execução interrompida e repetida (06/12/2026)
+- A primeira execução do treino do YOLO (época 10 de 80) e do classificador de recortes (época 18) foi interrompida com o encerramento da sessão de trabalho, antes de qualquer predição em validação ou teste. As saídas parciais foram apagadas e os dois treinos foram refeitos do início, com o mesmo protocolo e a mesma semente. Nenhum resultado parcial foi usado.
+- A primeira execução do Cellpose no SIPaKMeD terminou a detecção, mas falhou ao gravar o resultado porque faltava o pyarrow em `.venv-detect`. Foi instalada a mesma versão do ambiente principal (18.1.0, compatível com numpy 1.26.4) e a detecção foi refeita do início. O Cellpose não tem treino nem escolha que dependa dos dados.
