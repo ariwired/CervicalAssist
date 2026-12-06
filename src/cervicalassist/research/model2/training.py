@@ -45,11 +45,13 @@ def seed_worker(worker_id: int) -> None:
     random.seed(worker_seed)
 
 
-def build_transforms(params: dict[str, Any]) -> tuple[transforms.Compose, transforms.Compose]:
+def build_transforms(
+    params: dict[str, Any], img_size: int = IMG_SIZE
+) -> tuple[transforms.Compose, transforms.Compose]:
     """Transformações da IC (params_efficientnet.json); aumento de dados só no treino."""
     translate = float(params.get("aug_translate", 0.1))
     flip = float(params.get("aug_flip_prob", 0.5))
-    geometric = [PadToSquare(), transforms.Resize((IMG_SIZE, IMG_SIZE), antialias=True)]
+    geometric = [PadToSquare(), transforms.Resize((img_size, img_size), antialias=True)]
     tail = [transforms.ToTensor(), transforms.Normalize(*IMAGENET_STATS)]
     train = transforms.Compose(
         [
@@ -107,6 +109,7 @@ class TrainConfig:
     seed: int = 42
     workers: int = 4
     batch_size: int | None = None
+    img_size: int = IMG_SIZE
     limit_train: int | None = None  # só para teste rápido do pipeline
     limit_eval: int | None = None
 
@@ -171,7 +174,7 @@ def train(
     alpha = focal_alpha(mass)
     log(f"massa efetiva por classe {np.round(mass, 3).tolist()} | alfa da focal {np.round(alpha, 3).tolist()}")
 
-    train_tf, eval_tf = build_transforms(cfg.params)
+    train_tf, eval_tf = build_transforms(cfg.params, cfg.img_size)
     bs = int(cfg.batch_size or cfg.params["batch_size"])
     g = torch.Generator()
     g.manual_seed(cfg.seed)
