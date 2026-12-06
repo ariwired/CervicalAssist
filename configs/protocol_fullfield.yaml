@@ -1,0 +1,85 @@
+# Emenda ao protocolo: campo inteiro, recorte manual e recorte automático (YOLO e Cellpose)
+#
+# Registrada antes de qualquer treino, detecção ou inferência deste experimento.
+# Não altera o modelo 1, o modelo 2 nem seus protocolos. Experimento exploratório.
+
+amendment: fullfield-vs-crops
+registered: "2026-12-05"
+status: exploratory
+question: >
+  Quando a imagem chega do laboratório como campo de microscopia, classificar o
+  campo inteiro ou recortar as células automaticamente (YOLO ou Cellpose) perde
+  desempenho em relação ao recorte manual? Métrica principal: AUPRC no nível do
+  campo, com "campo anormal" como classe positiva.
+
+findings_before_design:
+  - As 966 imagens de campo do SIPaKMeD têm de 1 a 26 células anotadas (mediana 3); as demais células do campo não estão marcadas. As anotadas são as que definem a classe da pasta.
+  - Consequência 1: o YOLO é treinado com rótulos incompletos (células reais sem caixa contam como fundo). Só a sensibilidade de detecção contra as células anotadas é mensurável; a precisão não é.
+  - Consequência 2: o braço do recorte manual usa as células escolhidas pelo anotador e funciona como limite superior (oráculo), não como pipeline automatizável.
+  - Consequência 3: o rótulo do campo é o da pasta. O campo pode conter células de outros tipos e pistas de aquisição próprias da pasta; o CRIC entra como checagem externa com classes misturadas no mesmo campo.
+
+data:
+  source: SIPaKMeD, imagens de campo (2048 x 1536) e contornos de citoplasma e núcleo (.dat)
+  split: >
+    Partição canônica por imagem de agrupamento (data/splits/*.csv): cada imagem
+    de campo herda a partição das suas células. Os três braços usam as mesmas imagens.
+  labels: {abnormal: [Koilocytotic, Dyskeratotic], nilm: [Superficial-Intermediate, Parabasal, Metaplastic]}
+  cell_box: caixa do contorno do citoplasma
+  crop_margin_px: 10   # os recortes manuais do SIPaKMeD têm a caixa + 21 px (mediana) em cada dimensão
+  measured_scale:
+    sipakmed_nilm_nucleus_diameter_px_median_train: 51.98
+    cric_nilm_nucleus_diameter_px_median: 32.82   # outputs/metrics/external_design.json
+    cric_rescale_factor: 1.584                    # 51,98 / 32,82; aplicado ao CRIC antes de detectar e classificar
+    sipakmed_cell_diameter_px_median_train: 144.2
+
+arms:
+  A_manual_crop:
+    role: oráculo (células escolhidas pelo anotador)
+    classifier: classificador de recortes (abaixo), aplicado aos recortes manuais do SIPaKMeD
+  B1_yolo_crop:
+    detector: {model: yolo11s.pt (COCO), classes: [cell], imgsz: 1024, epochs: 80, patience: 15, batch: 4, seed: 42}
+    training_data: imagens de treino com as caixas dos citoplasmas anotados; validação para parada antecipada
+    inference: {conf: 0.25, iou: 0.5, max_det: 300}
+    classifier: o mesmo classificador de recortes do braço A, aplicado às caixas detectadas com margem de 10 px
+  B2_cellpose_crop:
+    detector: {model: cyto3, package: cellpose 3.1.1.3, training: nenhum, downscale: 0.5, diameter_px_at_downscale: 72, channels: [0, 0]}
+    min_mask_area: 0.1 x área mediana das células anotadas no treino
+    classifier: o mesmo classificador de recortes do braço A
+  C_full_field:
+    classifier: EfficientNet-B0 treinada nas imagens de campo de treino com o rótulo da pasta
+    input: CLAHE, PadToSquare(reflect), Resize(512)
+    batch_size: 8
+
+classifiers:
+  common:
+    architecture: efficientnet_b0 (ImageNet)
+    hyperparameters: configs/model2/params_efficientnet.json (busca da IC), exceto batch e tamanho de entrada do braço C
+    preprocessing: CLAHE clipLimit 2,0 no recorte (ou no campo), igual para tudo
+    loss: focal com alfa pelo inverso da massa de cada classe
+    sampling: classes balanceadas
+    max_epochs: 40
+    early_stopping: {monitor: val_macro_auprc, patience: 8}
+    seed: 42
+  crop_classifier: {training_data: recortes manuais das imagens de treino, input: 224}
+
+image_score:
+  primary: maior P(anormal) entre as células do campo (para A, B1 e B2)
+  secondary: média de P(anormal) entre as células do campo
+  no_detection: campo sem nenhuma célula detectada recebe P(anormal) = 0 e é contado
+
+evaluation:
+  primary_endpoint: AUPRC no nível do campo no teste do SIPaKMeD, por braço
+  paired_differences: [B1 - A, B2 - A, C - A, C - B1, C - B2]
+  secondary:
+    - sensibilidade e especificidade no nível do campo com limiar escolhido na validação (maior limiar com sensibilidade >= 0,90)
+    - sensibilidade de detecção (IoU >= 0,5 com a caixa anotada) de YOLO e Cellpose no teste; detecções por campo
+    - AUPRC no nível da célula do classificador de recortes nos recortes manuais e nas detecções pareadas às células anotadas
+  external_exploratory:
+    data: CRIC, 400 imagens de campo, ampliadas por 1,584; nenhum dos modelos deste experimento usa o CRIC no treino
+    image_label: anormal se o campo tem alguma célula não NILM (ASC-US, LSIL, ASC-H, HSIL, SCC)
+    arms: [B1, B2, C, A_cric]   # A_cric: classificador de recortes nos recortes de 140 px centrados nos núcleos anotados
+    detector_recall: fração dos núcleos anotados do CRIC dentro de alguma caixa detectada
+  statistics: {bootstrap: por imagem de campo, estratificado pela classe nativa, n_boot: 2000, seed: 20261205, ci_level: 0.95}
+  claim_rule: >
+    Resultados exploratórios. Desempenho do braço C no SIPaKMeD não é tomado como
+    evidência de que o campo inteiro funciona sem a checagem no CRIC.
