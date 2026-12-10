@@ -136,6 +136,13 @@ describe("páginas", () => {
     expect(alert).toHaveTextContent("Hash divergente no manifesto.");
   });
 
+  it("mostra em todas as telas o aviso de que o protótipo não é para uso clínico", async () => {
+    mockFetch({ "/health": () => HEALTH_OK, "/cases": () => ({ items: [], total: 0 }) });
+    renderApp("/");
+    const note = await screen.findByRole("note", { name: "Aviso de uso" });
+    expect(note).toHaveTextContent("Protótipo de pesquisa, não destinado a uso clínico.");
+  });
+
   it("lista casos com prioridade e risco", async () => {
     const summary = { ...makeCase(), analyses: undefined };
     mockFetch({ "/health": () => HEALTH_OK, "/cases": () => ({ items: [summary], total: 1 }) });

@@ -1,0 +1,42 @@
+{
+  "analysis": "fullfield_train_crops",
+  "started_utc": "2026-12-06T17:53:03+00:00",
+  "finished_utc": "2026-12-06T18:14:06+00:00",
+  "commit": "c627dd86cb9a0444bf481894938ebec21cf87b73",
+  "dirty": false,
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "1.26.4",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.7.2",
+    "statsmodels": "0.15.0",
+    "torch": "2.5.1+cu121",
+    "cuda": "12.1"
+  },
+  "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "inputs": {
+    "protocol_fullfield.yaml": "428f4d9e18c9dbfbfdd29dcb54f7347cd5c38302568b3f3951d7065a48271214",
+    "params_efficientnet.json": "b9bdc56065d4cbc0b8e9063f0bab4842580131076b169fb787f23d4588cbacd0",
+    "fullfield/cells.csv": "b9dd2a204bc3135043a041867f47738ff5d46baf896ad008976261f255e98df4"
+  },
+  "config": {
+    "max_epochs": 40,
+    "patience": 8,
+    "scheduler_patience": 3,
+    "seed": 42,
+    "workers": 3,
+    "batch_size": null,
+    "img_size": 224,
+    "limit_train": null,
+    "limit_eval": null
+  },
+  "label_names": [
+    "abnormal",
+    "NILM"
+  ],
+  "best_epoch": 20,
+  "best_val_macro_auprc": 0.9965903431102319,
+  "weights": "results/models/fullfield_crops.pth",
+  "weights_sha256": "6653da41b04cd5c80898d41d1382a06fbbd02d2936b10e42c1a8ef1c7ef5fb90"
+}

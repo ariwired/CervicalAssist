@@ -1,0 +1,8 @@
+{
+  "detector": "yolo",
+  "source": "cric",
+  "n_images": 400,
+  "n_detections": 1183,
+  "finished_utc": "2026-12-06T19:52:08+00:00",
+  "weights": "outputs\\fullfield\\runs\\yolo\\weights\\best.pt"
+}

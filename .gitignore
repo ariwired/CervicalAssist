@@ -22,6 +22,8 @@ env/
 data/*
 !data/splits/
 !data/splits/**
+!data/splits_model2/
+!data/splits_model2/**
 
 *.pth
 *.pt
@@ -51,8 +53,14 @@ docs/context/**
 outputs/cric/
 outputs/runs/
 outputs/tmp/
+outputs/model2_smoke/
 node_modules/
 frontend/dist/
 frontend/test-results/
 frontend/playwright-report/
 var/
+.venv-detect/
+!data/fullfield/
+!data/fullfield/**
+outputs/fullfield/yolo/
+outputs/fullfield/runs/

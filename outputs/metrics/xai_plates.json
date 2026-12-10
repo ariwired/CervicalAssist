@@ -1,7 +1,7 @@
 {
   "analysis": "xai_plates",
-  "created_utc": "2026-11-17T23:33:26+00:00",
-  "commit": "0f204e8260477019e02fddf30d83f5660f267f6e",
+  "created_utc": "2026-12-08T06:32:27+00:00",
+  "commit": "da913f83168eda61363a351e4d36a2010f290d9b",
   "environment": {
     "python": "3.12.16",
     "platform": "Windows-11-10.0.26300-SP0",
@@ -75,22 +75,18 @@
         "sipakmed:Koilocytotic:151_05"
       ],
       "cric_hsil_correto": [
-        "cric:4:11449",
-        "cric:4:11451",
-        "cric:4:11452",
-        "cric:4:11453",
-        "cric:4:11454",
-        "cric:4:11455"
+        "cric:66:9064",
+        "cric:69:8762",
+        "cric:75:8451",
+        "cric:96:7704"
       ],
       "cric_hsil_erro": [
-        "cric:60:9447",
-        "cric:60:9451",
-        "cric:60:9452",
-        "cric:60:9464",
-        "cric:60:9480",
-        "cric:60:9481"
+        "cric:76:8290",
+        "cric:88:7940",
+        "cric:92:7825",
+        "cric:395:371"
       ]
     },
-    "plate_rule": "primeiras células por ordem de identificador em cada categoria; extremos de concentração pela média entre modelos"
+    "plate_rule": "teste interno: primeiras células por ordem de identificador em cada categoria; extremos de concentração pela média entre modelos; CRIC: uma célula HSIL por imagem de origem, sorteada com semente 20261116, e 4 imagens sorteadas com a mesma semente, a partir de todas as células HSIL"
   }
 }

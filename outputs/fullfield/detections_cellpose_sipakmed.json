@@ -1,0 +1,8 @@
+{
+  "detector": "cellpose",
+  "source": "sipakmed",
+  "n_images": 331,
+  "n_detections": 9745,
+  "finished_utc": "2026-12-06T18:59:49+00:00",
+  "weights": "cellpose cyto3"
+}

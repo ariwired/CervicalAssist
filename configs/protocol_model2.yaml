@@ -1,0 +1,89 @@
+# Emenda ao protocolo: modelo 2 (treino com SIPaKMeD, Herlev e CRIC)
+#
+# Registrada antes da construção dos splits e de qualquer treino do modelo 2.
+# O modelo 1 (ensemble ic-baseline-v1), o protocolo do CRIC (protocol_cric.yaml)
+# e todos os seus artefatos ficam inalterados e continuam sendo o resultado
+# principal. O modelo 2 é uma análise exploratória posterior à avaliação externa.
+
+amendment: model2-three-sources
+registered: "2026-12-05"
+status: exploratory
+reason: >
+  Na geração canônica, todo HSIL do desenvolvimento vem do Herlev, o Herlev
+  recebeu CLAHE com clipLimit 1,0 e as demais bases 2,0, e um classificador
+  prevê a origem a partir das probabilidades (AUROC 0,813 na validação). No CRIC,
+  o modelo 1 reconheceu menos de 15% das células NILM e menos de 30% das HSIL.
+  O modelo 2 testa se treinar com células do domínio-alvo, com as três classes
+  na mesma coloração, e com pré-processamento único reduz a dependência da
+  origem e a queda de sensibilidade para HSIL.
+
+declared_limitations:
+  - O CRIC já foi visto na avaliação externa do modelo 1; as decisões desta emenda são posteriores a esses resultados.
+  - O CRIC não tem identificador de lâmina nem de paciente; a separação é por imagem e células do mesmo paciente podem cair em partições diferentes.
+  - Os hiperparâmetros da EfficientNet-B0 vêm da busca da iniciação científica, feita sobre SIPaKMeD e Herlev.
+  - SIPaKMeD não tem HSIL; o desacoplamento entre classe e origem é parcial nessa base.
+
+data:
+  sources:
+    sipakmed: {split: canonical, groups: "imagem de agrupamento dentro da classe nativa"}
+    herlev: {split: canonical, groups: "prefixo comum do recorte"}
+    cric: {split: new, groups: image_id, crop_window_px: 140, crop_policy: "janela centrada no núcleo, a mesma de protocol_cric.yaml"}
+  canonical_splits: data/splits/{train,val,test}_split.csv (sem alteração; mantém o teste interno comparável ao do modelo 1)
+  cric_split:
+    unit: image_id
+    fractions: {train: 0.60, val: 0.20, test: 0.20}
+    stratification: "pior classe incluída na imagem (HSIL > LSIL > NILM)"
+    seed: 20261205
+  label_mapping_cric:
+    NILM: NILM
+    LSIL: LSIL
+    HSIL: HSIL
+    SCC: HSIL   # alto grau ou pior; mesma convenção do carcinoma in situ do Herlev
+    ASC-US: excluded   # categoria de incerteza sem equivalente nas três classes
+    ASC-H: excluded
+
+preprocessing:
+  clahe: {clip_limit: 2.0, tile_grid_size: [8, 8], applies_to: all_sources}
+  pipeline: [CLAHE no canal L do LAB, PadToSquare(reflect), Resize(224), Normalize(ImageNet)]
+  note: igual ao perfil "Externo" da API; nenhuma regra depende da base de origem
+
+training:
+  architecture: efficientnet_b0 (torchvision, pesos ImageNet)
+  hyperparameters: experiments/configs/params_efficientnet.json (busca da IC)
+  loss: {name: focal, gamma: from_params, alpha: "inverso da massa efetiva de cada classe após a amostragem, normalizado para média 1"}
+  sampling: >
+    Pesos por célula que igualam as classes dentro de cada base (classe
+    independente da origem onde a base tem a classe) e mantêm a massa de cada
+    base proporcional ao seu número de células no treino.
+  augmentation: from_params (affine, flips, color jitter), apenas no treino
+  max_epochs: 40
+  early_stopping: {monitor: val_macro_auprc, patience: 8}
+  lr_scheduler: {name: ReduceLROnPlateau, monitor: val_macro_auprc, factor: 0.5, patience: 3}
+  seed: 42
+  selection_metric: >
+    Média das áreas sob a curva precisão-revocação (uma contra as demais) das
+    três classes na validação conjunta das três bases.
+
+selections_on_validation:
+  temperature: minimiza a log-verossimilhança negativa na validação
+  hsil_threshold: >
+    Maior limiar de P(HSIL) com sensibilidade para HSIL >= 0,90 na validação
+    (Herlev + CRIC). Regra de decisão: HSIL se P(HSIL) >= limiar; senão a
+    classe mais provável entre LSIL e NILM.
+
+evaluation:
+  test_sets: [sipakmed_test (canônico), herlev_test (canônico), cric_test (novo, por imagem)]
+  report_by_origin: true
+  primary_endpoint: sensibilidade para HSIL no teste do CRIC com a regra de limiar
+  secondary:
+    - AUPRC e AUROC de cada classe e de anormal (LSIL ou HSIL) versus NILM, por origem
+    - sensibilidade, especificidade e VPP de cada classe, com argmax e com limiar
+    - erro crítico HSIL -> NILM
+    - calibração (Brier, ECE) antes e depois da temperatura
+    - comparação pareada com o modelo 1 (stacking e EfficientNet-B0) nas mesmas células de teste
+    - teste de atalho de origem com as probabilidades do modelo 2 e, para comparação, com as da EfficientNet-B0 do modelo 1
+  statistics: {bootstrap: agrupado e estratificado por origem, n_boot: 2000, seed: 20261205, ci_level: 0.95}
+  claim_rule: >
+    Nenhuma afirmação de superioridade clínica. As diferenças em relação ao
+    modelo 1 são descritas com IC; o modelo 2 não substitui o modelo 1 na API
+    sem nova avaliação externa em base não vista.

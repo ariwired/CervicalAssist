@@ -611,13 +611,175 @@ Contribuição média absoluta de cada modelo-base para a pontuação de cada cl
 | CRIC | ViT-B/16 | 0,347 | 0,663 | 0,461 |
 
 
+## Análises exploratórias registradas depois da avaliação externa
+
+Duas emendas ao protocolo, registradas depois da avaliação externa e antes de qualquer treino, em `configs/protocol_model2.yaml` e `configs/protocol_fullfield.yaml`. Não alteram as hipóteses H1 e H2 nem o resultado principal. O modelo 2 é uma EfficientNet-B0 treinada em SIPaKMeD, Herlev e CRIC, com o mesmo realce de contraste para todas as bases, perda focal e amostragem que equilibra as classes dentro de cada base. O experimento de campo inteiro compara, no SIPaKMeD, o recorte manual, a detecção com YOLO e com Cellpose seguida do classificador de recortes e um classificador da imagem de campo inteira.
+
+
+### Modelo 2: dados
+
+| Partição | Base | Células | HSIL | LSIL | NILM | Imagens de origem | Imagens com HSIL |
+|---|---|---|---|---|---|---|---|
+| Treino | SIPaKMeD | 2679 | 0 | 1063 | 1616 | 635 | 0 |
+| Treino | Herlev | 490 | 265 | 98 | 127 | 288 | 128 |
+| Treino | CRIC | 6230 | 1067 | 816 | 4347 | 237 | 27 |
+| Validação | SIPaKMeD | 552 | 0 | 218 | 334 | 131 | 0 |
+| Validação | Herlev | 153 | 81 | 30 | 42 | 81 | 37 |
+| Validação | CRIC | 1586 | 236 | 293 | 1057 | 79 | 9 |
+| Teste | SIPaKMeD | 818 | 0 | 357 | 461 | 200 | 0 |
+| Teste | Herlev | 274 | 147 | 54 | 73 | 170 | 78 |
+| Teste | CRIC | 2187 | 561 | 251 | 1375 | 79 | 9 |
+
+Grupos (imagens de origem) presentes em mais de uma partição: 1, o do Herlev já registrado na auditoria. O CRIC foi dividido por imagem; nenhuma base informa a paciente.
+
+
+### Modelo 2: escolhas na validação
+
+| Classificador | Temperatura | Limiar de HSIL | Sensibilidade HSIL na validação |
+|---|---|---|---|
+| Modelo 2 | 1,381 | 0,441 | 90,22% |
+| Stacking (modelo 1) | 0,687 | 0,652 | 90,12% |
+| EfficientNet-B0 (modelo 1) | 0,865 | 0,565 | 90,12% |
+
+O modelo 2 usa a validação das três bases; o modelo 1, a validação canônica (SIPaKMeD e Herlev). O limiar é o maior com sensibilidade para HSIL de pelo menos 90% na validação.
+
+
+### Modelo 2: teste por base de origem
+
+| Conjunto | Classificador | Sensibilidade HSIL | HSIL→NILM | Sensibilidade NILM | Acurácia balanceada | F1 macro | AUPRC HSIL | AUPRC anormal |
+|---|---|---|---|---|---|---|---|---|
+| Agregado | Modelo 2 | 68,79% (59,43% a 75,00%) | 20,06% (14,42% a 28,76%) | 97,33% (95,68% a 98,68%) | 82,06% (78,51% a 84,95%) | 84,07% (80,91% a 86,47%) | 0,922 (0,821 a 0,960) | 0,971 (0,950 a 0,984) |
+| Agregado | Stacking (modelo 1) | 44,49% (25,68% a 62,59%) | 9,18% (4,00% a 16,67%) | 32,79% (27,96% a 38,26%) | 56,53% (50,00% a 62,84%) | 49,53% (41,70% a 56,23%) | 0,684 (0,456 a 0,835) | 0,648 (0,577 a 0,730) |
+| Agregado | EfficientNet-B0 (modelo 1) | 44,35% (26,27% a 61,21%) | 7,20% (3,98% a 13,20%) | 35,94% (30,75% a 41,65%) | 57,53% (51,30% a 63,47%) | 50,57% (43,02% a 56,93%) | 0,678 (0,457 a 0,821) | 0,712 (0,607 a 0,805) |
+| SIPaKMeD | Modelo 2 | — | — | 98,26% (96,60% a 99,57%) | 96,05% (94,03% a 97,73%) | 96,25% (94,37% a 97,86%) | — | 0,994 (0,988 a 0,998) |
+| SIPaKMeD | Stacking (modelo 1) | — | — | 97,61% (94,28% a 99,74%) | 97,27% (95,15% a 98,83%) | 97,27% (94,94% a 98,85%) | — | 0,995 (0,989 a 0,999) |
+| SIPaKMeD | EfficientNet-B0 (modelo 1) | — | — | 96,96% (94,27% a 99,05%) | 97,08% (95,38% a 98,45%) | 97,02% (95,17% a 98,41%) | — | 0,994 (0,986 a 0,998) |
+| Herlev | Modelo 2 | 46,26% (38,46% a 54,60%) | 44,22% (35,65% a 53,15%) | 87,67% (77,92% a 96,11%) | 55,75% (49,52% a 62,18%) | 52,14% (45,00% a 58,58%) | 0,690 (0,582 a 0,795) | 0,946 (0,911 a 0,973) |
+| Herlev | Stacking (modelo 1) | 73,47% (64,15% a 82,35%) | 21,09% (13,10% a 30,50%) | 67,12% (52,63% a 83,93%) | 61,06% (53,21% a 69,45%) | 62,06% (53,83% a 69,78%) | 0,735 (0,623 a 0,843) | 0,894 (0,814 a 0,959) |
+| Herlev | EfficientNet-B0 (modelo 1) | 69,39% (58,90% a 79,31%) | 24,49% (14,88% a 34,56%) | 65,75% (51,47% a 81,82%) | 59,86% (51,53% a 68,14%) | 60,39% (51,80% a 68,03%) | 0,703 (0,591 a 0,826) | 0,869 (0,779 a 0,948) |
+| CRIC | Modelo 2 | 74,69% (66,72% a 82,30%) | 13,73% (6,71% a 20,53%) | 97,53% (95,30% a 99,16%) | 80,91% (76,42% a 85,67%) | 82,13% (76,66% a 87,02%) | 0,964 (0,898 a 0,988) | 0,966 (0,921 a 0,986) |
+| CRIC | Stacking (modelo 1) | 36,90% (4,69% a 59,22%) | 6,06% (0,24% a 14,16%) | 9,24% (6,37% a 12,17%) | 47,52% (36,86% a 55,23%) | 30,95% (16,64% a 38,80%) | 0,728 (0,248 a 0,915) | 0,444 (0,322 a 0,578) |
+| CRIC | EfficientNet-B0 (modelo 1) | 37,79% (8,19% a 58,69%) | 2,67% (0,00% a 5,98%) | 13,89% (10,25% a 17,98%) | 49,10% (39,35% a 56,32%) | 33,35% (21,02% a 40,76%) | 0,703 (0,289 a 0,890) | 0,614 (0,430 a 0,756) |
+
+Sugestão pela classe de maior probabilidade. O teste do CRIC é do mesmo domínio do treino do modelo 2 e externo para o modelo 1; a comparação entre os dois no CRIC não é entre avaliações equivalentes.
+
+
+### Modelo 2: com o limiar de HSIL escolhido na validação
+
+| Conjunto | Classificador | Sensibilidade HSIL | HSIL→NILM | Sensibilidade NILM | Sensibilidade anormal | Especificidade anormal |
+|---|---|---|---|---|---|---|
+| Agregado | Modelo 2 | 68,64% (59,62% a 74,69%) | 20,20% (14,43% a 28,85%) | 97,28% (95,64% a 98,61%) | 82,26% (78,08% a 86,28%) | 97,28% (95,64% a 98,61%) |
+| Agregado | Stacking (modelo 1) | 36,30% (20,67% a 55,63%) | 13,42% (5,40% a 24,36%) | 32,95% (28,08% a 38,42%) | 91,90% (86,33% a 96,18%) | 32,95% (28,08% a 38,42%) |
+| Agregado | EfficientNet-B0 (modelo 1) | 36,86% (22,27% a 51,81%) | 9,60% (5,40% a 16,63%) | 36,25% (31,12% a 42,03%) | 93,87% (91,27% a 96,03%) | 36,25% (31,12% a 42,03%) |
+| Herlev | Modelo 2 | 47,62% (39,63% a 56,17%) | 42,86% (34,14% a 51,83%) | 86,30% (74,67% a 96,08%) | 65,67% (57,89% a 73,22%) | 86,30% (74,67% a 96,08%) |
+| Herlev | Stacking (modelo 1) | 68,03% (58,46% a 77,04%) | 24,49% (16,43% a 33,60%) | 69,86% (55,41% a 86,00%) | 79,60% (72,25% a 86,04%) | 69,86% (55,41% a 86,00%) |
+| Herlev | EfficientNet-B0 (modelo 1) | 64,63% (53,80% a 75,00%) | 28,57% (18,64% a 38,93%) | 65,75% (51,47% a 81,82%) | 76,12% (67,54% a 84,04%) | 65,75% (51,47% a 81,82%) |
+| CRIC | Modelo 2 | 74,15% (66,29% a 81,79%) | 14,26% (6,41% a 21,67%) | 97,53% (95,47% a 99,12%) | 81,28% (74,16% a 87,27%) | 97,53% (95,47% a 99,12%) |
+| CRIC | Stacking (modelo 1) | 27,99% (2,15% a 51,19%) | 10,52% (0,34% a 23,92%) | 9,31% (6,45% a 12,30%) | 92,73% (83,75% a 99,79%) | 9,31% (6,45% a 12,30%) |
+| CRIC | EfficientNet-B0 (modelo 1) | 29,59% (5,13% a 46,83%) | 4,63% (0,00% a 10,44%) | 14,33% (10,57% a 18,46%) | 96,80% (92,86% a 100,00%) | 14,33% (10,57% a 18,46%) |
+
+
+### Modelo 2: diferenças pareadas
+
+| Conjunto | Comparação | Δ sensibilidade HSIL | Δ HSIL→NILM | Δ acurácia balanceada | Δ AUPRC HSIL | Δ AUPRC anormal |
+|---|---|---|---|---|---|---|
+| Agregado | Modelo 2 − Stacking (modelo 1) | 24,29 p.p. (4,10 p.p. a 43,07 p.p.) | 10,88 p.p. (5,49 p.p. a 17,92 p.p.) | 25,53 p.p. (18,77 p.p. a 32,24 p.p.) | 0,238 (0,100 a 0,438) | 0,323 (0,247 a 0,389) |
+| Agregado | Modelo 2 − EfficientNet-B0 (modelo 1) | 24,44 p.p. (5,37 p.p. a 41,85 p.p.) | 12,85 p.p. (8,49 p.p. a 18,52 p.p.) | 24,53 p.p. (18,15 p.p. a 30,93 p.p.) | 0,244 (0,120 a 0,431) | 0,258 (0,177 a 0,348) |
+| SIPaKMeD | Modelo 2 − Stacking (modelo 1) | — | — | -1,22 p.p. (-2,63 p.p. a 0,27 p.p.) | — | -0,001 (-0,004 a 0,001) |
+| SIPaKMeD | Modelo 2 − EfficientNet-B0 (modelo 1) | — | — | -1,03 p.p. (-2,68 p.p. a 0,43 p.p.) | — | 0,001 (-0,003 a 0,004) |
+| Herlev | Modelo 2 − Stacking (modelo 1) | -27,21 p.p. (-36,88 p.p. a -17,01 p.p.) | 23,13 p.p. (13,47 p.p. a 33,06 p.p.) | -5,31 p.p. (-12,59 p.p. a 1,63 p.p.) | -0,045 (-0,107 a 0,016) | 0,052 (0,004 a 0,111) |
+| Herlev | Modelo 2 − EfficientNet-B0 (modelo 1) | -23,13 p.p. (-33,59 p.p. a -13,07 p.p.) | 19,73 p.p. (9,87 p.p. a 30,58 p.p.) | -4,11 p.p. (-11,41 p.p. a 3,03 p.p.) | -0,013 (-0,098 a 0,066) | 0,077 (0,012 a 0,151) |
+| CRIC | Modelo 2 − Stacking (modelo 1) | 37,79 p.p. (16,62 p.p. a 70,07 p.p.) | 7,66 p.p. (0,87 p.p. a 14,86 p.p.) | 33,39 p.p. (25,59 p.p. a 45,17 p.p.) | 0,236 (0,057 a 0,685) | 0,522 (0,400 a 0,627) |
+| CRIC | Modelo 2 − EfficientNet-B0 (modelo 1) | 36,90 p.p. (17,88 p.p. a 67,15 p.p.) | 11,05 p.p. (5,86 p.p. a 17,10 p.p.) | 31,81 p.p. (24,47 p.p. a 42,60 p.p.) | 0,261 (0,089 a 0,634) | 0,352 (0,227 a 0,502) |
+
+Diferenças pareadas nas mesmas células, com IC 95% por bootstrap agrupado por imagem de origem.
+
+
+### Modelo 2: teste de atalho de origem
+
+| Par de bases | Modelo 2 | Stacking (modelo 1) | EfficientNet-B0 (modelo 1) |
+|---|---|---|---|
+| Herlev × SIPaKMeD | 0,811 (0,704 a 0,892) | 0,704 (0,570 a 0,807) | 0,771 (0,646 a 0,862) |
+| Herlev × CRIC | 0,747 (0,624 a 0,842) | 0,834 (0,721 a 0,914) | 0,826 (0,713 a 0,912) |
+| CRIC × SIPaKMeD | 0,565 (0,478 a 0,652) | 0,798 (0,723 a 0,864) | 0,772 (0,693 a 0,842) |
+
+AUROC de uma regressão logística que prevê a base a partir das probabilidades do classificador, nas células LSIL e NILM da validação, com validação cruzada agrupada. Acaso: 0,500.
+
+
+### Campo inteiro: dados
+
+| Partição do SIPaKMeD | Imagens de campo | Imagens anormais | Células anotadas |
+|---|---|---|---|
+| Treino | 635 | 305 | 2679 |
+| Validação | 131 | 60 | 552 |
+| Teste | 200 | 96 | 818 |
+
+CRIC: 400 imagens, 341 com alguma célula não NILM e 211 com alguma célula LSIL, HSIL ou SCC.
+
+
+### Campo inteiro: teste do SIPaKMeD (anormal versus NILM por imagem de campo)
+
+| Agregação | Braço | AUPRC | AUROC | Sensibilidade | Especificidade | Campos sem células | Células por campo (mediana) |
+|---|---|---|---|---|---|---|---|
+| Máximo | A: recorte manual | 0,991 (0,981 a 0,998) | 0,990 (0,978 a 0,998) | 95,83% (91,67% a 98,96%) | 96,15% (92,31% a 99,04%) | 0 | 3 |
+| Máximo | B1: YOLO e recortes | 0,950 (0,917 a 0,976) | 0,934 (0,887 a 0,972) | 93,75% (88,54% a 97,92%) | 75,96% (67,31% a 83,65%) | 3 | 4 |
+| Máximo | B2: Cellpose e recortes | 0,928 (0,891 a 0,963) | 0,937 (0,905 a 0,965) | 94,79% (90,62% a 98,96%) | 77,88% (70,19% a 85,58%) | 0 | 25 |
+| Máximo | C: campo inteiro | 0,978 (0,961 a 0,992) | 0,980 (0,963 a 0,993) | 94,79% (90,62% a 98,96%) | 94,23% (89,42% a 98,08%) | — | — |
+| Média | A: recorte manual | 0,989 (0,973 a 0,999) | 0,990 (0,977 a 0,999) | 91,67% (86,46% a 96,88%) | 99,04% (97,12% a 100,00%) | 0 | 3 |
+| Média | B1: YOLO e recortes | 0,966 (0,940 a 0,987) | 0,946 (0,901 a 0,983) | 93,75% (88,54% a 97,92%) | 84,62% (77,88% a 90,38%) | 3 | 4 |
+| Média | B2: Cellpose e recortes | 0,962 (0,941 a 0,982) | 0,964 (0,942 a 0,983) | 85,42% (78,12% a 91,67%) | 91,35% (85,58% a 96,15%) | 0 | 25 |
+| Média | C: campo inteiro | 0,978 (0,961 a 0,992) | 0,980 (0,963 a 0,993) | 94,79% (90,62% a 98,96%) | 94,23% (89,42% a 98,08%) | — | — |
+
+Sensibilidade e especificidade no limiar escolhido na validação (sensibilidade de pelo menos 90%). No braço C, a agregação não se aplica e o valor se repete.
+
+| Agregação | Comparação | Δ AUPRC |
+|---|---|---|
+| Máximo | B1: YOLO e recortes − A: recorte manual | -0,041 (-0,071 a -0,016) |
+| Máximo | B2: Cellpose e recortes − A: recorte manual | -0,062 (-0,099 a -0,029) |
+| Máximo | C: campo inteiro − A: recorte manual | -0,012 (-0,028 a 0,000) |
+| Máximo | C: campo inteiro − B1: YOLO e recortes | 0,029 (0,002 a 0,059) |
+| Máximo | C: campo inteiro − B2: Cellpose e recortes | 0,050 (0,017 a 0,085) |
+| Média | B1: YOLO e recortes − A: recorte manual | -0,022 (-0,050 a 0,001) |
+| Média | B2: Cellpose e recortes − A: recorte manual | -0,026 (-0,050 a -0,003) |
+| Média | C: campo inteiro − A: recorte manual | -0,010 (-0,028 a 0,007) |
+| Média | C: campo inteiro − B1: YOLO e recortes | 0,012 (-0,011 a 0,039) |
+| Média | C: campo inteiro − B2: Cellpose e recortes | 0,016 (-0,007 a 0,039) |
+
+| Detector | Células anotadas encontradas (`IoU ≥ 0.5`) | Detecções | AUPRC por célula, recorte manual | AUPRC por célula, recorte do detector |
+|---|---|---|---|---|
+| YOLO | 71,76% (67,46% a 76,01%) | 1180 | 0,998 | 0,998 |
+| Cellpose | 61,86% (57,27% a 66,67%) | 5915 | 0,989 | 0,988 |
+
+AUPRC por célula nas células anotadas que o detector encontrou. AUPRC por célula em todos os recortes manuais: 0,993.
+
+
+### Campo inteiro: CRIC (exploratório)
+
+| Braço | AUROC anormal | AUPRC anormal | AUROC LSIL+ | AUPRC LSIL+ |
+|---|---|---|---|---|
+| A: núcleos anotados, máximo | 0,769 (0,703 a 0,835) | 0,939 (0,909 a 0,967) | 0,612 (0,556 a 0,668) | 0,594 (0,527 a 0,668) |
+| A: núcleos anotados, média | 0,883 (0,844 a 0,919) | 0,978 (0,967 a 0,987) | 0,616 (0,558 a 0,671) | 0,608 (0,539 a 0,683) |
+| B1: YOLO, máximo | 0,723 (0,658 a 0,783) | 0,935 (0,906 a 0,961) | 0,658 (0,603 a 0,710) | 0,642 (0,573 a 0,717) |
+| B1: YOLO, média | 0,757 (0,703 a 0,808) | 0,950 (0,925 a 0,969) | 0,634 (0,581 a 0,691) | 0,642 (0,579 a 0,717) |
+| B2: Cellpose, máximo | 0,740 (0,671 a 0,808) | 0,933 (0,902 a 0,962) | 0,541 (0,484 a 0,600) | 0,532 (0,468 a 0,599) |
+| B2: Cellpose, média | 0,877 (0,840 a 0,911) | 0,978 (0,968 a 0,986) | 0,578 (0,521 a 0,635) | 0,559 (0,495 a 0,632) |
+| C: campo inteiro | 0,524 (0,447 a 0,603) | 0,878 (0,839 a 0,917) | 0,619 (0,562 a 0,673) | 0,641 (0,573 a 0,717) |
+
+Anormal: alguma célula não NILM no campo; prevalência 85,25%. LSIL+: alguma célula LSIL, HSIL ou SCC; prevalência 52,75%. Nenhum modelo deste experimento usou o CRIC no treino.
+
+| Detector | Núcleos anotados cobertos | Núcleos anormais cobertos |
+|---|---|---|
+| YOLO | 11,83% (10,46% a 13,27%) | 13,06% (10,66% a 15,69%) |
+| Cellpose | 71,32% (68,78% a 73,94%) | 64,04% (60,25% a 68,04%) |
+
+
 ## Engenharia
 
 Arquitetura em camadas (núcleo de inferência, serviços, API e interface web), descrita em docs/arquitetura.md.
 
-- Testes do backend: 168 aprovados, 0 com falha, 0 ignorados.
+- Testes do backend: 184 aprovados, 0 com falha, 0 ignorados.
 - Cobertura nos módulos novos: 95,41%.
-- Testes de componentes do frontend: 17 aprovados.
+- Testes de componentes do frontend: 18 aprovados.
 - Testes ponta a ponta: 3 aprovados; violações sérias ou críticas de acessibilidade somadas nas páginas verificadas: 0.
 
 Latência por imagem (ms), 200 execuções após 20 de aquecimento. Hardware: `Intel64 Family 6 Model 151 Stepping 2, GenuineIntel`, `NVIDIA GeForce RTX 3050 6GB Laptop GPU`.
@@ -644,6 +806,12 @@ Os tempos medem o processamento do sistema; não há alegação sobre o tempo de
 - Concentração dos mapas no núcleo medida só no SIPaKMeD (máscaras do Herlev indisponíveis).
 - Sem estudo com profissionais e sem validação clínica; a usabilidade se apoia em avaliação heurística e em medidas automáticas.
 
+- Modelo 2: o teste do CRIC é do mesmo domínio do treino, e não resta base externa para esse modelo.
+- Modelo 2: as células HSIL do teste do CRIC vêm de 9 imagens, e o intervalo de confiança depende desse número pequeno de grupos.
+- Modelo 2: ASC-US e ASC-H ficaram fora do treino e do teste.
+- Nenhuma base identifica a paciente; imagens da mesma paciente podem ter caído em partições diferentes do CRIC no modelo 2.
+- Campo inteiro: tarefa binária por imagem de campo; no CRIC, com LSIL+ como rótulo, todos os braços ficaram próximos do acaso.
+
 
 ## Itens para a autora completar
 
@@ -662,4 +830,5 @@ Fontes dos números por seção (artefatos em outputs/metrics):
 - Avaliação externa no CRIC: `external_cric.json`, `external_h2.json`, `external_secondary.json`, `external_sensitivity.json`
 - Incerteza e triagem: `external_cric.json`, `internal_test.json`, `validation_selection.json`
 - Explicabilidade: `external_cric.json`, `internal_sensitivity.json`, `xai_concentration.json`, `xai_cric.json`, `xai_plates.json`, `xai_removal.json`, `xai_sanity.json`
+- Análises exploratórias registradas depois da avaliação externa: `fullfield_cric.json`, `fullfield_data.json`, `fullfield_test.json`, `model2_origin_probe.json`, `model2_splits.json`, `model2_test.json`, `model2_validation_selection.json`
 - Engenharia: `engineering_quality.json`, `performance_latency.json`

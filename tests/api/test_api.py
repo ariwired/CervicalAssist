@@ -243,6 +243,20 @@ def test_audit_trail_registers_each_event(client):
     assert client.get("/cases/naoexiste/report").status_code == 404
 
 
+def test_audit_summary_of_a_review_reads_as_portuguese(client):
+    analysis = upload(client).json()
+    suggested = analysis["predicted_class"]
+    other = next(c for c in ("HSIL", "LSIL", "NILM") if c != suggested)
+    url = f"/analyses/{analysis['id']}/review"
+    client.post(url, json={"agrees": True})
+    client.post(url, json={"agrees": False, "final_class": other})
+    reviews = client.get("/audit", params={"event_type": "revisao_registrada"}).json()["items"]
+    assert [e["summary"] for e in reviews] == [
+        f"Profissional discorda da sugestão {suggested}; classe final {other}",
+        f"Profissional concorda com a sugestão {suggested}; classe final {suggested}",
+    ]
+
+
 def test_errors_are_standardized_and_without_stack_trace(client):
     for path in ("/analyses/naoexiste", "/cases/naoexiste", "/rota/inexistente"):
         response = client.get(path)

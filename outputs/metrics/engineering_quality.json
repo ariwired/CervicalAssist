@@ -1,7 +1,7 @@
 {
   "analysis": "engineering_quality",
-  "created_utc": "2026-11-17T23:52:15+00:00",
-  "commit": "027cf366695eefb3080c266e4b1f56a2c285262f",
+  "created_utc": "2026-12-06T23:43:29+00:00",
+  "commit": "473d4c035e7651ca863a253f6e6dc42798fc3939",
   "environment": {
     "python": "3.12.16",
     "platform": "Windows-11-10.0.26300-SP0",
@@ -20,7 +20,7 @@
       "dataset": "backend",
       "classifier": "pytest",
       "metric": "passed",
-      "value": 168.0,
+      "value": 184.0,
       "ci_low": null,
       "ci_high": null,
       "ci_method": null,
@@ -180,7 +180,7 @@
       "dataset": "frontend",
       "classifier": "vitest",
       "metric": "passed",
-      "value": 17.0,
+      "value": 18.0,
       "ci_low": null,
       "ci_high": null,
       "ci_method": null,
@@ -306,21 +306,21 @@
         "minor_or_moderate": 0
       },
       {
-        "url": "/casos/d49e31ee3799",
+        "url": "/casos/26e3c67a798c",
         "theme": "light",
         "width": 1366,
         "serious_or_critical": 0,
         "minor_or_moderate": 0
       },
       {
-        "url": "/casos/d49e31ee3799",
+        "url": "/casos/26e3c67a798c",
         "theme": "light",
         "width": 1366,
         "serious_or_critical": 0,
         "minor_or_moderate": 0
       },
       {
-        "url": "/casos/d49e31ee3799/relatorio",
+        "url": "/casos/26e3c67a798c/relatorio",
         "theme": "light",
         "width": 1366,
         "serious_or_critical": 0,

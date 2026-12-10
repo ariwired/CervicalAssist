@@ -1,0 +1,8 @@
+{
+  "detector": "yolo",
+  "source": "sipakmed",
+  "n_images": 331,
+  "n_detections": 1919,
+  "finished_utc": "2026-12-06T19:49:55+00:00",
+  "weights": "outputs\\fullfield\\runs\\yolo\\weights\\best.pt"
+}

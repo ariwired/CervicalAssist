@@ -1,0 +1,8 @@
+{
+  "detector": "cellpose",
+  "source": "cric",
+  "n_images": 400,
+  "n_detections": 17158,
+  "finished_utc": "2026-12-06T19:31:57+00:00",
+  "weights": "cellpose cyto3"
+}

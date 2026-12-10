@@ -1,0 +1,15 @@
+{
+    "data_otimizacao": "2026-05-02 05:10:15",
+    "modelo": "efficientnet",
+    "learning_rate": 0.0004587604755149822,
+    "weight_decay": 1.042297146664848e-06,
+    "batch_size": 16,
+    "focal_gamma": 1.1933530013838443,
+    "aug_flip_prob": 0.3725525447538285,
+    "aug_rotate_deg": 135,
+    "aug_translate": 0.1705907665471096,
+    "aug_scale_min": 0.8822985361811735,
+    "jitter_brightness": 0.033176699108267385,
+    "jitter_contrast": 0.02014186020729134,
+    "best_f1_score_otimizacao": 0.9155946192716199
+}

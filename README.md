@@ -100,9 +100,24 @@ cd frontend && npm test && npm run e2e
 
 Os testes da API usam pesos sintéticos. Os testes com pesos reais são executados quando os checkpoints estão presentes.
 
-## Bases de dados e licenças
+## Licença e uso
 
-- SIPaKMeD (Plissiti et al., 2018) e Herlev (Jantzen et al., 2005): desenvolvimento e teste interno. Consulte os termos de uso de cada base.
-- CRIC Cervix Cell Classification (Rezende et al., 2021, Scientific Data 8:151), licença CC BY 4.0: avaliação externa, nunca usada no desenvolvimento.
+### Código
 
-Nenhum dado de paciente real é usado ou armazenado. A aplicação não tem campos de identificação de pacientes.
+A licença do código ainda não foi definida. Enquanto não houver licença, valem os direitos autorais padrão.
+
+O experimento de campo inteiro usa o Ultralytics 8.4.228, distribuído sob a licença AGPL-3.0, num ambiente separado ([requirements-detect.lock](requirements-detect.lock)), chamado só por [scripts/fullfield_detect.py](scripts/fullfield_detect.py). O uso, a modificação e a redistribuição desse ambiente seguem os termos da AGPL-3.0. A aplicação e o classificador não dependem do Ultralytics.
+
+### Bases de dados e material de terceiros
+
+As imagens das bases não estão no repositório. As listas de partição ([data/splits/](data/splits/), [data/splits_model2/](data/splits_model2/) e [data/fullfield/](data/fullfield/)) descrevem arquivos e rótulos das bases, e as pranchas em [outputs/figures/xai/](outputs/figures/xai/) mostram células das bases. Esse material segue os termos de cada base:
+
+- SIPaKMeD (Plissiti et al., 2018): desenvolvimento e teste interno. A página da base permite o uso para fins experimentais e pede a citação do artigo.
+- Herlev (Jantzen et al., 2005): desenvolvimento e teste interno. A página de obtenção pede a citação do endereço da base e dos estudos relacionados.
+- CRIC Cervix Cell Classification (Rezende et al., 2021, Scientific Data 8:151), licença CC BY 4.0, com atribuição obrigatória: avaliação externa do modelo 1, fora do desenvolvimento. O modelo 2, análise exploratória registrada como emenda ao protocolo, usa uma partição do CRIC no treino.
+
+As bases são distribuídas sem identificação de pacientes. A aplicação não tem campos de identificação de pacientes.
+
+### Uso
+
+Protótipo de pesquisa. Não é dispositivo médico e não deve ser usado para decisão clínica.
