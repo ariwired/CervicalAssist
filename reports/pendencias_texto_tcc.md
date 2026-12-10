@@ -10,7 +10,7 @@ Nenhum item de texto está aberto neste grupo. O que ainda decide a forma da def
 
 A. Entrega à banca: confirmar se a monografia já foi entregue e até quando pode mudar. A versão de 23/11 está guardada em `tcc/versao_2026-11-23/`. Se ela já estiver com a banca, as análises exploratórias (modelo 2 e campo inteiro) entram na apresentação como atualização posterior à entrega, e o texto novo vira a versão final pós-defesa.
 
-18. Ética: o texto registra o enquadramento da avaliação no CRIC (base pública, sem identificação de pacientes, parágrafo único do art. 1º da Resolução CNS nº 510/2016). Falta a confirmação da orientação, com data, de que não é preciso submeter ao CEP. O mesmo vale para as bases SIPaKMeD e Herlev.
+18. Ética: em 07/12 a autora decidiu não citar base legal. O texto diz só que as três bases são públicas, sem identificação de pacientes e sem coleta com participantes, e que a declaração de dispensa de comitê foi registrada no protocolo antes da inferência no CRIC.
 
 20. Avaliação heurística: `reports/avaliacao_heuristica.md` continua como roteiro, sem achados. O texto não afirma que ela foi feita e sustenta a usabilidade só nas medidas automáticas de acessibilidade. Se a orientação fizer a avaliação antes da defesa, os achados entram no texto; senão, ela fica como limitação, que já está declarada.
 
