@@ -42,12 +42,23 @@ def with_ci(entry: dict[str, Any] | None, fmt: Any = pct) -> str:
     return text
 
 
-def table(caption: str, label: str, colspec: str, header: list[str], rows: list[list[str]]) -> str:
+def table(
+    caption: str,
+    label: str,
+    colspec: str,
+    header: list[str],
+    rows: list[list[str]],
+    colsep_pt: int | None = None,
+) -> str:
     lines = [
         "% Gerado por scripts/tcc_tabelas.py a partir de outputs/metrics; não editar à mão.",
         "\\begin{table}[htbp]",
         "\\centering",
         "\\scriptsize",
+    ]
+    if colsep_pt is not None:
+        lines.append(f"\\setlength{{\\tabcolsep}}{{{colsep_pt}pt}}")
+    lines += [
         f"\\caption{{{caption}}}",
         f"\\label{{{label}}}",
         f"\\begin{{tabularx}}{{\\textwidth}}{{{colspec}}}",
@@ -60,46 +71,84 @@ def table(caption: str, label: str, colspec: str, header: list[str], rows: list[
     return "\n".join(lines)
 
 
+STACKING = "Modelo 1 (\\textit{stacking})"
+EFFNET_M1 = "EfficientNet-B0 do modelo 1"
+
+
 def master(L: Ledgers) -> str:
-    """Modelo 1 e modelo 2 em cada avaliação, com o tipo de cada avaliação no nome do conjunto."""
-    stacking = "Modelo 1 (\\textit{stacking})"
-    items = [
-        (stacking, "Herlev, teste interno", "internal_test", "test:herlev", "stacking"),
-        (stacking, "CRIC, 400 imagens (externa)", "external_cric", "cric", "stacking"),
-        (stacking, "CRIC, teste do modelo 2 (externa)", "model2_test", "test:cric", "model1_stacking"),
-        ("Modelo 2", "Herlev, teste interno", "model2_test", "test:herlev", "model2"),
-        ("Modelo 2", "CRIC, teste do modelo 2 (mesmo domínio do treino)", "model2_test", "test:cric", "model2"),
+    """Modelo 1 (stacking e a sua EfficientNet-B0) e modelo 2 em cada avaliação, com as duas regras de decisão.
+
+    A EfficientNet-B0 do modelo 1 é o comparador de mesma arquitetura registrado na emenda do modelo 2.
+    As linhas da classe de maior probabilidade no Herlev vêm do ledger do teste interno, para que o
+    intervalo coincida com o da tabela do teste interno; a coluna com limiar vem do ledger do modelo 2.
+    """
+    groups: list[tuple[str, list[tuple[str, str, str, str, str | None]]]] = [
+        (
+            "Herlev, teste interno",
+            [
+                (STACKING, "internal_test", "test:herlev", "stacking", "model1_stacking@threshold"),
+                (EFFNET_M1, "internal_test", "test:herlev", "efficientnet", "model1_efficientnet@threshold"),
+                ("Modelo 2", "model2_test", "test:herlev", "model2", "model2@threshold"),
+            ],
+        ),
+        (
+            "CRIC, 400 imagens (externa para o modelo 1)",
+            [
+                (STACKING, "external_cric", "cric", "stacking", None),
+                (EFFNET_M1, "external_cric", "cric", "efficientnet", None),
+            ],
+        ),
+        (
+            "CRIC, teste do modelo 2 (externa para o modelo 1; mesmo domínio do treino para o modelo 2)",
+            [
+                (STACKING, "model2_test", "test:cric", "model1_stacking", "model1_stacking@threshold"),
+                (EFFNET_M1, "model2_test", "test:cric", "model1_efficientnet", "model1_efficientnet@threshold"),
+                ("Modelo 2", "model2_test", "test:cric", "model2", "model2@threshold"),
+            ],
+        ),
     ]
-    rows = []
-    for name, dataset_name, ledger, dataset, clf in items:
-        rows.append(
-            [name, dataset_name]
-            + [
-                with_ci(L.entry(ledger, dataset, clf, "sensitivity_HSIL")),
-                pct(L.value(ledger, dataset, clf, "hsil_to_nilm_rate")),
-                pct(L.value(ledger, dataset, clf, "sensitivity_NILM")),
-                pct(L.value(ledger, dataset, clf, "balanced_accuracy")),
-                ratio(L.value(ledger, dataset, clf, "auprc_HSIL")),
-            ]
-        )
+    rows: list[list[str]] = []
+    for g, (title, items) in enumerate(groups):
+        prefix = "" if g == 0 else "\\addlinespace "
+        rows.append([f"{prefix}\\multicolumn{{7}}{{l}}{{\\textit{{{title}}}}}"])
+        for name, ledger, dataset, clf, clf_threshold in items:
+            threshold = (
+                "---"
+                if clf_threshold is None
+                else with_ci(L.entry("model2_test", dataset, clf_threshold, "sensitivity_HSIL"))
+            )
+            rows.append(
+                [
+                    name,
+                    with_ci(L.entry(ledger, dataset, clf, "sensitivity_HSIL")),
+                    threshold,
+                    pct(L.value(ledger, dataset, clf, "hsil_to_nilm_rate")),
+                    pct(L.value(ledger, dataset, clf, "sensitivity_NILM")),
+                    pct(L.value(ledger, dataset, clf, "balanced_accuracy")),
+                    ratio(L.value(ledger, dataset, clf, "auprc_HSIL")),
+                ]
+            )
     return table(
-        "Modelo 1 e modelo 2 por conjunto de avaliação, com a classe de maior probabilidade como sugestão. "
+        "Modelo 1 (\\textit{stacking} e a sua EfficientNet-B0) e modelo 2 por conjunto de avaliação. "
+        "Na coluna com limiar, a sugestão é HSIL quando a probabilidade de HSIL alcança o limiar escolhido na "
+        "validação de cada modelo, o maior com sensibilidade para HSIL de pelo menos 90\\%; é a regra do "
+        "desfecho principal registrado do modelo 2. Nas demais colunas, a sugestão é a classe de maior "
+        "probabilidade. A regra com limiar não fez parte do protocolo da avaliação externa de 400 imagens (---). "
         "Valores em porcentagem, exceto a AUPRC, com IC 95\\% por \\textit{bootstrap} agrupado por imagem de origem. "
-        "HSIL como NILM é a proporção das células HSIL sugeridas como NILM. "
-        "O teste do CRIC é externo para o modelo 1 e do mesmo domínio do treino para o modelo 2.",
+        "HSIL como NILM é a proporção das células HSIL sugeridas como NILM.",
         "tab:mestra",
-        f"{LEFT}p{{1.9cm}} {LEFT}p{{2.7cm}} {RIGHT}X "
-        f"{RIGHT}p{{1.5cm}} {RIGHT}p{{1.9cm}} {RIGHT}p{{1.6cm}} {RIGHT}p{{1.1cm}}",
+        f"{LEFT}p{{2.6cm}} {RIGHT}X {RIGHT}X {RIGHT}p{{1.2cm}} {RIGHT}p{{1.8cm}} {RIGHT}p{{1.8cm}} {RIGHT}p{{1.0cm}}",
         [
             "Classificador",
-            "Conjunto",
-            "Sensibilidade HSIL",
+            "Sensibilidade HSIL (maior probabilidade)",
+            "Sensibilidade HSIL (limiar)",
             "HSIL como NILM",
             "Sensibilidade NILM",
             "Acurácia balanceada",
             "AUPRC HSIL",
         ],
         rows,
+        colsep_pt=4,
     )
 
 
@@ -113,7 +162,7 @@ def origin_probe(L: Ledgers) -> str:
         [name]
         + [
             with_ci(L.entry("model2_origin_probe", pair, clf, "auroc_origin"), ratio)
-            for clf in ("model1_stacking", "model2")
+            for clf in ("model1_stacking", "model1_efficientnet", "model2")
         ]
         for pair, name in pairs
     ]
@@ -122,8 +171,8 @@ def origin_probe(L: Ledgers) -> str:
         "a partir das probabilidades do classificador, nas células LSIL e NILM da validação, com validação cruzada "
         "agrupada e IC 95\\%. O valor 0,500 corresponde ao acaso.",
         "tab:origem",
-        f"{LEFT}X {RIGHT}p{{4.0cm}} {RIGHT}p{{4.0cm}}",
-        ["Par de bases", "Modelo 1 (\\textit{stacking})", "Modelo 2"],
+        f"{LEFT}X {RIGHT}p{{3.4cm}} {RIGHT}p{{3.4cm}} {RIGHT}p{{3.4cm}}",
+        ["Par de bases", STACKING, EFFNET_M1, "Modelo 2"],
         rows,
     )
 
