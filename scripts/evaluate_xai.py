@@ -39,7 +39,9 @@ FIGURES_DIR = REPO_ROOT / "outputs" / "figures" / "xai"
 CRIC_OUTPUT = REPO_ROOT / "outputs" / "cric"
 STRATA = (("sipakmed", "LSIL"), ("sipakmed", "NILM"), ("herlev", "HSIL"), ("herlev", "LSIL"), ("herlev", "NILM"))
 PLATE_SIZE = 6
+CRIC_PLATE_SIZE = 4
 CRIC_CELLS_PER_CLASS = 67
+DISPLAY_NAMES = {"resnet50": "ResNet50", "efficientnet": "EfficientNet-B0", "vit": "ViT-B/16"}
 
 
 class MapMaker:
@@ -299,28 +301,60 @@ def overlay(pre: Any, heat: np.ndarray) -> np.ndarray:
     return np.asarray(0.5 * pre.model_input_rgb / 255.0 + 0.5 * colored)
 
 
-def plate(maker: MapMaker, title: str, cells: list[tuple[str, Path, str, str]], filename: str) -> None:
+def decimal(value: float) -> str:
+    """Duas casas com vírgula decimal, como no texto do TCC."""
+    return f"{value:.2f}".replace(".", ",")
+
+
+def plate(maker: MapMaker, title: str | None, cells: list[tuple[str, Path, str, str]], filename: str) -> None:
+    """Uma linha por célula: a imagem e o mapa Grad-CAM de cada rede sobre a classe que ela previu.
+
+    Cada mapa é normalizado pelo seu mínimo e máximo, e a barra de cores mostra essa escala. Sem título,
+    a figura vai para o texto, onde a legenda faz esse papel.
+    """
     if not cells:
         return
-    fig, axes = plt.subplots(len(cells), 4, figsize=(8, 2 * len(cells)), squeeze=False)
+    fig, axes = plt.subplots(len(cells), 4, figsize=(8, 2 * len(cells)), squeeze=False, layout="constrained")
     for i, (label, path, profile, caption) in enumerate(cells):
         pre = maker.prepare(path, profile)
         axes[i, 0].imshow(pre.original_square)
-        axes[i, 0].set_ylabel(label, fontsize=7)
-        axes[i, 0].set_title(caption, fontsize=7)
+        axes[i, 0].set_ylabel(label, fontsize=9)
+        axes[i, 0].set_title(caption, fontsize=10)
         for j, key in enumerate(maker.keys):
             probs = maker.predict(pre, maker.predictor.models[key].module)
             target = int(np.argmax(probs))
+            name = DISPLAY_NAMES.get(maker.name(key), maker.name(key))
             axes[i, j + 1].imshow(overlay(pre, maker.heatmap(key, pre, target)))
-            axes[i, j + 1].set_title(f"{maker.name(key)}: {CLASS_NAMES[target]} ({probs[target]:.2f})", fontsize=7)
+            axes[i, j + 1].set_title(f"{name}\n{CLASS_NAMES[target]} ({decimal(probs[target])})", fontsize=10)
         for ax in axes[i]:
             ax.set_xticks([])
             ax.set_yticks([])
-    fig.suptitle(title, fontsize=9)
-    fig.tight_layout(rect=(0, 0, 1, 0.985))
+    bar = fig.colorbar(
+        matplotlib.cm.ScalarMappable(norm=matplotlib.colors.Normalize(0, 1), cmap="viridis"),
+        ax=axes[:, 1:].ravel().tolist(),
+        location="bottom",
+        shrink=0.6,
+        aspect=40,
+        ticks=[0, 1],
+    )
+    bar.set_label("Grad-CAM normalizado em cada mapa (0 = mínimo, 1 = máximo)", fontsize=9)
+    bar.ax.tick_params(labelsize=9)
+    if title:
+        fig.suptitle(title, fontsize=10)
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-    fig.savefig(FIGURES_DIR / filename, dpi=130)
+    fig.savefig(FIGURES_DIR / filename, dpi=150)
     plt.close(fig)
+
+
+def cric_plate_cells(cric: pd.DataFrame, mask: np.ndarray) -> pd.DataFrame:
+    """Uma célula por imagem de origem, sorteada com semente fixa, e depois CRIC_PLATE_SIZE imagens.
+
+    Recebe o quadro completo das predições do CRIC: a amostra de cric_sample() concentra as células
+    HSIL em duas imagens, e a prancha mostraria a diferença entre duas imagens.
+    """
+    one_per_image = cric[mask].groupby("image_id").sample(1, random_state=SEED)
+    chosen = one_per_image.sample(min(CRIC_PLATE_SIZE, len(one_per_image)), random_state=SEED)
+    return chosen.sort_values(["image_id", "cell_id"])
 
 
 def plates(
@@ -332,9 +366,11 @@ def plates(
 ) -> None:
     """Pranchas de casos escolhidos por regra fixa, sem seleção manual.
 
-    Em cada categoria entram as primeiras células por ordem de identificador;
-    nas categorias de concentração, as de maior e menor valor médio entre os
-    modelos, com desempate pelo identificador.
+    No teste interno, em cada categoria entram as primeiras células por ordem de
+    identificador; nas categorias de concentração, as de maior e menor valor
+    médio entre os modelos, com desempate pelo identificador. No CRIC, `cric` é
+    o quadro completo das predições, e cada prancha sorteia uma célula por
+    imagem de origem (cric_plate_cells).
     """
     root = datasets_root()
     test = load_canonical("test")
@@ -350,7 +386,7 @@ def plates(
                 test.cell_ids[i],
                 root / rows[test.cell_ids[i]].relative_path,
                 test.origins[i],
-                f"referência {CLASS_NAMES[test.y_true[i]]} · sugestão {CLASS_NAMES[pred[i]]}",
+                f"referência {CLASS_NAMES[test.y_true[i]]}\nsugestão {CLASS_NAMES[pred[i]]}",
             )
             for i in chosen
         ]
@@ -389,7 +425,7 @@ def plates(
                 cell_id,
                 root / rows[cell_id].relative_path,
                 "sipakmed",
-                f"energia no núcleo {float(np.nanmean(list(values.values()))):.2f}",
+                f"energia no núcleo {decimal(float(np.nanmean(list(values.values()))))}",
             )
             selections[name].append(entry)
             cells.append(entry)
@@ -400,30 +436,31 @@ def plates(
         "prancha_concentracao_nucleo.png",
     )
 
-    cric_pred = cric[[f"{STACKING}_{c}" for c in CLASS_NAMES]].to_numpy().argmax(axis=1)
+    stacking_probs = cric[[f"{STACKING}_{c}" for c in CLASS_NAMES]].to_numpy()
+    cric_pred = stacking_probs.argmax(axis=1)
     hsil = cric["bethesda"].to_numpy() == "HSIL"
-    cric_cells = []
-    for name, mask in (
-        ("cric_hsil_correto", hsil & (cric_pred == HSIL)),
-        ("cric_hsil_erro", hsil & (cric_pred != HSIL)),
+    for name, mask, filename in (
+        ("cric_hsil_correto", hsil & (cric_pred == HSIL), "prancha_hsil_cric_acerto.png"),
+        ("cric_hsil_erro", hsil & (cric_pred != HSIL), "prancha_hsil_cric_erro.png"),
     ):
-        chosen = cric[mask].head(PLATE_SIZE)
         selections[name] = []
-        for record in chosen.itertuples():
+        for record in cric_plate_cells(cric, mask).itertuples():
             index = int(np.flatnonzero(cric["cell_key"].to_numpy() == record.cell_key)[0])
+            suggestion = int(cric_pred[index])
             entry = (
-                record.cell_key,
+                str(record.cell_key),
                 CRIC_OUTPUT / "crops" / str(primary_side) / f"{record.image_id}_{record.cell_id}.png",
                 "external",
-                f"referência HSIL · sugestão {CLASS_NAMES[cric_pred[index]]}",
+                f"Stacking\n{CLASS_NAMES[suggestion]} ({decimal(stacking_probs[index, suggestion])})",
             )
             selections[name].append(entry)
-            cric_cells.append(entry)
-    plate(maker, "CRIC: HSIL com sugestão correta e com erro", cric_cells, "prancha_hsil_cric.png")
+        plate(maker, None, selections[name], filename)
     ledger.tables["plates"] = {name: [c[0] for c in cells_] for name, cells_ in selections.items()}
     ledger.tables["plate_rule"] = (
-        "primeiras células por ordem de identificador em cada categoria; "
-        "extremos de concentração pela média entre modelos"
+        "teste interno: primeiras células por ordem de identificador em cada categoria; "
+        "extremos de concentração pela média entre modelos; "
+        f"CRIC: uma célula HSIL por imagem de origem, sorteada com semente {SEED}, "
+        f"e {CRIC_PLATE_SIZE} imagens sorteadas com a mesma semente, a partir de todas as células HSIL"
     )
 
 
@@ -467,7 +504,8 @@ def main() -> int:
         from cervicalassist.evaluation.ledger import METRICS_DIR, read_ledger
 
         per_cell = read_ledger(METRICS_DIR / "xai_concentration.json")["tables"]["nucleus_energy_by_cell"]
-        plates(maker, ledger, per_cell, cric_sample(), args.primary_side)
+        cric_all = pd.read_parquet(CRIC_OUTPUT / "predictions.parquet")
+        plates(maker, ledger, per_cell, cric_all, args.primary_side)
     print("gravado em", ledger.write())
     return 0
 
