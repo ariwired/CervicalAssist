@@ -66,8 +66,7 @@ export function ResearchNotice() {
       className="border-b border-inconclusive bg-inconclusive-bg px-4 py-2 text-sm text-inconclusive"
     >
       <p className="mx-auto max-w-[1400px]">
-        <strong>Protótipo de pesquisa, não destinado a uso clínico.</strong> Na avaliação externa, os modelos
-        não generalizaram para a citologia convencional da base CRIC.
+        <strong>Protótipo de pesquisa, não destinado a uso clínico.</strong>
       </p>
     </div>
   );
