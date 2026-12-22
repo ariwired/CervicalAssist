@@ -62,4 +62,4 @@ Use uma linha por achado. Um mesmo problema pode violar mais de uma heurística.
 
 ## Medidas objetivas já disponíveis
 
-As medidas automáticas (violações do axe-core por página, ausência de rolagem horizontal em 1366 e 1024 px, navegação por teclado) vêm dos testes ponta a ponta e estão relatadas em `reports/RESULTADOS_TCC.md`. Elas complementam, mas não substituem, esta avaliação.
+As medidas automáticas (violações do axe-core por página, ausência de rolagem horizontal em 1366 e 1024 px, navegação por teclado) vêm dos testes ponta a ponta e estão registradas em `outputs/metrics/`. Elas complementam, mas não substituem, esta avaliação.

@@ -28,7 +28,7 @@ AUC_TOLERANCE = 1e-9
 CLUSTERED_TOLERANCE = 1e-9
 SEED_STABILITY = 0.005
 LOOP_REPLICATES = 200
-REPORT = REPO_ROOT / "reports" / "RESULTADOS_TCC.md"
+REPORT = REPO_ROOT / "reports" / "resultados.md"
 CRIC_PREDICTIONS = REPO_ROOT / "outputs" / "cric" / "predictions.parquet"
 
 
@@ -297,9 +297,9 @@ def seed_stability(check: Checker, L: Ledgers) -> None:
 
 
 def report_numbers(check: Checker, L: Ledgers) -> None:
-    """Confere cada número do relatório contra os registros."""
+    """Confere cada número do relatório contra os registros, se ele já tiver sido gerado."""
     if not REPORT.is_file():
-        check.true("reports/RESULTADOS_TCC.md ausente", False)
+        print("aviso: relatório não conferido; gere reports/resultados.md com scripts/build_results.py")
         return
     missing = unmatched_numbers(REPORT.read_text(encoding="utf-8"), ledger_candidates(L))
     check.true(f"números do relatório sem correspondência no ledger: {sorted(set(missing))[:20]}", not missing)

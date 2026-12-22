@@ -25,7 +25,7 @@ O CervicalAssist permite estudar o apoio à leitura dessas células num computad
 
 As redes foram treinadas com o SIPaKMeD (Plissiti et al., 2018) e o Herlev (Jantzen et al., 2005) e avaliadas no CRIC (Rezende et al., 2021), base que não participou do desenvolvimento, com protocolo registrado antes da inferência. Todas as células HSIL do desenvolvimento vêm do Herlev.
 
-A sensibilidade da combinação para HSIL foi de 73,47% no teste interno e de 21,79% no CRIC, e no CRIC a EfficientNet-B0 e a ViT-B/16 isoladas superaram a combinação. O valor externo varia com o tamanho do recorte: 38,52% com janela de 105 pixels e 1,29% com janela de 210 pixels, contra os 140 pixels do protocolo. O limiar da fila foi escolhido na validação para pelo menos 95% de sensibilidade; com ele, a fila priorizou 87,07% das HSIL do teste interno e 36,52% das externas. Para isso, mandou para a revisão prioritária 67,52% das células do Herlev no teste interno e nenhuma do SIPaKMeD. Os modelos não estão prontos para uso clínico. Os resultados completos estão em [reports/RESULTADOS_TCC.md](reports/RESULTADOS_TCC.md), e os desvios em relação ao planejado, em [reports/desvios_de_protocolo.md](reports/desvios_de_protocolo.md).
+A sensibilidade da combinação para HSIL foi de 73,47% no teste interno e de 21,79% no CRIC, e no CRIC a EfficientNet-B0 e a ViT-B/16 isoladas superaram a combinação. O valor externo varia com o tamanho do recorte: 38,52% com janela de 105 pixels e 1,29% com janela de 210 pixels, contra os 140 pixels do protocolo. O limiar da fila foi escolhido na validação para pelo menos 95% de sensibilidade; com ele, a fila priorizou 87,07% das HSIL do teste interno e 36,52% das externas. Para isso, mandou para a revisão prioritária 67,52% das células do Herlev no teste interno e nenhuma do SIPaKMeD. Os modelos não estão prontos para uso clínico. Os desvios em relação ao planejado estão em [reports/desvios_de_protocolo.md](reports/desvios_de_protocolo.md).
 
 O sistema trabalha com células isoladas. Não avalia a lâmina inteira nem a adequação da amostra e não reconhece ASC-US, ASC-H e carcinoma como categorias próprias. Também não tem autenticação nem ligação com o exame da paciente.
 
@@ -143,10 +143,10 @@ Duas etapas já foram executadas e não devem ser repetidas: a escolha na valida
 | Imagem de campo inteiro (exploratório) | `python scripts/fullfield_build.py`, `fullfield_detect.py`, `fullfield_train.py`, `fullfield_infer.py` e `fullfield_evaluate.py`; o de detecção roda no ambiente de `requirements-detect.lock` |
 | Latência | `python scripts/benchmark_latency.py` |
 | Testes, cobertura e acessibilidade | `python scripts/collect_engineering.py` |
-| Relatório de resultados | `python scripts/build_results.py` |
+| Relatório de resultados, gravado em `reports/resultados.md` | `python scripts/build_results.py` |
 | Conferência de todos os números | `python scripts/verify_results.py` |
 
-O protocolo da avaliação externa ([configs/protocol_cric.yaml](configs/protocol_cric.yaml)) foi congelado num commit próprio antes da inferência. As datas são as dos commits locais; o envio desse commit ao GitHub foi posterior à avaliação. O script de avaliação externa não roda se o hash do protocolo ou dos artefatos divergir, nem com alterações não commitadas no código. As predições no CRIC não estão no repositório; sem elas, `verify_results.py` confere só o teste interno e os números do relatório.
+O protocolo da avaliação externa ([configs/protocol_cric.yaml](configs/protocol_cric.yaml)) foi congelado num commit próprio antes da inferência. As datas são as dos commits locais; o envio desse commit ao GitHub foi posterior à avaliação. O script de avaliação externa não roda se o hash do protocolo ou dos artefatos divergir, nem com alterações não commitadas no código. As predições no CRIC não estão no repositório; sem elas, `verify_results.py` confere só o teste interno e, se o relatório já tiver sido gerado, os números dele.
 
 ## Licença e uso
 
@@ -158,7 +158,7 @@ As imagens completas das bases não estão no repositório. As listas de partiç
 
 - SIPaKMeD (Plissiti et al., 2018), usada no desenvolvimento e no teste interno. A página da base permite o uso para fins experimentais e pede a citação do artigo.
 - Herlev (Jantzen et al., 2005), usada no desenvolvimento e no teste interno. A página de obtenção pede a citação do endereço da base e dos estudos relacionados.
-- CRIC Cervix Cell Classification (Rezende et al., 2021), licença CC BY 4.0, com atribuição obrigatória. É a base da avaliação externa da combinação das três redes, chamada de modelo 1 nos relatórios. O modelo 2, análise exploratória registrada como emenda ao protocolo, usa uma partição do CRIC no treino.
+- CRIC Cervix Cell Classification (Rezende et al., 2021), licença CC BY 4.0, com atribuição obrigatória. É a base da avaliação externa da combinação das três redes, chamada de modelo 1 nos registros. O modelo 2, análise exploratória registrada como emenda ao protocolo, usa uma partição do CRIC no treino.
 
 As bases são distribuídas sem identificação de pacientes, e a aplicação não tem campos para esses dados. O CervicalAssist não é dispositivo médico e não deve ser usado para decisão clínica.
 

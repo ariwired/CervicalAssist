@@ -48,8 +48,7 @@ nohup.out
 Thumbs.db
 *.swp
 
-docs/context/**
-
+reports/resultados.md
 outputs/cric/
 outputs/runs/
 outputs/tmp/

@@ -1,4 +1,4 @@
-"""Gera reports/RESULTADOS_TCC.md e as figuras a partir dos registros de outputs/metrics.
+"""Gera reports/resultados.md e as figuras a partir dos registros de outputs/metrics.
 
 Cada número sai com uma marca que o liga ao registro de origem, conferida por verify_results.py.
 """
@@ -19,7 +19,7 @@ from cervicalassist.evaluation.reporting import Ledgers, count, pct, pp, pvalue,
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-REPORT = REPO_ROOT / "reports" / "RESULTADOS_TCC.md"
+REPORT = REPO_ROOT / "reports" / "resultados.md"
 FIGURES = REPO_ROOT / "outputs" / "figures" / "results"
 CLASSIFIERS = ("resnet50", "efficientnet", "vit", "stacking")
 NAMES = {"resnet50": "ResNet50", "efficientnet": "EfficientNet-B0", "vit": "ViT-B/16", "stacking": "Stacking"}
@@ -1266,15 +1266,6 @@ def build(L: Ledgers) -> str:
                 "Campo inteiro: tarefa binária por imagem de campo; no CRIC, com LSIL+ como rótulo, todos os braços ficaram próximos do acaso.",
             ]
         )
-
-    doc.h(2, "Itens para a autora completar")
-    doc.bullets(
-        [
-            "Avaliação heurística em reports/avaliacao_heuristica.md, com a orientação.",
-            "Pendências de texto em reports/pendencias_texto_tcc.md.",
-            "Confirmação do enquadramento ético da avaliação externa com a orientação (ver reports/desvios_de_protocolo.md).",
-        ]
-    )
 
     doc.lines += ["", "---", "", "Fontes dos números por seção (artefatos em outputs/metrics):", ""]
     for section, ledgers in doc.sources.items():
