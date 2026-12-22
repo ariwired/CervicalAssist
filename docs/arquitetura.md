@@ -34,7 +34,7 @@ flowchart LR
     AS --> FS
 ```
 
-O núcleo de inferência (`inference/`, `models/`, `stacking/`, `vision/`, `xai/`) não conhece a API nem o banco. Os serviços (`services/`) orquestram motor, política de triagem e persistência; a API (`api/`) só traduz HTTP.
+O núcleo de inferência (`inference/`, `models/`, `stacking/`, `vision/`, `xai/`) não conhece a API nem o banco. Os serviços (`services/`) orquestram motor, política de triagem e persistência; a API (`api/`) recebe as requisições, passa aos serviços a criação de casos e as revisões e lê o banco direto nas consultas.
 
 ## Fluxo de uma análise
 
