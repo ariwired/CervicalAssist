@@ -1,3 +1,5 @@
+"""Sinais de incerteza e curva de cobertura e risco."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -9,6 +11,7 @@ from .metrics import N_CLASSES, FloatArray, IntArray
 
 
 def normalized_entropy(probs: Any) -> FloatArray:
+    """Entropia das probabilidades dividida pelo seu máximo."""
     p = np.clip(np.asarray(probs, dtype=np.float64), 1e-12, 1.0)
     return np.asarray(-(p * np.log(p)).sum(axis=1) / np.log(p.shape[1]), dtype=np.float64)
 
@@ -25,17 +28,21 @@ def agreement_level(base_predictions: Any) -> IntArray:
 
 
 def disagreement_score(base_predictions: Any) -> FloatArray:
+    """Número de redes que não votam na classe mais votada."""
     return np.asarray(base_predictions.shape[1] - agreement_level(base_predictions), dtype=np.float64)
 
 
 @dataclass(frozen=True)
 class RiskCoverage:
+    """Curva de cobertura e risco e a área sob ela."""
+
     coverage: FloatArray
     risk: FloatArray
     aurc: float
 
 
 def risk_coverage(uncertainty: Any, error: Any) -> RiskCoverage:
+    """Taxa de erro ao aceitar as células da menos à mais incerta."""
     u = np.asarray(uncertainty, dtype=np.float64)
     e = np.asarray(error, dtype=np.float64)
     levels, inverse = np.unique(u, return_inverse=True)
@@ -47,5 +54,6 @@ def risk_coverage(uncertainty: Any, error: Any) -> RiskCoverage:
 
 
 def margin_top2(probs: Any) -> FloatArray:
+    """Diferença entre as duas maiores probabilidades."""
     p = np.sort(np.asarray(probs, dtype=np.float64), axis=1)
     return np.asarray(p[:, -1] - p[:, -2], dtype=np.float64)

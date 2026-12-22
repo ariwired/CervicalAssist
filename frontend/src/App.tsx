@@ -9,6 +9,7 @@ import { NewCasePage } from "./pages/NewCasePage";
 import { QueuePage } from "./pages/QueuePage";
 import { ReportPage } from "./pages/ReportPage";
 
+/** Tela para endereços sem rota. */
 function NotFound() {
   return (
     <>
@@ -18,6 +19,7 @@ function NotFound() {
   );
 }
 
+/** Rotas da interface, todas dentro do mesmo layout. */
 export function AppRoutes() {
   return (
     <Routes>
@@ -34,6 +36,7 @@ export function AppRoutes() {
   );
 }
 
+/** Raiz da interface: cache das consultas à API e roteador. */
 export function App() {
   const [client] = useState(
     () => new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 5000 } } }),

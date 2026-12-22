@@ -1,3 +1,5 @@
+"""Cria as quatro tabelas e os gatilhos que impedem alterar ou excluir revisões e auditoria."""
+
 from __future__ import annotations
 
 import sqlalchemy as sa
@@ -10,6 +12,7 @@ depends_on = None
 
 
 def upgrade() -> None:
+    """Cria tabelas, índices e gatilhos."""
     op.create_table(
         "cases",
         sa.Column("id", sa.String(32), primary_key=True),
@@ -76,6 +79,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    """Remove gatilhos e tabelas."""
     for table in ("audit_events", "reviews"):
         for operation in ("update", "delete"):
             op.execute(f"DROP TRIGGER IF EXISTS {table}_no_{operation}")

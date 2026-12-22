@@ -1,3 +1,5 @@
+/** Cliente HTTP da API. As telas não chamam fetch diretamente. */
+
 import type {
   Analysis,
   AuditList,
@@ -11,8 +13,10 @@ import type {
   Review,
 } from "./types";
 
+/** Endereço da API; em desenvolvimento e em produção, o prefixo /api é repassado ao serviço. */
 export const API_BASE: string = import.meta.env.VITE_API_URL ?? "/api";
 
+/** Erro da API com status HTTP, código e mensagem. O status 0 indica falta de conexão. */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -23,6 +27,7 @@ export class ApiError extends Error {
   }
 }
 
+/** Faz a requisição e converte respostas de erro em ApiError. */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
@@ -42,6 +47,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+/** Endereço de uma imagem ou de um mapa servido pela API. */
 export function assetUrl(path: string, params?: Record<string, string | number>): string {
   const query = params
     ? `?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`
@@ -49,6 +55,7 @@ export function assetUrl(path: string, params?: Record<string, string | number>)
   return `${API_BASE}${path}${query}`;
 }
 
+/** Uma função por rota da API. */
 export const api = {
   health: () => request<Health>("/health"),
   models: () => request<ModelsInfo>("/models"),

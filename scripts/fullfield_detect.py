@@ -36,10 +36,12 @@ YOLO_WEIGHTS = YOLO_RUN / "weights" / "best.pt"
 
 
 def datasets_root() -> Path:
+    """Pasta das bases; repetida aqui para o ambiente do detector não depender do pacote."""
     return Path(os.environ.get("CERVICALASSIST_DATASETS") or Path.home() / "datasets")
 
 
 def resolve(path: str) -> Path:
+    """Troca o prefixo datasets: pela pasta das bases."""
     prefix = "datasets:"
     if not path.startswith(prefix):
         raise ValueError(f"caminho sem raiz conhecida: {path!r}")
@@ -47,6 +49,7 @@ def resolve(path: str) -> Path:
 
 
 def protocol() -> dict:
+    """Protocolo do experimento de campo inteiro."""
     return yaml.safe_load(PROTOCOL.read_text(encoding="utf-8"))
 
 
@@ -64,6 +67,7 @@ def sources(name: str) -> pd.DataFrame:
 
 
 def load_scaled(path: Path, scale: float) -> Image.Image:
+    """Lê a imagem em RGB e a redimensiona pelo fator dado."""
     with Image.open(path) as im:
         image = im.convert("RGB")
     if scale != 1.0:
@@ -72,6 +76,7 @@ def load_scaled(path: Path, scale: float) -> Image.Image:
 
 
 def train_yolo(args: argparse.Namespace) -> None:
+    """Treina o YOLO com os parâmetros do protocolo."""
     from ultralytics import YOLO
 
     cfg = protocol()["arms"]["B1_yolo_crop"]["detector"]
@@ -95,13 +100,14 @@ def train_yolo(args: argparse.Namespace) -> None:
 
 
 def yolo_predictor():  # noqa: ANN201
+    """Função que devolve as caixas e as confianças do YOLO para uma imagem."""
     from ultralytics import YOLO
 
     inference = protocol()["arms"]["B1_yolo_crop"]["inference"]
     model = YOLO(str(YOLO_WEIGHTS))
 
     def predict(image: Image.Image) -> np.ndarray:
-        # Mesma redução da imagem do treino (2048 px -> 1024): imgsz = metade do maior lado.
+        """Usa metade do maior lado como imgsz, a mesma redução do treino (2048 px para 1024)."""
         imgsz = int(math.ceil(max(image.size) * 0.5 / 32) * 32)
         result = model.predict(
             image,
@@ -118,6 +124,10 @@ def yolo_predictor():  # noqa: ANN201
 
 
 def cellpose_predictor():  # noqa: ANN201
+    """Função que devolve as caixas do Cellpose e as áreas na escala original.
+
+    Descarta objetos com menos de 10% da área mediana das caixas de treino, em pixels do SIPaKMeD.
+    """
     import torch
     from cellpose import models
 
@@ -125,7 +135,7 @@ def cellpose_predictor():  # noqa: ANN201
     cells = pd.read_csv(REPO / "data" / "fullfield" / "cells.csv")
     train = cells[cells["split"] == "train"]
     median_area = float(np.median((train["x1"] - train["x0"]) * (train["y1"] - train["y0"])))
-    min_area = 0.1 * median_area  # em pixels da imagem na escala do SIPaKMeD
+    min_area = 0.1 * median_area
     down = float(cfg["downscale"])
     model = models.Cellpose(gpu=torch.cuda.is_available(), model_type=cfg["model"])
 
@@ -149,6 +159,7 @@ def cellpose_predictor():  # noqa: ANN201
 
 
 def predict(args: argparse.Namespace) -> None:
+    """Aplica o detector às imagens da base pedida e grava as caixas."""
     predictor = yolo_predictor() if args.detector == "yolo" else cellpose_predictor()
     table = sources(args.source)
     rows = []
@@ -191,6 +202,7 @@ def predict(args: argparse.Namespace) -> None:
 
 
 def main() -> int:
+    """Lê o subcomando e executa o treino ou a predição."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     t = sub.add_parser("train-yolo")

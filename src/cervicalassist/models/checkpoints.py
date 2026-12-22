@@ -1,3 +1,5 @@
+"""Leitura dos arquivos de pesos das redes."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -10,6 +12,7 @@ WRAPPER_PREFIXES = ("_orig_mod.", "module.")
 
 
 def strip_prefixes(key: str) -> str:
+    """Remove do nome do parâmetro os prefixos deixados por torch.compile e DataParallel."""
     changed = True
     while changed:
         changed = False
@@ -21,6 +24,10 @@ def strip_prefixes(key: str) -> str:
 
 
 def load_state_dict(path: Path) -> dict:
+    """Lê o state_dict na CPU, sem executar código do arquivo (weights_only).
+
+    Levanta IncompatibleCheckpointError se o arquivo for ilegível ou não tiver um state_dict.
+    """
     try:
         obj = torch.load(path, map_location="cpu", weights_only=True)
     except Exception as exc:

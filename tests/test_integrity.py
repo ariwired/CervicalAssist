@@ -1,3 +1,5 @@
+"""Testes da conferência de hash dos artefatos."""
+
 from __future__ import annotations
 
 import json

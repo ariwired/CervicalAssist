@@ -1,3 +1,5 @@
+"""Tabelas do banco: casos, análises, revisões e eventos de auditoria."""
+
 from __future__ import annotations
 
 from datetime import datetime
@@ -8,10 +10,14 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
 class Base(DeclarativeBase):
+    """Base declarativa das tabelas."""
+
     pass
 
 
 class CaseRow(Base):
+    """Conjunto de imagens enviado de uma vez, sem dados de paciente."""
+
     __tablename__ = "cases"
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True)
@@ -25,6 +31,8 @@ class CaseRow(Base):
 
 
 class AnalysisRow(Base):
+    """Análise de uma célula: imagem, sugestão, prioridade e versões usadas."""
+
     __tablename__ = "analyses"
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True)
@@ -60,6 +68,8 @@ class AnalysisRow(Base):
 
 
 class ReviewRow(Base):
+    """Decisão do profissional sobre uma análise; a tabela só aceita inserção."""
+
     __tablename__ = "reviews"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -74,6 +84,8 @@ class ReviewRow(Base):
 
 
 class AuditEventRow(Base):
+    """Evento da trilha de auditoria; a tabela só aceita inserção."""
+
     __tablename__ = "audit_events"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)

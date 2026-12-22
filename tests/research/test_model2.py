@@ -1,3 +1,5 @@
+"""Testes do modelo 2: partições, amostragem, perda e escolha de limiar."""
+
 from __future__ import annotations
 
 from pathlib import Path

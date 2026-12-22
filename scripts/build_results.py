@@ -1,3 +1,8 @@
+"""Gera reports/RESULTADOS_TCC.md e as figuras a partir dos registros de outputs/metrics.
+
+Cada número sai com uma marca que o liga ao registro de origem, conferida por verify_results.py.
+"""
+
 from __future__ import annotations
 
 import sys
@@ -35,6 +40,7 @@ PAIR_ORDER = (
 
 
 def yes_no(L: Ledgers, ledger: str, dataset: str, classifier: str, metric: str) -> str:
+    """Escreve um indicador do registro como sim ou não, com a marca de conferência."""
     value = L.value(ledger, dataset, classifier, metric)
     if value is None:
         return "—"
@@ -43,35 +49,44 @@ def yes_no(L: Ledgers, ledger: str, dataset: str, classifier: str, metric: str) 
 
 
 class Doc:
+    """Relatório em Markdown montado por partes, com os registros usados em cada seção."""
+
     def __init__(self) -> None:
         self.lines: list[str] = []
         self.sources: dict[str, set[str]] = {}
         self.section = ""
 
     def h(self, level: int, text: str) -> None:
+        """Acrescenta um título; o de nível 2 abre uma nova seção."""
         self.section = text if level == 2 else self.section
         self.lines += ["", "#" * level + " " + text, ""]
 
     def p(self, text: str) -> None:
+        """Acrescenta um parágrafo."""
         self.lines += [text, ""]
 
     def bullets(self, items: list[str]) -> None:
+        """Acrescenta uma lista."""
         self.lines += [f"- {i}" for i in items] + [""]
 
     def table(self, header: list[str], rows: list[list[str]]) -> None:
+        """Acrescenta uma tabela."""
         self.lines.append("| " + " | ".join(header) + " |")
         self.lines.append("|" + "|".join("---" for _ in header) + "|")
         self.lines += ["| " + " | ".join(r) + " |" for r in rows]
         self.lines.append("")
 
     def image(self, alt: str, path: Path) -> None:
+        """Acrescenta uma figura com caminho relativo ao relatório."""
         self.lines += [f"![{alt}]({Path('..') / path.relative_to(REPO_ROOT)})".replace("\\", "/"), ""]
 
     def source(self, *ledgers: str) -> None:
+        """Associa registros à seção atual."""
         self.sources.setdefault(self.section, set()).update(ledgers)
 
 
 def style(ax: Any) -> None:
+    """Aplica o estilo comum aos eixos."""
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     for side in ("left", "bottom"):
@@ -82,6 +97,7 @@ def style(ax: Any) -> None:
 
 
 def save(fig: Any, name: str) -> Path:
+    """Grava a figura em PNG e devolve o caminho."""
     FIGURES.mkdir(parents=True, exist_ok=True)
     path = FIGURES / name
     fig.savefig(path, dpi=150, bbox_inches="tight", facecolor="white")
@@ -90,6 +106,7 @@ def save(fig: Any, name: str) -> Path:
 
 
 def confusion_figure(L: Ledgers, ledger: str, datasets: list[str], name: str) -> Path | None:
+    """Matrizes de confusão dos quatro classificadores, uma linha por conjunto."""
     available = [d for d in datasets if L.table(ledger, f"{d}|stacking|confusion") is not None]
     if not available:
         return None
@@ -123,6 +140,7 @@ def confusion_figure(L: Ledgers, ledger: str, datasets: list[str], name: str) ->
 
 
 def reliability_figure(L: Ledgers, ledger: str, dataset: str, name: str) -> Path | None:
+    """Curvas de confiabilidade dos classificadores num conjunto."""
     curves = {c: L.table(ledger, f"{dataset}|{c}|reliability") for c in CLASSIFIERS}
     if any(v is None for v in curves.values()):
         return None
@@ -143,6 +161,7 @@ def reliability_figure(L: Ledgers, ledger: str, dataset: str, name: str) -> Path
 
 
 def risk_coverage_figure(L: Ledgers, items: list[tuple[str, str, str]], name: str) -> Path | None:
+    """Curvas de risco e cobertura do stacking, ordenado pela entropia."""
     available = [(lg, d, lbl) for lg, d, lbl in items if L.table(lg, f"{d}|stacking|risk_coverage_entropy")]
     if not available:
         return None
@@ -162,6 +181,7 @@ def risk_coverage_figure(L: Ledgers, items: list[tuple[str, str, str]], name: st
 def interval_figure(
     rows: list[tuple[str, str, dict[str, Any]]], title: str, xlabel: str, name: str, margin: float | None = None
 ) -> Path | None:
+    """Estimativas com intervalo de confiança e, se houver, a margem de não inferioridade."""
     rows = [r for r in rows if r[2] is not None and r[2].get("value") is not None]
     if not rows:
         return None
@@ -182,11 +202,13 @@ def interval_figure(
 
 
 def protocol() -> dict[str, Any]:
+    """Protocolo da avaliação externa, ou vazio se ainda não existir."""
     path = REPO_ROOT / "configs" / "protocol_cric.yaml"
     return yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
 def metric_table(doc: Doc, L: Ledgers, ledger: str, datasets: list[str], metrics: list[tuple[str, str, Any]]) -> None:
+    """Tabela de métricas por conjunto e classificador."""
     header = ["Conjunto", "Classificador"] + [m[1] for m in metrics]
     rows = []
     for dataset in datasets:
@@ -229,6 +251,7 @@ BINARY_METRICS = [
 
 
 def per_class_table(doc: Doc, L: Ledgers, ledger: str, dataset: str) -> None:
+    """Tabela de métricas por classe num conjunto."""
     rows = []
     for clf in CLASSIFIERS:
         for label in CLASSES:
@@ -245,6 +268,7 @@ def per_class_table(doc: Doc, L: Ledgers, ledger: str, dataset: str) -> None:
 
 
 def pair_table(doc: Doc, L: Ledgers, ledger: str, dataset: str, scope: str) -> None:
+    """Comparações pareadas entre classificadores: McNemar, teste agrupado e correção de Holm."""
     rows = []
     for a, b in PAIR_ORDER:
         label = f"{a}-vs-{b}"
@@ -278,6 +302,7 @@ def pair_table(doc: Doc, L: Ledgers, ledger: str, dataset: str, scope: str) -> N
 
 
 def evaluation_block(doc: Doc, L: Ledgers, ledger: str, datasets: list[str], label: str) -> None:
+    """Bloco comum às avaliações interna e externa: desempenho, comparações e calibração."""
     doc.h(3, "Desempenho por classificador")
     metric_table(doc, L, ledger, datasets, MAIN_METRICS)
     doc.h(3, "Concordância e discriminação")
@@ -374,6 +399,7 @@ def number(value: float | None) -> str:
 
 
 def model2_block(doc: Doc, L: Ledgers) -> None:
+    """Seções do modelo 2: dados, treino, resultados e sonda de origem."""
     doc.h(3, "Modelo 2: dados")
     if L.has("model2_splits"):
         s = "model2_splits"
@@ -479,6 +505,7 @@ def model2_block(doc: Doc, L: Ledgers) -> None:
 
 
 def fullfield_block(doc: Doc, L: Ledgers) -> None:
+    """Seções do campo inteiro: dados, resultados por braço e detecção."""
     if L.has("fullfield_data"):
         d = "fullfield_data"
         doc.h(3, "Campo inteiro: dados")
@@ -608,6 +635,7 @@ def fullfield_block(doc: Doc, L: Ledgers) -> None:
 
 
 def build(L: Ledgers) -> str:
+    """Monta o relatório completo com os registros disponíveis."""
     doc = Doc()
     proto = protocol()
     doc.lines += ["# Resultados do CervicalAssist", ""]
@@ -1270,6 +1298,7 @@ def _first_value(L: Ledgers, ledger: str, dataset: str, metric: str) -> float | 
 
 
 def main() -> int:
+    """Reúne os registros e grava o relatório."""
     ledgers = Ledgers()
     xai = [name for name in ledgers.data if name.startswith("xai_")]
     if xai:

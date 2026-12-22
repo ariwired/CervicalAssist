@@ -1,3 +1,5 @@
+"""Criação, processamento e resumo dos casos."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -20,21 +22,29 @@ REVIEW_DONE = "concluida"
 
 
 class CaseLimitError(CervicalAssistError):
+    """Caso com mais imagens do que o permitido."""
+
     default_user_message = "O caso excede o número máximo de imagens."
 
 
 class NotFoundError(CervicalAssistError):
+    """Caso, análise ou imagem que não existe."""
+
     default_user_message = "Registro não encontrado."
 
 
 @dataclass(frozen=True)
 class RejectedUpload:
+    """Arquivo recusado, com o motivo para exibir ao usuário."""
+
     filename: str
     reason: str
 
 
 @dataclass(frozen=True)
 class CaseSummary:
+    """Situação do caso para a fila: prioridade, risco, contagens e estado da revisão."""
+
     priority: str
     risk: float | None
     n_cells: int
@@ -80,11 +90,14 @@ def summarize_case(case: CaseRow) -> CaseSummary:
 
 
 def analysis_sort_key(row: AnalysisRow) -> tuple[int, float, int]:
+    """Ordena as células pela prioridade, depois pelo maior P(HSIL) e pela posição no envio."""
     rank = PRIORITY_ORDER.index(row.priority) if row.priority in PRIORITY_ORDER else len(PRIORITY_ORDER)
     return rank, -(row.hsil_probability or 0.0), row.position
 
 
 class CaseService:
+    """Operações sobre casos, com os limites de tamanho e de quantidade de imagens."""
+
     def __init__(
         self,
         database: Database,
@@ -133,10 +146,12 @@ class CaseService:
         return case_id, ids, rejected
 
     def process_case(self, analysis_ids: list[str]) -> None:
+        """Processa em sequência as análises do caso."""
         for analysis_id in analysis_ids:
             self.analysis_service.process(analysis_id)
 
     def register_report(self, case_id: str) -> None:
+        """Registra na auditoria que o relatório do caso foi gerado."""
         with self.database.session() as session:
             repo = Repository(session)
             if repo.get_case(case_id) is None:

@@ -1,5 +1,6 @@
 import type { Analysis, CaseDetail, Health, ModelsInfo } from "../api/types";
 
+/** Análise concluída, com campos substituíveis. */
 export function makeAnalysis(overrides: Partial<Analysis> = {}): Analysis {
   return {
     id: "an1",
@@ -100,6 +101,7 @@ export function makeAnalysis(overrides: Partial<Analysis> = {}): Analysis {
   };
 }
 
+/** Caso com as análises dadas. */
 export function makeCase(analyses: Analysis[] = [makeAnalysis()]): CaseDetail {
   return {
     id: "caso1",
@@ -119,6 +121,7 @@ export function makeCase(analyses: Analysis[] = [makeAnalysis()]): CaseDetail {
   };
 }
 
+/** Serviço em funcionamento. */
 export const HEALTH_OK: Health = {
   status: "ok",
   reason: null,
@@ -129,6 +132,7 @@ export const HEALTH_OK: Health = {
   artifacts: [],
 };
 
+/** Descrição de um modelo sintético. */
 export const MODELS: ModelsInfo = {
   model_version: "ic-baseline-v1",
   description: null,
@@ -157,6 +161,7 @@ export const MODELS: ModelsInfo = {
   external_evaluation_available: false,
 };
 
+/** Troca fetch por respostas fixas e devolve as chamadas feitas. */
 export function mockFetch(routes: Record<string, (init?: RequestInit) => unknown>) {
   const calls: { url: string; init?: RequestInit }[] = [];
   const handler = async (input: RequestInfo | URL, init?: RequestInit) => {

@@ -1,3 +1,5 @@
+"""Recorte das células do CRIC a partir da coordenada do núcleo."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -10,6 +12,8 @@ UInt8Array = NDArray[np.uint8]
 
 @dataclass(frozen=True)
 class CropWindow:
+    """Posição da janela e margens que saem da imagem."""
+
     left: int
     top: int
     side: int
@@ -20,6 +24,7 @@ class CropWindow:
 
     @property
     def uses_reflection(self) -> bool:
+        """Verdadeiro se alguma margem precisa ser completada."""
         return bool(self.pad_left or self.pad_top or self.pad_right or self.pad_bottom)
 
 
@@ -71,15 +76,18 @@ def crop_cell(image: UInt8Array, x: int, y: int, side: int) -> tuple[UInt8Array,
 
 
 def windows_overlap(a: CropWindow, b: CropWindow) -> bool:
+    """Informa se duas janelas se sobrepõem."""
     return abs(a.left - b.left) < max(a.side, b.side) and abs(a.top - b.top) < max(a.side, b.side)
 
 
 def polygon_area(points: NDArray[np.float64]) -> float:
+    """Área de um polígono pela fórmula do cadarço."""
     x, y = points[:, 0], points[:, 1]
     return float(0.5 * abs(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1))))
 
 
 def equivalent_diameter(area: float) -> float:
+    """Diâmetro do círculo com a mesma área."""
     return float(2.0 * np.sqrt(area / np.pi))
 
 

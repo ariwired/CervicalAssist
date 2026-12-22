@@ -1,3 +1,5 @@
+"""Testes do mapeamento das classes nativas para o Sistema Bethesda."""
+
 import pytest
 
 from cervicalassist.domain import BETHESDA_CLASSES, BETHESDA_MAPPING, NATIVE_CLASSES, map_to_bethesda

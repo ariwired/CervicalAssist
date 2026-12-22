@@ -1,3 +1,5 @@
+"""Concordância entre classificadores e com a referência: kappas, PABAK e índices de viés e prevalência."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -10,6 +12,7 @@ from .metrics import N_CLASSES, FloatArray, binary_table, safe_divide
 
 
 def disagreement_weights(n_classes: int = N_CLASSES, kind: str = "unweighted") -> FloatArray:
+    """Pesos de discordância entre classes: 0 ou 1, ou o quadrado da distância entre os índices."""
     idx = np.arange(n_classes, dtype=np.float64)
     diff = np.abs(idx[:, None] - idx[None, :])
     if kind == "unweighted":
@@ -37,17 +40,20 @@ def kappa_from_matrix(cm: Any, kind: str = "unweighted") -> FloatArray:
 
 
 def cohen_kappa(a: Any, b: Any, kind: str = "unweighted") -> float:
+    """Kappa de Cohen pelo scikit-learn, usado para conferir a versão vetorizada."""
     weights = None if kind == "unweighted" else kind
     labels = list(range(N_CLASSES))
     return float(cohen_kappa_score(np.asarray(a), np.asarray(b), labels=labels, weights=weights))
 
 
 def observed_agreement(cm: Any) -> FloatArray:
+    """Proporção de concordância na diagonal."""
     m = np.asarray(cm, dtype=np.float64)
     return safe_divide(np.trace(m, axis1=-2, axis2=-1), m.sum(axis=(-2, -1)))
 
 
 def rating_counts(ratings: Any, n_categories: int = N_CLASSES) -> FloatArray:
+    """Número de avaliadores que escolheram cada categoria, por célula."""
     r = np.asarray(ratings, dtype=np.int64)
     out = np.zeros((r.shape[0], n_categories), dtype=np.float64)
     for j in range(r.shape[1]):
@@ -56,6 +62,7 @@ def rating_counts(ratings: Any, n_categories: int = N_CLASSES) -> FloatArray:
 
 
 def fleiss_features(ratings: Any, n_categories: int = N_CLASSES) -> FloatArray:
+    """Atributos por célula cuja soma basta para o kappa de Fleiss."""
     counts = rating_counts(ratings, n_categories)
     m = counts.sum(axis=1)
     agree = ((counts**2).sum(axis=1) - m) / (m * (m - 1))
@@ -78,28 +85,33 @@ def fleiss_from_sums(sums: Any) -> FloatArray:
 
 
 def fleiss_kappa(ratings: Any, n_categories: int = N_CLASSES) -> float:
+    """Kappa de Fleiss pelo statsmodels, usado para conferir a versão vetorizada."""
     return float(_sm_fleiss_kappa(rating_counts(ratings, n_categories), method="fleiss"))
 
 
 def pabak(cm: Any) -> FloatArray:
+    """Kappa ajustado para prevalência e viés, na tabela anormal contra NILM."""
     b = binary_table(cm)
     n = b["tp"] + b["fn"] + b["fp"] + b["tn"]
     return 2.0 * safe_divide(b["tp"] + b["tn"], n) - 1.0
 
 
 def prevalence_index(cm: Any) -> FloatArray:
+    """Diferença entre as proporções de anormais e de normais concordantes."""
     b = binary_table(cm)
     n = b["tp"] + b["fn"] + b["fp"] + b["tn"]
     return safe_divide(b["tp"] - b["tn"], n)
 
 
 def bias_index(cm: Any) -> FloatArray:
+    """Diferença entre as proporções de falsos positivos e de falsos negativos."""
     b = binary_table(cm)
     n = b["tp"] + b["fn"] + b["fp"] + b["tn"]
     return safe_divide(b["fp"] - b["fn"], n)
 
 
 def landis_koch(kappa: float) -> str:
+    """Rótulo da escala de Landis e Koch para um kappa."""
     if np.isnan(kappa):
         return "indefinido"
     if kappa < 0:

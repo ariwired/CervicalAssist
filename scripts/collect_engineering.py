@@ -1,3 +1,5 @@
+"""Executa os testes do backend e da interface e registra cobertura e acessibilidade."""
+
 from __future__ import annotations
 
 import json
@@ -15,6 +17,7 @@ ACCESSIBILITY = WORK / "axe.json"
 
 
 def junit_counts(path: Path) -> dict[str, int]:
+    """Totais de testes, falhas, erros e ignorados de um relatório JUnit."""
     root = ET.parse(path).getroot()
     suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
     totals = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}
@@ -25,11 +28,13 @@ def junit_counts(path: Path) -> dict[str, int]:
 
 
 def run(command: list[str], cwd: Path) -> int:
+    """Executa um comando na pasta dada e devolve o código de saída."""
     shell = sys.platform == "win32" and command[0] in ("npx", "npm")
     return subprocess.run(command, cwd=cwd, shell=shell, check=False).returncode
 
 
 def main() -> int:
+    """Executa pytest, vitest e Playwright com axe e grava engineering_quality.json."""
     WORK.mkdir(parents=True, exist_ok=True)
     ledger = Ledger("engineering_quality")
 

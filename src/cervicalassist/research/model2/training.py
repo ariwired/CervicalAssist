@@ -1,3 +1,5 @@
+"""Treino do modelo 2, com parada antecipada pela AUPRC macro da validação."""
+
 from __future__ import annotations
 
 import copy
@@ -30,6 +32,7 @@ CLAHE_CLIP_LIMIT = 2.0
 
 
 def set_seed(seed: int) -> None:
+    """Fixa as sementes e desliga as otimizações não determinísticas da GPU."""
     random.seed(seed)
     np.random.seed(seed)
     os.environ["PYTHONHASHSEED"] = str(seed)
@@ -40,6 +43,7 @@ def set_seed(seed: int) -> None:
 
 
 def seed_worker(worker_id: int) -> None:
+    """Semente de cada processo do DataLoader."""
     worker_seed = torch.initial_seed() % 2**32
     np.random.seed(worker_seed)
     random.seed(worker_seed)
@@ -84,9 +88,11 @@ class CellDataset(Dataset):
         self.transform = transform
 
     def __len__(self) -> int:
+        """Número de células."""
         return len(self.paths)
 
     def __getitem__(self, idx: int) -> tuple[torch.Tensor, int]:
+        """Tensor e rótulo da célula."""
         with Image.open(self.paths[idx]) as img:
             image = img.convert("RGB")
         image = apply_clahe(image, clip_limit=CLAHE_CLIP_LIMIT)
@@ -94,6 +100,7 @@ class CellDataset(Dataset):
 
 
 def build_model(n_classes: int, pretrained: bool = True) -> nn.Module:
+    """EfficientNet-B0 com a última camada trocada para o número de classes."""
     weights = models.EfficientNet_B0_Weights.IMAGENET1K_V1 if pretrained else None
     model = models.efficientnet_b0(weights=weights)
     model.classifier[1] = nn.Linear(model.classifier[1].in_features, n_classes)
@@ -102,6 +109,11 @@ def build_model(n_classes: int, pretrained: bool = True) -> nn.Module:
 
 @dataclass
 class TrainConfig:
+    """Hiperparâmetros e limites do treino.
+
+    limit_train e limit_eval reduzem os conjuntos e servem só para testar o código.
+    """
+
     params: dict[str, Any]
     max_epochs: int = 40
     patience: int = 8
@@ -110,12 +122,14 @@ class TrainConfig:
     workers: int = 4
     batch_size: int | None = None
     img_size: int = IMG_SIZE
-    limit_train: int | None = None  # só para teste rápido do pipeline
+    limit_train: int | None = None
     limit_eval: int | None = None
 
 
 @dataclass
 class TrainResult:
+    """Melhores pesos, histórico por época e pesos de classe usados."""
+
     best_state: dict[str, torch.Tensor]
     best_epoch: int
     best_score: float
@@ -142,6 +156,7 @@ def _loader(ds: Dataset, batch_size: int, workers: int, sampler: Any = None, see
 
 @torch.no_grad()
 def predict_proba(model: nn.Module, loader: DataLoader, device: torch.device) -> np.ndarray:
+    """Probabilidades de todas as células do carregador, na ordem dos dados."""
     model.eval()
     out = []
     for inputs, _ in loader:
@@ -161,6 +176,7 @@ def train(
     log: Callable[[str], None] = print,
     checkpoint_path: Path | None = None,
 ) -> TrainResult:
+    """Treina e devolve os pesos da melhor época; grava-os a cada melhora se houver checkpoint_path."""
     set_seed(cfg.seed)
     if cfg.limit_train:
         train_df = train_df.sample(n=min(cfg.limit_train, len(train_df)), random_state=cfg.seed)
@@ -244,6 +260,7 @@ def train(
 
 
 def save_history(result: TrainResult, path: Path) -> None:
+    """Grava o histórico do treino em JSON."""
     path.write_text(
         json.dumps(
             {

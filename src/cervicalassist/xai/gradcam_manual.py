@@ -1,3 +1,5 @@
+"""Grad-CAM das redes convolucionais, calculado na última camada convolucional."""
+
 from __future__ import annotations
 
 import cv2
@@ -10,6 +12,8 @@ from .overlay import overlay_heatmap
 
 
 class GradCAMManual:
+    """Captura ativações e gradientes da última convolução da ResNet50 ou da EfficientNet-B0."""
+
     def __init__(self, model, nome_modelo="resnet50"):
         self.model = model
         self.nome_modelo = nome_modelo
@@ -30,10 +34,12 @@ class GradCAMManual:
         )
 
     def remover_hooks(self):
+        """Remove os hooks registrados no modelo."""
         for handle in self._hook_handles:
             handle.remove()
 
     def gerar_mapa(self, input_tensor, target_class):
+        """Calcula o Grad-CAM da classe alvo, normalizado de 0 a 1."""
         self.model.eval()
         input_tensor = input_tensor.requires_grad_(True)
         logits = self.model(input_tensor)
@@ -45,6 +51,8 @@ class GradCAMManual:
 
 
 class ManualGradCAMExplainer(Explainer):
+    """Adapta GradCAMManual à interface comum e remove os hooks depois de cada mapa."""
+
     method = "GradCAMManual"
 
     LAYERS = {
@@ -56,6 +64,7 @@ class ManualGradCAMExplainer(Explainer):
         self.arch_key = arch_key
 
     def explain(self, model, tensor_batch, model_input_rgb, target_idx, cfg):
+        """Devolve o mapa na resolução de entrada e a sobreposição."""
         size = model_input_rgb.shape[0]
         cam = GradCAMManual(model, self.arch_key)
         try:
@@ -68,4 +77,5 @@ class ManualGradCAMExplainer(Explainer):
         return heatmap, overlay_heatmap(model_input_rgb, mapa)
 
     def target_layers(self, cfg):
+        """Nome da camada convolucional da arquitetura."""
         return [self.LAYERS[self.arch_key]]

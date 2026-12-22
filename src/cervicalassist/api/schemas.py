@@ -1,3 +1,5 @@
+"""Esquemas de entrada e de saída da API."""
+
 from __future__ import annotations
 
 from datetime import datetime
@@ -9,17 +11,23 @@ ClassName = Literal["HSIL", "LSIL", "NILM"]
 
 
 class ErrorBody(BaseModel):
+    """Código e mensagem de um erro."""
+
     code: str
     message: str
 
 
 class ArtifactStatus(BaseModel):
+    """Artefato carregado e o seu hash."""
+
     name: str
     ok: bool
     sha256: str | None = None
 
 
 class HealthOut(BaseModel):
+    """Situação do serviço."""
+
     status: Literal["ok", "indisponivel"]
     reason: str | None = None
     device: str | None = None
@@ -30,6 +38,8 @@ class HealthOut(BaseModel):
 
 
 class ProfileOut(BaseModel):
+    """Perfil de pré-processamento oferecido na criação do caso."""
+
     name: str
     label: str
     clahe_clip_limit: float
@@ -37,6 +47,8 @@ class ProfileOut(BaseModel):
 
 
 class ReferenceMetric(BaseModel):
+    """Métrica registrada de um classificador num conjunto, com intervalo de confiança."""
+
     dataset: str
     classifier: str
     metric: str
@@ -47,6 +59,8 @@ class ReferenceMetric(BaseModel):
 
 
 class ModelsOut(BaseModel):
+    """Descrição do modelo em uso."""
+
     model_version: str
     description: str | None
     class_order: list[str]
@@ -62,12 +76,16 @@ class ModelsOut(BaseModel):
 
 
 class ReviewIn(BaseModel):
+    """Decisão do profissional sobre uma análise."""
+
     agrees: bool
     final_class: ClassName | None = None
     justification: str | None = Field(default=None, max_length=2000)
 
 
 class ReviewOut(BaseModel):
+    """Revisão gravada."""
+
     id: int
     created_at: datetime
     agrees: bool
@@ -77,6 +95,8 @@ class ReviewOut(BaseModel):
 
 
 class AnalysisOut(BaseModel):
+    """Análise de uma célula."""
+
     id: str
     case_id: str
     position: int
@@ -102,6 +122,8 @@ class AnalysisOut(BaseModel):
 
 
 class CaseSummaryOut(BaseModel):
+    """Resumo do caso exibido na fila."""
+
     id: str
     created_at: datetime
     profile: str
@@ -118,25 +140,35 @@ class CaseSummaryOut(BaseModel):
 
 
 class RejectedOut(BaseModel):
+    """Arquivo recusado no envio."""
+
     filename: str
     reason: str
 
 
 class CaseOut(CaseSummaryOut):
+    """Caso com as análises."""
+
     analyses: list[AnalysisOut]
 
 
 class CaseCreatedOut(BaseModel):
+    """Caso criado e arquivos recusados."""
+
     case: CaseOut
     rejected: list[RejectedOut]
 
 
 class CaseListOut(BaseModel):
+    """Casos da fila."""
+
     items: list[CaseSummaryOut]
     total: int
 
 
 class ReportOut(BaseModel):
+    """Relatório do caso com os avisos de uso."""
+
     generated_at: datetime
     case: CaseOut
     model_version: str
@@ -145,6 +177,8 @@ class ReportOut(BaseModel):
 
 
 class AuditEventOut(BaseModel):
+    """Evento da trilha de auditoria."""
+
     id: int
     created_at: datetime
     event_type: str
@@ -154,6 +188,8 @@ class AuditEventOut(BaseModel):
 
 
 class AuditListOut(BaseModel):
+    """Página da trilha de auditoria."""
+
     items: list[AuditEventOut]
     total: int
     offset: int

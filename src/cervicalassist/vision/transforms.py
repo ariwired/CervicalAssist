@@ -1,7 +1,11 @@
+"""Transformações geométricas próprias do projeto."""
+
 import torchvision.transforms.functional as TF
 
 
 class PadToSquare:
+    """Completa a imagem até o quadrado por reflexão, sem distorcer a célula."""
+
     def __call__(self, img):
         w, h = img.size
         side = max(w, h)

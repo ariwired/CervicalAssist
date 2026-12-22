@@ -1,3 +1,5 @@
+"""Leitura e validação do manifesto que descreve os modelos-base, o pré-processamento e o meta-modelo."""
+
 from __future__ import annotations
 
 import json
@@ -14,6 +16,7 @@ REQUIRED_PREPROCESSING_FIELDS = ("image_size", "normalize_mean", "normalize_std"
 
 
 def expected_feature_order(manifest: dict) -> list[str]:
+    """Deriva a ordem das entradas do meta-modelo: cada rede, na ordem do manifesto, com as suas classes."""
     classes = manifest["class_order"]
     return [f"{cfg['feature_prefix']}_{c}" for cfg in manifest["base_models"].values() for c in classes]
 
@@ -45,6 +48,11 @@ def _validate_structure(manifest: dict) -> list[str]:
 
 
 def load_manifest(path: str | Path | None = None) -> dict:
+    """Carrega o manifesto do caminho dado, de CERVICALASSIST_MANIFEST ou do padrão, nessa ordem.
+
+    Levanta ManifestError se faltar um campo ou se a ordem declarada das entradas do
+    meta-modelo não for a derivada das redes e das classes.
+    """
     path = Path(path or os.environ.get("CERVICALASSIST_MANIFEST") or DEFAULT_MANIFEST_PATH)
     manifest = _read_json(path)
     declared = _validate_structure(manifest)

@@ -1,3 +1,9 @@
+"""Avaliação completa de um conjunto de predições, com os resultados gravados num registro.
+
+Todas as métricas de um conjunto usam as mesmas réplicas do bootstrap agrupado, o
+que torna pareadas as diferenças entre classificadores.
+"""
+
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -36,6 +42,7 @@ PAIRED_STATISTICS = ("accuracy", "balanced_accuracy", "f1_macro", "sensitivity_H
 
 
 def matrix_statistics() -> dict[str, MatrixStatistic]:
+    """Todas as estatísticas que dependem só da matriz de confusão, agregadas e por classe."""
     out = dict(AGGREGATE_STATISTICS)
     for name in PER_CLASS:
         for k, label in enumerate(CLASS_NAMES):
@@ -44,6 +51,8 @@ def matrix_statistics() -> dict[str, MatrixStatistic]:
 
 
 def on_matrix(stat: MatrixStatistic) -> resampling.Statistic:
+    """Adapta uma estatística de matriz de confusão às somas por grupo do bootstrap."""
+
     def fn(sums: FloatArray) -> FloatArray:
         return np.asarray(stat(metrics.as_matrix(sums)), dtype=np.float64)
 
@@ -51,6 +60,8 @@ def on_matrix(stat: MatrixStatistic) -> resampling.Statistic:
 
 
 def column_ratio(numerator: int, denominator: int) -> resampling.Statistic:
+    """Estatística que divide uma coluna das somas por outra."""
+
     def fn(sums: FloatArray) -> FloatArray:
         return metrics.safe_divide(sums[..., numerator], sums[..., denominator])
 
@@ -59,6 +70,8 @@ def column_ratio(numerator: int, denominator: int) -> resampling.Statistic:
 
 @dataclass
 class EvaluationContext:
+    """Conjunto avaliado, registro de destino e réplicas compartilhadas por todas as métricas."""
+
     ledger: Ledger
     ps: PredictionSet
     dataset: str
@@ -69,26 +82,32 @@ class EvaluationContext:
 
     @classmethod
     def create(cls, ledger: Ledger, ps: PredictionSet, dataset: str, seed: int, n_boot: int) -> EvaluationContext:
+        """Sorteia as réplicas agrupadas por imagem e estratificadas por base de origem."""
         design = ps.design(stratified=True)
         return cls(ledger, ps, dataset, seed, n_boot, design, resampling.group_counts(design, n_boot, seed))
 
     def record(self, classifier: str, metric: str, result: BootstrapResult, **extra: Any) -> None:
+        """Grava uma métrica com os intervalos percentil e BCa."""
         self.ledger.add_bootstrap(
             self.dataset, classifier, metric, result, self.seed, self.design.n_cells, self.design.n_groups, **extra
         )
 
     def group_sums(self, features: Any) -> FloatArray:
+        """Soma os atributos por grupo."""
         return resampling.aggregate_by_group(features, self.design)
 
     def pair_sums(self, classifier: str) -> FloatArray:
+        """Matriz de confusão do classificador, somada por grupo."""
         return self.group_sums(metrics.pair_features(self.ps.y_true, self.ps.predictions(classifier)))
 
 
 def classifiers_of(ps: PredictionSet) -> list[str]:
+    """Classificadores presentes no conjunto."""
     return list(ps.probs)
 
 
 def evaluate_confusion(ctx: EvaluationContext) -> None:
+    """Grava a matriz de confusão e as métricas derivadas dela, com intervalo de Wilson na sensibilidade."""
     for classifier in classifiers_of(ctx.ps):
         pred = ctx.ps.predictions(classifier)
         cm = metrics.confusion_matrix(ctx.ps.y_true, pred)
@@ -112,6 +131,7 @@ def _ranked(ctx: EvaluationContext, score: Any, positive: Any) -> resampling.Ran
 
 
 def discrimination_results(ctx: EvaluationContext, classifier: str) -> dict[str, BootstrapResult]:
+    """AUROC por classe, macro e de anormal, e AUPRC de HSIL, só para as classes presentes."""
     probs = ctx.ps.probs[classifier]
     y = ctx.ps.y_true
     out: dict[str, BootstrapResult] = {}
@@ -139,6 +159,7 @@ def discrimination_results(ctx: EvaluationContext, classifier: str) -> dict[str,
 
 
 def evaluate_discrimination(ctx: EvaluationContext) -> dict[str, dict[str, BootstrapResult]]:
+    """Grava as métricas de discriminação e as devolve para as comparações pareadas."""
     results = {c: discrimination_results(ctx, c) for c in classifiers_of(ctx.ps)}
     for classifier, by_metric in results.items():
         for name, result in by_metric.items():
@@ -158,6 +179,7 @@ def _classwise_ece(sums: FloatArray) -> FloatArray:
 
 
 def evaluate_calibration(ctx: EvaluationContext, temperatures: dict[str, float] | None = None) -> None:
+    """Grava Brier, ECE e curvas de confiabilidade, antes e depois da temperatura."""
     y = ctx.ps.y_true
     width_edges = calibration.equal_width_edges()
     for classifier in classifiers_of(ctx.ps):
@@ -201,6 +223,7 @@ def evaluate_calibration(ctx: EvaluationContext, temperatures: dict[str, float] 
 
 
 def evaluate_inter_model_agreement(ctx: EvaluationContext) -> None:
+    """Grava o kappa entre pares de classificadores e o de Fleiss entre as três redes."""
     names = classifiers_of(ctx.ps)
     for a, b in combinations(names, 2):
         features = ctx.group_sums(metrics.pair_features(ctx.ps.predictions(a), ctx.ps.predictions(b)))
@@ -312,6 +335,7 @@ def _ratio_entry(dataset: str, label: str, metric: str, ratio: hypothesis.Discor
 
 
 def evaluate_selective(ctx: EvaluationContext) -> None:
+    """Grava as curvas de cobertura e risco do stacking e o desempenho com e sem unanimidade."""
     if STACKING not in ctx.ps.probs:
         return
     y = ctx.ps.y_true
@@ -354,6 +378,7 @@ def evaluate_selective(ctx: EvaluationContext) -> None:
 
 
 def evaluate_triage(ctx: EvaluationContext, policy: TriagePolicy) -> None:
+    """Grava a fração de células em cada fila e a parte das HSIL que cai na prioritária."""
     if STACKING not in ctx.ps.probs:
         return
     y = ctx.ps.y_true
@@ -395,6 +420,7 @@ def evaluate_triage(ctx: EvaluationContext, policy: TriagePolicy) -> None:
 
 
 def evaluate_seed_stability(ctx: EvaluationContext, second_seed: int) -> float:
+    """Mede quanto os limites da sensibilidade para HSIL mudam com outra semente."""
     counts = resampling.group_counts(ctx.design, ctx.n_boot, second_seed)
     worst = 0.0
     for classifier in classifiers_of(ctx.ps):
@@ -426,6 +452,7 @@ def evaluate_all(
     temperatures: dict[str, float] | None = None,
     second_seed: int | None = None,
 ) -> EvaluationContext:
+    """Executa todas as avaliações de um conjunto; política, temperaturas e segunda semente são opcionais."""
     ctx = EvaluationContext.create(ledger, ps, dataset, seed, n_boot)
     ledger.add_value(dataset, "all", "n_cells", ps.n, n_groups=ctx.design.n_groups)
     for k, label in enumerate(CLASS_NAMES):

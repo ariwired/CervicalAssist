@@ -1,3 +1,5 @@
+"""Estado compartilhado pelas rotas, montado na inicialização."""
+
 from __future__ import annotations
 
 import logging
@@ -19,6 +21,8 @@ logger = logging.getLogger("cervicalassist.api")
 
 @dataclass
 class AppState:
+    """Serviços e recursos da aplicação; failure guarda o motivo se o motor não carregou."""
+
     settings: Settings
     database: Database
     storage: ArtifactStorage
@@ -32,6 +36,7 @@ class AppState:
 
     @property
     def ready(self) -> bool:
+        """Verdadeiro se os modelos foram carregados."""
         return self.cases is not None
 
 

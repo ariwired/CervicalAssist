@@ -1,3 +1,5 @@
+"""Mede a latência e a memória do motor de inferência, com e sem mapas, em CPU e GPU."""
+
 from __future__ import annotations
 
 import argparse
@@ -21,6 +23,7 @@ SEED = 20261116
 
 
 def sample_image() -> bytes:
+    """Imagem sintética de 200 por 180 pixels, igual em todas as execuções."""
     rng = np.random.default_rng(SEED)
     pixels = rng.integers(120, 230, (180, 200, 3), dtype=np.uint8)
     pixels[60:120, 70:130] = rng.integers(30, 90, (60, 60, 3), dtype=np.uint8)
@@ -30,6 +33,7 @@ def sample_image() -> bytes:
 
 
 def flatten(timings: dict[str, Any], prefix: str = "") -> dict[str, float]:
+    """Achata os tempos aninhados em nomes separados por ponto."""
     out: dict[str, float] = {}
     for key, value in timings.items():
         name = f"{prefix}{key}"
@@ -41,6 +45,7 @@ def flatten(timings: dict[str, Any], prefix: str = "") -> dict[str, float]:
 
 
 def peak_memory_mb(device: str) -> float:
+    """Pico de memória em MiB: da GPU ou, na CPU, do processo."""
     if device == "cuda":
         return float(torch.cuda.max_memory_allocated() / 2**20)
     try:
@@ -56,6 +61,7 @@ def peak_memory_mb(device: str) -> float:
 
 
 def hardware() -> dict[str, str]:
+    """Processador, sistema, GPU e número de threads."""
     info = {
         "cpu": platform.processor() or platform.machine(),
         "platform": platform.platform(),
@@ -66,6 +72,7 @@ def hardware() -> dict[str, str]:
 
 
 def run(engine: InferenceEngine, content: bytes, xai: bool, warmup: int, runs: int) -> list[dict[str, float]]:
+    """Executa o aquecimento e devolve os tempos de cada repetição medida."""
     for _ in range(warmup):
         engine.predict(content, generate_xai=xai)
     if engine.device.type == "cuda":
@@ -81,6 +88,7 @@ def run(engine: InferenceEngine, content: bytes, xai: bool, warmup: int, runs: i
 
 
 def main() -> int:
+    """Mede cada dispositivo e grava performance_latency.json."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--warmup", type=int, default=WARMUP)
     parser.add_argument("--runs", type=int, default=RUNS)

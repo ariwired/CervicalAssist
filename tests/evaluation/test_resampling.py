@@ -1,3 +1,5 @@
+"""Testes do bootstrap por grupo e da decisão de não inferioridade."""
+
 from __future__ import annotations
 
 import numpy as np

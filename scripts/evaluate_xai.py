@@ -1,3 +1,5 @@
+"""Avalia os mapas Grad-CAM: sanidade, concentração, remoção, concordância entre redes e pranchas."""
+
 from __future__ import annotations
 
 import argparse
@@ -45,17 +47,22 @@ DISPLAY_NAMES = {"resnet50": "ResNet50", "efficientnet": "EfficientNet-B0", "vit
 
 
 class MapMaker:
+    """Gera probabilidades e mapas de cada rede para uma imagem."""
+
     def __init__(self, predictor: BatchPredictor):
         self.predictor = predictor
         self.keys = list(predictor.models)
 
     def name(self, key: str) -> str:
+        """Nome do classificador usado nos registros."""
         return MANIFEST_TO_EVALUATION[key]
 
     def prepare(self, path: Path, profile: str) -> Any:
+        """Lê e pré-processa uma imagem no perfil da base."""
         return self.predictor.preprocessor(load_image(path), profile)
 
     def predict(self, pre: Any, module: torch.nn.Module) -> np.ndarray:
+        """Probabilidades de uma imagem no módulo dado."""
         with torch.no_grad():
             logits = module(pre.tensor.unsqueeze(0).to(self.predictor.device)).float()
         return np.asarray(torch.softmax(logits, dim=1)[0].cpu().numpy(), dtype=np.float64)
@@ -63,6 +70,7 @@ class MapMaker:
     def heatmap(
         self, key: str, pre: Any, target: int, module: torch.nn.Module | None = None, sigma: float = 0.0
     ) -> np.ndarray:
+        """Mapa da classe alvo; aceita outro módulo, como o de pesos aleatorizados."""
         model = self.predictor.models[key]
         cfg = dict(self.predictor.manifest["base_models"][key].get("gradcam", {}))
         cfg["visual_gaussian_sigma"] = sigma
@@ -87,6 +95,7 @@ def stratified_sample(rows: list[SplitRow], per_stratum: int) -> list[SplitRow]:
 def mean_with_ci(
     ledger: Ledger, dataset: str, classifier: str, metric: str, values: Any, groups: list[str], **extra: Any
 ) -> None:
+    """Registra a média de uma medida por imagem com bootstrap por grupo, sem os valores ausentes."""
     v = np.asarray(values, dtype=np.float64)
     valid = ~np.isnan(v)
     design = ClusterDesign.from_labels(groups)
@@ -97,6 +106,7 @@ def mean_with_ci(
 
 
 def sanity_check(maker: MapMaker, rows: list[SplitRow], ledger: Ledger) -> None:
+    """Compara o mapa original com o da rede com pesos aleatorizados, etapa por etapa."""
     root = datasets_root()
     groups = [r.group for r in rows]
     prepared = [maker.prepare(root / row.relative_path, row.origin) for row in rows]
@@ -192,6 +202,7 @@ def concentration(maker: MapMaker, rows: list[SplitRow], ledger: Ledger) -> dict
 
 
 def removal_fidelity(maker: MapMaker, rows: list[SplitRow], ledger: Ledger) -> None:
+    """Remove e insere blocos da imagem na ordem do mapa e em ordem aleatória e compara as curvas."""
     root = datasets_root()
     rng = np.random.default_rng(SEED)
     groups = [r.group for r in rows]
@@ -233,6 +244,7 @@ def removal_fidelity(maker: MapMaker, rows: list[SplitRow], ledger: Ledger) -> N
 
 
 def spatial_agreement(maker: MapMaker, rows: list[SplitRow], ledger: Ledger) -> None:
+    """Correlação de Spearman entre os mapas das redes, par a par."""
     root = datasets_root()
     groups = [r.group for r in rows]
     pairs = list(combinations(maker.keys, 2))
@@ -267,6 +279,7 @@ def spatial_agreement(maker: MapMaker, rows: list[SplitRow], ledger: Ledger) -> 
 
 
 def cric_sample() -> pd.DataFrame:
+    """Primeiras células do CRIC de cada classe, em ordem de imagem e de célula."""
     frame = pd.read_parquet(CRIC_OUTPUT / "predictions.parquet")
     parts = [
         frame[frame["bethesda"] == label].sort_values(["image_id", "cell_id"]).head(CRIC_CELLS_PER_CLASS)
@@ -276,6 +289,7 @@ def cric_sample() -> pd.DataFrame:
 
 
 def cric_peak_distance(maker: MapMaker, ledger: Ledger, primary_side: int) -> pd.DataFrame:
+    """Distância entre o pico do mapa e o centro do recorte, que é o núcleo anotado, na amostra do CRIC."""
     sample = cric_sample()
     groups = [f"cric:{i}" for i in sample["image_id"]]
     distances: dict[str, list[float]] = {maker.name(k): [] for k in maker.keys}
@@ -297,6 +311,7 @@ def cric_peak_distance(maker: MapMaker, ledger: Ledger, primary_side: int) -> pd
 
 
 def overlay(pre: Any, heat: np.ndarray) -> np.ndarray:
+    """Mistura a imagem de entrada com o mapa colorido."""
     colored = matplotlib.colormaps["viridis"](np.clip(heat, 0, 1))[:, :, :3]
     return np.asarray(0.5 * pre.model_input_rgb / 255.0 + 0.5 * colored)
 
@@ -468,6 +483,7 @@ STAGES = ("sanity", "concentration", "removal", "cric", "plates")
 
 
 def main() -> int:
+    """Executa a etapa pedida e grava o registro correspondente."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--device", default=None)
     parser.add_argument("--primary-side", type=int, required=True)

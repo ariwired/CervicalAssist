@@ -12,11 +12,13 @@ import { MapViewer } from "../components/MapViewer";
 import { ReviewPanel, type ReviewPanelHandle } from "../components/ReviewPanel";
 import { CLASS_LABEL, MODEL_LABEL, dateTime, decimal, percent, shortHash } from "../lib/format";
 
+/** Indica se o foco está num campo de texto, onde os atalhos ficam desligados. */
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable;
 }
 
+/** Miniatura de uma célula com sugestão, prioridade e revisão. */
 function Thumbnail({
   analysis,
   selected,
@@ -60,6 +62,7 @@ function Thumbnail({
   );
 }
 
+/** Versões, hashes e tempos de uma análise. */
 function TechnicalDetails({ analysis }: { analysis: Analysis }) {
   const result = analysis.result;
   if (!result) return null;
@@ -119,6 +122,7 @@ function TechnicalDetails({ analysis }: { analysis: Analysis }) {
   );
 }
 
+/** Sugestão, mapas, contribuições e revisão da célula selecionada. */
 function AnalysisDetail({
   analysis,
   reviewRef,
@@ -204,6 +208,7 @@ function AnalysisDetail({
   );
 }
 
+/** Tela do caso: miniaturas, detalhe da célula e revisão. */
 export function CasePage() {
   const { id = "" } = useParams();
   const location = useLocation();

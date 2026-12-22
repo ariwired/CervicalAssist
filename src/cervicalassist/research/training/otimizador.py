@@ -1,3 +1,9 @@
+"""Busca de hiperparâmetros das três redes na iniciação científica.
+
+A primeira fase busca todos os hiperparâmetros com a ResNet50. A segunda mantém o
+aumento de dados e ajusta a taxa de aprendizado e o decaimento das outras duas redes.
+"""
+
 import os
 import json
 import copy
@@ -38,6 +44,7 @@ HPO_VAL_FRAC = 0.2
 set_seed(42)
 
 def get_hpo_loaders(df_train_full, params, batch_size, num_workers=2):
+    """Carregadores de treino e validação da busca, com metade do treino e classes equilibradas."""
     sss = StratifiedShuffleSplit(n_splits=1, test_size=HPO_VAL_FRAC, random_state=42)
     train_idx, val_idx = next(sss.split(df_train_full, df_train_full["label"]))
 
@@ -85,6 +92,7 @@ def get_hpo_loaders(df_train_full, params, batch_size, num_workers=2):
     return train_loader, val_loader, num_classes
 
 def avaliar_f1(model, loader):
+    """F1 macro do modelo no carregador."""
     model.eval()
     preds, labels = [], []
     with torch.no_grad():
@@ -97,6 +105,7 @@ def avaliar_f1(model, loader):
     return f1_score(labels, preds, average="macro", zero_division=0)
 
 def objective_resnet50(trial, df_train, num_workers=2):
+    """Objetivo da primeira fase: melhor F1 macro da ResNet50 na validação da busca."""
     params = {
         "learning_rate": trial.suggest_float("learning_rate", 1e-5, 1e-3, log=True),
         "weight_decay": trial.suggest_float("weight_decay", 1e-6, 1e-3, log=True),
@@ -145,6 +154,7 @@ def objective_resnet50(trial, df_train, num_workers=2):
     return best_f1
 
 def make_objective_fase2(nome_modelo, aug_params_fixos, df_train, num_workers=2):
+    """Cria o objetivo da segunda fase para uma rede, com o aumento de dados fixo."""
     max_ep = MAX_EPOCHS_VIT if nome_modelo == "vit" else MAX_EPOCHS_CNN
 
     def objective(trial):
@@ -189,6 +199,7 @@ def make_objective_fase2(nome_modelo, aug_params_fixos, df_train, num_workers=2)
     return objective
 
 def salvar_params(nome_modelo, params, best_f1):
+    """Grava os hiperparâmetros escolhidos e o F1 obtido."""
     resultado = {
         "data_otimizacao": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "modelo": nome_modelo,

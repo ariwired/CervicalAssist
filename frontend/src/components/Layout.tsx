@@ -11,6 +11,7 @@ const NAV = [
   { to: "/auditoria", label: "Auditoria", end: false },
 ];
 
+/** Tema claro ou escuro, guardado no navegador. */
 function useTheme(): [string, () => void] {
   const [theme, setTheme] = useState(() => {
     try {
@@ -30,10 +31,12 @@ function useTheme(): [string, () => void] {
   return [theme, () => setTheme((t) => (t === "dark" ? "light" : "dark"))];
 }
 
+/** Estado do serviço, consultado a cada 30 segundos. */
 export function useHealth() {
   return useQuery({ queryKey: ["health"], queryFn: api.health, refetchInterval: 30_000, retry: false });
 }
 
+/** Aviso exibido quando o serviço não pode analisar imagens. */
 export function ServiceBanner() {
   const health = useHealth();
   if (health.isPending || health.data?.status === "ok") return null;
@@ -54,6 +57,7 @@ export function ServiceBanner() {
   );
 }
 
+/** Aviso permanente de protótipo de pesquisa. */
 export function ResearchNotice() {
   return (
     <div
@@ -69,6 +73,7 @@ export function ResearchNotice() {
   );
 }
 
+/** Cabeçalho, avisos, navegação e rodapé comuns a todas as telas. */
 export function Layout() {
   const [theme, toggleTheme] = useTheme();
   return (
@@ -120,6 +125,7 @@ export function Layout() {
   );
 }
 
+/** Título da tela, com espaço para ações. */
 export function PageHeader({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -129,6 +135,7 @@ export function PageHeader({ title, children }: { title: string; children?: Reac
   );
 }
 
+/** Marcador exibido durante o carregamento. */
 export function Skeleton({ lines = 3 }: { lines?: number }) {
   return (
     <div role="status" aria-label="Carregando" className="space-y-2">
@@ -139,6 +146,7 @@ export function Skeleton({ lines = 3 }: { lines?: number }) {
   );
 }
 
+/** Mensagem de erro de uma consulta. */
 export function ErrorNote({ error }: { error: unknown }) {
   const message = error instanceof Error ? error.message : "Não foi possível carregar os dados.";
   return (

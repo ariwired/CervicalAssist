@@ -1,3 +1,5 @@
+"""Testes da leitura do manifesto."""
+
 import pytest
 
 from cervicalassist.config import expected_feature_order, load_manifest

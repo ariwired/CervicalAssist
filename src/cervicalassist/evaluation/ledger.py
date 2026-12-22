@@ -1,3 +1,5 @@
+"""Registro dos resultados em JSON, com insumos, versões, semente e commit."""
+
 from __future__ import annotations
 
 import json
@@ -17,6 +19,7 @@ METRICS_DIR = REPO_ROOT / "outputs" / "metrics"
 
 
 def git_commit(root: Path = REPO_ROOT) -> str:
+    """Commit atual ou "unknown" se o git não estiver disponível."""
     try:
         out = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=True, timeout=10
@@ -27,6 +30,7 @@ def git_commit(root: Path = REPO_ROOT) -> str:
 
 
 def git_dirty(root: Path = REPO_ROOT, paths: tuple[str, ...] = ("src", "configs", "models")) -> bool:
+    """Informa se há alterações não commitadas nos caminhos dados; sem git, responde que sim."""
     try:
         out = subprocess.run(
             ["git", "status", "--porcelain", "--", *paths],
@@ -42,6 +46,7 @@ def git_dirty(root: Path = REPO_ROOT, paths: tuple[str, ...] = ("src", "configs"
 
 
 def environment() -> dict[str, str]:
+    """Versões do Python, do sistema e das bibliotecas numéricas."""
     import numpy
     import scipy
     import sklearn
@@ -66,6 +71,7 @@ def environment() -> dict[str, str]:
 
 
 def _clean(value: Any) -> Any:
+    """Converte tipos do NumPy e troca NaN e infinito por null."""
     if isinstance(value, float) and (math.isnan(value) or math.isinf(value)):
         return None
     if isinstance(value, dict):
@@ -81,6 +87,8 @@ def _clean(value: Any) -> Any:
 
 @dataclass
 class Entry:
+    """Valor de uma métrica para um classificador num conjunto, com intervalo e tamanho da amostra."""
+
     dataset: str
     classifier: str
     metric: str
@@ -98,11 +106,14 @@ class Entry:
 
     @property
     def key(self) -> str:
+        """Chave única da entrada no registro."""
         return f"{self.dataset}|{self.classifier}|{self.metric}"
 
 
 @dataclass
 class Ledger:
+    """Registro de uma análise: insumos, parâmetros, métricas e tabelas."""
+
     analysis: str
     inputs: dict[str, str] = field(default_factory=dict)
     protocol_sha256: str | None = None
@@ -111,17 +122,20 @@ class Ledger:
     tables: dict[str, Any] = field(default_factory=dict)
 
     def add_input(self, path: Path) -> None:
+        """Registra o SHA-256 de um arquivo de entrada."""
         p = Path(path)
         name = p.resolve().relative_to(REPO_ROOT).as_posix() if p.resolve().is_relative_to(REPO_ROOT) else p.name
         self.inputs[name] = sha256_file(p)
 
     def add(self, entry: Entry) -> Entry:
+        """Acrescenta uma entrada; chave repetida é erro."""
         if any(e.key == entry.key for e in self.entries):
             raise ValueError(f"duplicate ledger entry: {entry.key}")
         self.entries.append(entry)
         return entry
 
     def add_value(self, dataset: str, classifier: str, metric: str, value: float, **kwargs: Any) -> Entry:
+        """Acrescenta um valor sem intervalo."""
         return self.add(Entry(dataset, classifier, metric, float(value), **kwargs))
 
     def add_interval(
@@ -135,6 +149,7 @@ class Ledger:
         n_groups: int,
         **extra: Any,
     ) -> Entry:
+        """Acrescenta um valor com intervalo por bootstrap agrupado."""
         return self.add(
             Entry(
                 dataset,
@@ -165,6 +180,7 @@ class Ledger:
         n_groups: int,
         **extra: Any,
     ) -> Entry:
+        """Acrescenta o intervalo percentil e guarda o BCa como informação extra."""
         bca = result.bca
         extra = dict(extra)
         extra["bca_low"] = bca.low
@@ -173,6 +189,7 @@ class Ledger:
         return self.add_interval(dataset, classifier, metric, result.percentile, seed, n_cells, n_groups, **extra)
 
     def to_dict(self) -> dict[str, Any]:
+        """Conteúdo do registro, com data, commit e ambiente."""
         return _clean(
             {
                 "analysis": self.analysis,
@@ -188,6 +205,7 @@ class Ledger:
         )
 
     def write(self, directory: Path = METRICS_DIR) -> Path:
+        """Grava o registro em outputs/metrics com o nome da análise."""
         directory.mkdir(parents=True, exist_ok=True)
         path = directory / f"{self.analysis}.json"
         with open(path, "w", encoding="utf-8", newline="\n") as f:
@@ -196,15 +214,18 @@ class Ledger:
 
 
 def read_ledger(path: Path) -> dict[str, Any]:
+    """Lê um registro."""
     data: dict[str, Any] = json.loads(Path(path).read_text(encoding="utf-8"))
     return data
 
 
 def read_all(directory: Path = METRICS_DIR) -> dict[str, dict[str, Any]]:
+    """Lê todos os registros de uma pasta, pelo nome do arquivo."""
     return {p.stem: read_ledger(p) for p in sorted(Path(directory).glob("*.json"))}
 
 
 def find_entry(ledger: dict[str, Any], dataset: str, classifier: str, metric: str) -> dict[str, Any]:
+    """Busca uma entrada; levanta KeyError se ela não existir."""
     for e in ledger["entries"]:
         if e["dataset"] == dataset and e["classifier"] == classifier and e["metric"] == metric:
             found: dict[str, Any] = e

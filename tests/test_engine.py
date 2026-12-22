@@ -1,3 +1,5 @@
+"""Testes do motor de inferência com pesos sintéticos."""
+
 import numpy as np
 import pytest
 

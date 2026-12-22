@@ -6,6 +6,7 @@ import type { Analysis } from "../api/types";
 import { ErrorNote, PageHeader, Skeleton } from "../components/Layout";
 import { MODEL_LABEL, PRIORITY_LABEL, dateTime, percent, shortHash } from "../lib/format";
 
+/** Rede com maior contribuição para a classe sugerida, entre as que têm mapa. */
 export function strongestModel(analysis: Analysis): string | null {
   const contributions = analysis.result?.contributions;
   const predicted = analysis.predicted_class;
@@ -23,6 +24,7 @@ export function strongestModel(analysis: Analysis): string | null {
   return Object.keys(analysis.maps)[0] ?? null;
 }
 
+/** Relatório do caso para impressão. */
 export function ReportPage() {
   const { id = "" } = useParams();
   const report = useQuery({

@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { appendFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 
+/** CRC-32 usado nos blocos de um PNG. */
 function crc32(buffer: Buffer): number {
   let crc = 0xffffffff;
   for (const byte of buffer) {
@@ -12,6 +13,7 @@ function crc32(buffer: Buffer): number {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
+/** Bloco de um arquivo PNG. */
 function chunk(type: string, data: Buffer): Buffer {
   const length = Buffer.alloc(4);
   length.writeUInt32BE(data.length);
@@ -21,6 +23,7 @@ function chunk(type: string, data: Buffer): Buffer {
   return Buffer.concat([length, body, crc]);
 }
 
+/** PNG sintético de uma célula, definido pela semente. */
 function png(seed: number, size = 96): Buffer {
   const raw = Buffer.alloc(size * (size * 3 + 1));
   let state = seed * 2654435761 + 1;
@@ -44,6 +47,7 @@ function png(seed: number, size = 96): Buffer {
   ]);
 }
 
+/** Falha se o axe encontrar violação séria ou crítica na tela. */
 async function expectAccessible(page: Page) {
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
@@ -68,6 +72,7 @@ async function expectAccessible(page: Page) {
   ).toEqual([]);
 }
 
+/** Falha se a tela exigir rolagem horizontal. */
 async function expectNoHorizontalScroll(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);

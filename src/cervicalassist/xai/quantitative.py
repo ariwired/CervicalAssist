@@ -1,3 +1,8 @@
+"""Medidas de avaliação dos mapas: sanidade, concentração na célula e fidelidade.
+
+RANDOMIZATION_STAGES lista, por arquitetura, os estágios reinicializados do topo para a entrada.
+"""
+
 from __future__ import annotations
 
 import copy
@@ -34,6 +39,7 @@ RANDOMIZATION_STAGES: dict[str, tuple[tuple[str, ...], ...]] = {
 
 
 def spearman(a: FloatMap, b: FloatMap) -> float:
+    """Correlação de postos entre dois mapas; NaN se um deles for constante."""
     x, y = np.asarray(a).ravel(), np.asarray(b).ravel()
     if np.ptp(x) == 0 or np.ptp(y) == 0:
         return float("nan")
@@ -77,18 +83,21 @@ def polygon_mask(points: NDArray[np.float64], width: int, height: int, size: int
 
 
 def energy_fraction(heatmap: FloatMap, mask: BoolMask) -> float:
+    """Fração da energia positiva do mapa dentro da máscara; NaN se o mapa for nulo."""
     h = np.clip(np.asarray(heatmap, dtype=np.float64), 0.0, None)
     total = h.sum()
     return float(h[mask].sum() / total) if total > 0 else float("nan")
 
 
 def pointing_hit(heatmap: FloatMap, mask: BoolMask) -> float:
+    """Vale 1 se o pico do mapa cai dentro da máscara e 0 se não cai."""
     h = np.asarray(heatmap, dtype=np.float64)
     peak = np.unravel_index(int(np.argmax(h)), h.shape)
     return float(mask[peak])
 
 
 def peak_distance_to_center(heatmap: FloatMap) -> float:
+    """Distância do pico do mapa ao centro, como fração do lado da imagem."""
     h = np.asarray(heatmap, dtype=np.float64)
     row, col = np.unravel_index(int(np.argmax(h)), h.shape)
     center = (h.shape[0] - 1) / 2.0
@@ -96,16 +105,19 @@ def peak_distance_to_center(heatmap: FloatMap) -> float:
 
 
 def uniform_map(size: int = 224) -> FloatMap:
+    """Mapa de referência sem informação, com o mesmo valor em toda a imagem."""
     return np.ones((size, size), dtype=np.float64)
 
 
 def centered_gaussian(size: int = 224, sigma_fraction: float = 1 / 6) -> FloatMap:
+    """Mapa de referência que só codifica a posição central da célula."""
     axis = np.arange(size, dtype=np.float64) - (size - 1) / 2.0
     yy, xx = np.meshgrid(axis, axis, indexing="ij")
     return np.asarray(np.exp(-(xx**2 + yy**2) / (2 * (size * sigma_fraction) ** 2)), dtype=np.float64)
 
 
 def block_ranking(heatmap: FloatMap, grid: int = 14) -> NDArray[np.int64]:
+    """Ordena os blocos da imagem do mais ao menos importante segundo o mapa."""
     h = np.asarray(heatmap, dtype=np.float64)
     step = h.shape[0] // grid
     blocks = h[: step * grid, : step * grid].reshape(grid, step, grid, step).mean(axis=(1, 3))
@@ -113,6 +125,7 @@ def block_ranking(heatmap: FloatMap, grid: int = 14) -> NDArray[np.int64]:
 
 
 def trapezoid_area(values: Sequence[float]) -> float:
+    """Área sob a curva com passos iguais e domínio normalizado para 1."""
     v = np.asarray(values, dtype=np.float64)
     return float(((v[1:] + v[:-1]) / 2.0).sum() / (v.shape[0] - 1))
 
@@ -150,6 +163,7 @@ def deletion_insertion(
 
 
 def blurred_baseline(image: torch.Tensor, kernel: int = 51, sigma: float = 25.0) -> torch.Tensor:
+    """Imagem de referência da deleção e da inserção: a própria imagem muito borrada."""
     import torchvision.transforms.functional as TF
 
     return TF.gaussian_blur(image, [kernel, kernel], [sigma, sigma])

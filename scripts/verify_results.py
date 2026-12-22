@@ -1,3 +1,8 @@
+"""Recalcula os resultados com a segunda implementação das métricas e compara com os registros.
+
+Também confere a estabilidade entre sementes, os números do relatório e o hash do protocolo.
+"""
+
 from __future__ import annotations
 
 import math
@@ -28,11 +33,14 @@ CRIC_PREDICTIONS = REPO_ROOT / "outputs" / "cric" / "predictions.parquet"
 
 
 class Checker:
+    """Acumula as conferências feitas e as falhas."""
+
     def __init__(self) -> None:
         self.failures: list[str] = []
         self.checks = 0
 
     def close(self, label: str, ledger_value: Any, expected: float, tolerance: float) -> None:
+        """Compara um valor registrado com a referência, dentro da tolerância."""
         self.checks += 1
         if ledger_value is None:
             if not (isinstance(expected, float) and math.isnan(expected)):
@@ -45,12 +53,14 @@ class Checker:
             self.failures.append(f"{label}: ledger {ledger_value} difere da referência {expected}")
 
     def true(self, label: str, condition: bool) -> None:
+        """Registra uma falha se a condição for falsa."""
         self.checks += 1
         if not condition:
             self.failures.append(label)
 
 
 def cric_set() -> PredictionSet | None:
+    """Predições no CRIC, ou None se ainda não existirem."""
     if not CRIC_PREDICTIONS.is_file():
         return None
     frame = pd.read_parquet(CRIC_PREDICTIONS)
@@ -66,6 +76,7 @@ def cric_set() -> PredictionSet | None:
 
 
 def sanity(check: Checker, ps: PredictionSet, expected_counts: list[int] | None) -> None:
+    """Confere a integridade do conjunto e o número de células por classe."""
     try:
         check_prediction_set(ps)
         check.true(f"{ps.name}: sanidade", True)
@@ -183,6 +194,7 @@ def point_estimates(check: Checker, L: Ledgers, ledger: str, dataset: str, ps: P
 
 
 def tests(check: Checker, L: Ledgers, ledger: str, dataset: str, ps: PredictionSet) -> None:
+    """Recalcula os testes pareados entre classificadores."""
     y = ps.y_true
     names = list(ps.probs)
     pairs = [(a, b) for i, a in enumerate(names) for b in names[i + 1 :]]
@@ -274,6 +286,7 @@ def bootstrap(check: Checker, L: Ledgers, ledger: str, dataset: str, ps: Predict
 
 
 def seed_stability(check: Checker, L: Ledgers) -> None:
+    """Confere que o intervalo muda pouco ao trocar a semente do bootstrap."""
     for name, data in L.data.items():
         for e in data["entries"]:
             if e["metric"] == "sensitivity_HSIL_ci_shift_between_seeds" and e["value"] is not None:
@@ -284,6 +297,7 @@ def seed_stability(check: Checker, L: Ledgers) -> None:
 
 
 def report_numbers(check: Checker, L: Ledgers) -> None:
+    """Confere cada número do relatório contra os registros."""
     if not REPORT.is_file():
         check.true("reports/RESULTADOS_TCC.md ausente", False)
         return
@@ -301,6 +315,7 @@ def report_numbers(check: Checker, L: Ledgers) -> None:
 
 
 def protocol(check: Checker, L: Ledgers) -> None:
+    """Confere o hash do protocolo e o gravado em cada registro da avaliação externa."""
     path = REPO_ROOT / "configs" / "protocol_cric.yaml"
     recorded = (REPO_ROOT / "configs" / "protocol_cric.sha256").read_text(encoding="utf-8").split()[0]
     check.true("hash do protocolo difere do congelado", sha256_file(path) == recorded)
@@ -310,6 +325,7 @@ def protocol(check: Checker, L: Ledgers) -> None:
 
 
 def main() -> int:
+    """Executa todas as conferências e lista as falhas."""
     L = Ledgers()
     check = Checker()
     test = load_canonical("test")

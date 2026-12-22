@@ -1,3 +1,5 @@
+"""Conversão das exceções em respostas HTTP com código e mensagem em português."""
+
 from __future__ import annotations
 
 import logging
@@ -21,6 +23,8 @@ logger = logging.getLogger("cervicalassist.api")
 
 
 class ServiceUnavailableError(CervicalAssistError):
+    """Serviço de análise sem os modelos carregados."""
+
     default_user_message = "O serviço de análise está indisponível."
 
 
@@ -37,10 +41,13 @@ ERROR_MAP: tuple[tuple[type[CervicalAssistError], int, str], ...] = (
 
 
 def error_response(status: int, code: str, message: str) -> JSONResponse:
+    """Monta a resposta de erro no formato comum da API."""
     return JSONResponse(status_code=status, content={"error": {"code": code, "message": message}})
 
 
 def install_error_handlers(app: FastAPI) -> None:
+    """Registra os tratadores; erros inesperados vão para o log e não expõem detalhes."""
+
     @app.exception_handler(CervicalAssistError)
     async def _domain(_: Request, exc: CervicalAssistError) -> JSONResponse:
         for kind, status, code in ERROR_MAP:

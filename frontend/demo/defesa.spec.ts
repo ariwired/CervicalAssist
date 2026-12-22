@@ -2,12 +2,10 @@ import { expect, test, type Page } from "@playwright/test";
 import { readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-// Roteiro da demonstração: caso interno (SIPaKMeD e Herlev), caso do CRIC em que
-// o modelo erra, correção pela revisora, relatório e trilha de auditoria.
-
 const DEMO_DIR = resolve(process.env.DEMO_DIR ?? join(process.cwd(), "..", "tcc", "defesa", "demo"));
 const PAUSE = Number(process.env.DEMO_PAUSE_MS ?? 2500);
 
+/** Imagens de uma pasta da demonstração, em ordem alfabética. */
 function images(folder: string): string[] {
   const dir = join(DEMO_DIR, folder);
   return readdirSync(dir)
@@ -16,15 +14,17 @@ function images(folder: string): string[] {
     .map((name) => join(dir, name));
 }
 
+/** Pausa para leitura no vídeo. */
 async function pause(page: Page, factor = 1) {
   await page.waitForTimeout(PAUSE * factor);
 }
 
-// Com DEMO_SHOTS, grava também capturas das telas principais, para os slides.
+/** Com DEMO_SHOTS, grava também uma captura da tela. */
 async function shot(page: Page, name: string) {
   if (process.env.DEMO_SHOTS) await page.screenshot({ path: join(process.env.DEMO_SHOTS, `${name}.png`) });
 }
 
+/** Cria um caso pela interface e espera todas as análises. */
 async function createCase(page: Page, files: string[]) {
   await page.getByRole("link", { name: "Novo caso" }).first().click();
   await expect(page.getByRole("heading", { name: "Novo caso" })).toBeVisible();
@@ -36,13 +36,17 @@ async function createCase(page: Page, files: string[]) {
   await expect(page.getByRole("button", { name: /^Célula \d+, sugestão/ })).toHaveCount(files.length);
 }
 
+/**
+ * Roteiro da demonstração. O caso 1 tem células do teste interno, e a HSIL do Herlev vai para a
+ * fila prioritária. No caso 2, uma imagem do CRIC, uma célula HSIL da referência recebe a sugestão
+ * NILM e é corrigida na revisão. Depois vêm o relatório, a fila, a auditoria e a tela do modelo.
+ */
 test("demonstração da defesa", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Fila de trabalho" })).toBeVisible();
   await expect(page.getByRole("note", { name: "Aviso de uso" })).toBeVisible();
   await pause(page, 1.5);
 
-  // Caso 1: células do teste interno. A HSIL do Herlev vai para a fila prioritária.
   await createCase(page, images("caso_interno"));
   await pause(page);
   await page
@@ -59,7 +63,6 @@ test("demonstração da defesa", async ({ page }) => {
   await expect(page.getByText("Revisão registrada.")).toBeVisible();
   await pause(page);
 
-  // Caso 2: imagem do CRIC. Uma célula HSIL da referência recebe a sugestão NILM.
   await createCase(page, images("caso_cric"));
   await pause(page);
   await page

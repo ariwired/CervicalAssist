@@ -5,8 +5,10 @@ import { api } from "../api/client";
 import type { Analysis, ClassName } from "../api/types";
 import { dateTime } from "../lib/format";
 
+/** Classes que a pessoa revisora pode escolher, na ordem dos atalhos. */
 export const REVIEW_CLASSES: ClassName[] = ["NILM", "LSIL", "HSIL"];
 
+/** Ações acionadas pelos atalhos de teclado da tela do caso. */
 export interface ReviewPanelHandle {
   agree: () => void;
   startDisagree: () => void;
@@ -14,6 +16,7 @@ export interface ReviewPanelHandle {
   isChoosing: () => boolean;
 }
 
+/** Registro de concordância ou de correção da sugestão. */
 export const ReviewPanel = forwardRef<ReviewPanelHandle, { analysis: Analysis }>(function ReviewPanel(
   { analysis },
   ref,

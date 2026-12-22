@@ -1,3 +1,9 @@
+"""Análise dos falsos negativos e estatística usadas na iniciação científica.
+
+As funções reamostram células, sem agrupar por imagem. Os resultados da monografia
+usam cervicalassist.evaluation.
+"""
+
 import os
 import json
 import numpy as np
@@ -20,6 +26,7 @@ os.makedirs("results/figures/erros", exist_ok=True)
 os.makedirs("results/predictions/erros", exist_ok=True)
 
 def bootstrap_ci(calcular_metrica, n_amostras: int, n_iteracoes: int = 2000, seed: int = 42) -> tuple[float, float]:
+    """Intervalo percentil de 95% por reamostragem de células."""
     rng = np.random.default_rng(seed)
     distribuicao = []
 
@@ -44,6 +51,7 @@ _VAL_TRANSFORM = transforms.Compose([
 ])
 
 def sobrepor_heatmap(img_np, heatmap, colormap="jet"):
+    """Mistura o mapa colorido à imagem em partes iguais."""
     cmap = plt.get_cmap(colormap)
     heatmap_colored = cmap(heatmap)[:, :, :3]
     heatmap_colored = (heatmap_colored * 255).astype(np.uint8)
@@ -53,6 +61,7 @@ def sobrepor_heatmap(img_np, heatmap, colormap="jet"):
     return overlay / 255.0
 
 def extrair_falsos_negativos(nome_modelo: str, split: str = "test", classe_positiva: str = "HSIL", salvar_csv: bool = True) -> pd.DataFrame:
+    """Lista as células da classe positiva que o modelo classificou como outra."""
     path_json = f"results/predictions/{nome_modelo}_previsoes_{split}.json"
 
     with open(path_json) as f:
@@ -83,6 +92,7 @@ def extrair_falsos_negativos(nome_modelo: str, split: str = "test", classe_posit
     return df_fn
 
 def analisar_padroes_fn(df_fn: pd.DataFrame, nome_modelo: str, classe_positiva: str = "HSIL") -> None:
+    """Figura com a confiança, a entropia e a classe prevista dos falsos negativos."""
     if df_fn.empty:
         return
 
@@ -108,6 +118,7 @@ def analisar_padroes_fn(df_fn: pd.DataFrame, nome_modelo: str, classe_positiva: 
     plt.close()
 
 def teste_mcnemar(y_true, pred_a, pred_b, nome_a, nome_b):
+    """McNemar com correção de continuidade entre dois modelos."""
     y_true, pred_a, pred_b = np.array(y_true), np.array(pred_a), np.array(pred_b)
     acerto_a, acerto_b = (pred_a == y_true), (pred_b == y_true)
 
@@ -124,6 +135,7 @@ def teste_mcnemar(y_true, pred_a, pred_b, nome_a, nome_b):
     return {"par": f"{nome_a} vs {nome_b}", "p_valor": float(p_valor), "n01_A_melhor": n01, "n10_B_melhor": n10}
 
 def comparar_todos_modelos_mcnemar(split="test", modelos=["resnet50", "efficientnet", "vit"]):
+    """McNemar para todos os pares de modelos, sem ajuste de comparações múltiplas."""
     preds = {}
     y_true = None
     for m in modelos:
@@ -144,6 +156,7 @@ def comparar_todos_modelos_mcnemar(split="test", modelos=["resnet50", "efficient
     return df
 
 def bootstrap_intervalo_confianca(y_true, y_pred, n_iteracoes=2000, seed=42):
+    """Intervalos do F1 macro e da detecção de HSIL como anormal."""
     y_true = np.array(y_true)
     y_pred = np.array(y_pred)
     n = len(y_true)
@@ -185,6 +198,7 @@ def bootstrap_intervalo_confianca(y_true, y_pred, n_iteracoes=2000, seed=42):
     }
 
 def calcular_metricas_clinicas(y_true, y_pred, class_names):
+    """Sensibilidade para HSIL, estrita e como anormal, e contagem dos erros."""
     y_true = np.array(y_true)
     y_pred = np.array(y_pred)
     
@@ -216,6 +230,7 @@ def calcular_metricas_clinicas(y_true, y_pred, class_names):
     }
 
 def delong_auc_ci(y_true, y_probs, class_names, n_bootstrap=2000, seed=42):
+    """AUC macro com intervalo por bootstrap; apesar do nome, não usa o método de DeLong."""
     from sklearn.metrics import roc_auc_score
 
     y_true_np = np.array(y_true)
@@ -239,6 +254,7 @@ def delong_auc_ci(y_true, y_probs, class_names, n_bootstrap=2000, seed=42):
 
 
 def gerar_grad_cam_fn(df_fn, model, nome_modelo, device, class_names, n=8):
+    """Grava os mapas dos falsos negativos de maior confiança das redes convolucionais."""
     if df_fn.empty or nome_modelo == "vit": return
     print(f"\n[XAI - {nome_modelo.upper()}] Extraindo mapas de atenção para os {n} Falsos Negativos de maior confiança.")
     df_amostra = df_fn.nlargest(n, "confidence")

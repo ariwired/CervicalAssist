@@ -1,3 +1,5 @@
+"""Audita as partições do modelo 1: grupos por base e grupos presentes em mais de uma partição."""
+
 from __future__ import annotations
 
 import sys
@@ -11,6 +13,7 @@ ORIGINS = ("sipakmed", "herlev")
 
 
 def main() -> int:
+    """Conta células e grupos e grava audit_groups.json."""
     ledger = Ledger("audit_groups")
     splits = {name: load_split(name) for name in SPLIT_NAMES}
     for name in SPLIT_NAMES:

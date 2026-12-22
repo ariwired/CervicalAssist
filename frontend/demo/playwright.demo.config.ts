@@ -2,9 +2,11 @@ import { defineConfig, devices } from "@playwright/test";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-// Grava a demonstração da defesa com a API real e um banco temporário.
-// Uso: npx playwright test --config demo/playwright.demo.config.ts
-// As imagens vêm de DEMO_DIR (padrão ../tcc/defesa/demo), escolhidas por scripts/demo_selecionar.py.
+/**
+ * Grava a demonstração com a API real e um banco temporário.
+ * Uso: npx playwright test --config demo/playwright.demo.config.ts
+ * As imagens vêm de DEMO_DIR, escolhidas por scripts/demo_selecionar.py.
+ */
 
 const python =
   process.env.PYTHON ?? (process.platform === "win32" ? "..\\.venv\\Scripts\\python.exe" : "python");

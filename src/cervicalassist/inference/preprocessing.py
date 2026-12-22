@@ -1,3 +1,5 @@
+"""Pré-processamento da imagem: CLAHE, quadrado por reflexão, redimensionamento e normalização."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -14,6 +16,8 @@ from ..vision.clahe import TILE_GRID_SIZE
 
 @dataclass(frozen=True)
 class PreprocessingProfile:
+    """Parâmetros do CLAHE para uma origem de imagem."""
+
     name: str
     label: str
     clahe_clip_limit: float
@@ -23,6 +27,8 @@ class PreprocessingProfile:
 
 @dataclass
 class PreprocessedImage:
+    """Tensor de entrada das redes e as versões da imagem exibidas na interface."""
+
     tensor: torch.Tensor
     original_square: np.ndarray
     model_input_rgb: np.ndarray
@@ -49,6 +55,8 @@ def _build_profiles(profiles_cfg: dict) -> dict[str, PreprocessingProfile]:
 
 
 class Preprocessor:
+    """Aplica o pré-processamento descrito no manifesto."""
+
     def __init__(self, manifest: dict):
         pp = manifest["preprocessing"]
         self.image_size = int(pp["image_size"])
@@ -67,6 +75,7 @@ class Preprocessor:
         self.profiles = _build_profiles(pp["profiles"])
 
     def get_profile(self, name: str) -> PreprocessingProfile:
+        """Devolve o perfil pelo nome ou levanta PreprocessingError."""
         key = (name or "").strip().lower()
         if key not in self.profiles:
             raise PreprocessingError(
@@ -76,6 +85,7 @@ class Preprocessor:
         return self.profiles[key]
 
     def __call__(self, image: Image.Image, profile: str) -> PreprocessedImage:
+        """Prepara a imagem com o perfil dado e guarda também a versão sem realce de contraste."""
         prof = self.get_profile(profile)
         try:
             original_square = self._geometric(image)

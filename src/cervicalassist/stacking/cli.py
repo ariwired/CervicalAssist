@@ -1,3 +1,5 @@
+"""Linha de comando que reconstrói o meta-modelo e o compara com as métricas registradas."""
+
 from __future__ import annotations
 
 import argparse
@@ -14,6 +16,7 @@ META_CHOICES = ["GradientBoosting", "RandomForest", "LogisticRegression"]
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Argumentos aceitos pelo comando."""
     ap = argparse.ArgumentParser(
         description="Reconstrói e serializa o meta-modelo de stacking a partir dos OOF existentes."
     )
@@ -46,6 +49,11 @@ def _report_verification(verification: dict, is_variant: bool) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Reconstrói, verifica e grava o meta-modelo com a sua proveniência.
+
+    Devolve 0 em caso de sucesso, 1 se faltar um insumo e 2 se a saída já existir ou
+    se uma variante for pedida sem caminho próprio.
+    """
     args = build_parser().parse_args(argv)
 
     manifest = load_manifest()

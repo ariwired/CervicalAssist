@@ -1,3 +1,5 @@
+"""Fixtures comuns: manifesto real, motor com pesos sintéticos e imagens de teste."""
+
 from __future__ import annotations
 
 import json

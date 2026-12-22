@@ -1,3 +1,5 @@
+"""Inferência em lote dos modelos-base, com o mesmo pré-processamento da aplicação."""
+
 from __future__ import annotations
 
 import os
@@ -18,10 +20,12 @@ MANIFEST_TO_EVALUATION = {"resnet50": "resnet50", "efficientnet_b0": "efficientn
 
 
 def datasets_root() -> Path:
+    """Pasta das bases de imagens: CERVICALASSIST_DATASETS ou ~/datasets."""
     return Path(os.environ.get("CERVICALASSIST_DATASETS") or Path.home() / "datasets")
 
 
 def set_deterministic(seed: int = 42) -> None:
+    """Fixa as sementes e desliga as otimizações não determinísticas da GPU."""
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -30,6 +34,8 @@ def set_deterministic(seed: int = 42) -> None:
 
 
 class BatchPredictor:
+    """Carrega os modelos do manifesto e prediz listas de imagens."""
+
     def __init__(self, device: str | None = None, manifest_path: Path | None = None):
         self.manifest = load_manifest(manifest_path)
         self.device = resolve_device(device)

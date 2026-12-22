@@ -1,3 +1,8 @@
+"""Anotações e caixas do experimento de campo inteiro.
+
+O rótulo é binário: 0 para anormal, a classe positiva, e 1 para NILM.
+"""
+
 from __future__ import annotations
 
 import re
@@ -9,7 +14,6 @@ import pandas as pd
 NILM_CLASSES = ("Superficial-Intermediate", "Parabasal", "Metaplastic")
 ABNORMAL_CLASSES = ("Koilocytotic", "Dyskeratotic")
 SIPAKMED_CLASSES = NILM_CLASSES + ABNORMAL_CLASSES
-# Rótulo binário: 0 = anormal (classe positiva), 1 = NILM.
 ABNORMAL, NILM = 0, 1
 LABEL_NAMES = ("abnormal", "NILM")
 
@@ -17,6 +21,7 @@ _CYT = re.compile(r"^(?P<image>\d+)_cyt(?P<cell>\d+)\.dat$", re.IGNORECASE)
 
 
 def binary_label(native_class: str) -> int:
+    """Rótulo binário da classe nativa do SIPaKMeD."""
     if native_class in ABNORMAL_CLASSES:
         return ABNORMAL
     if native_class in NILM_CLASSES:
@@ -25,6 +30,7 @@ def binary_label(native_class: str) -> int:
 
 
 def read_contour(path: Path) -> np.ndarray:
+    """Lê os pontos (x, y) de um arquivo de contorno."""
     pts = np.loadtxt(path, delimiter=",", ndmin=2)
     if pts.shape[1] != 2 or len(pts) < 3:
         raise ValueError(f"contorno inválido em {path}")
@@ -32,6 +38,7 @@ def read_contour(path: Path) -> np.ndarray:
 
 
 def contour_box(pts: np.ndarray) -> tuple[float, float, float, float]:
+    """Caixa que envolve o contorno."""
     return float(pts[:, 0].min()), float(pts[:, 1].min()), float(pts[:, 0].max()), float(pts[:, 1].max())
 
 

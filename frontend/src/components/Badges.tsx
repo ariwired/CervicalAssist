@@ -10,6 +10,7 @@ const PRIORITY_STYLE: Record<Priority, string> = {
 
 const PRIORITY_ICON = { prioritaria: AlertTriangle, inconclusiva: HelpCircle, rotina: CircleDot };
 
+/** Etiqueta de prioridade; na forma compacta, o texto fica só para leitores de tela. */
 export function PriorityBadge({ priority, compact = false }: { priority: Priority; compact?: boolean }) {
   const Icon = PRIORITY_ICON[priority];
   return (
@@ -23,6 +24,7 @@ export function PriorityBadge({ priority, compact = false }: { priority: Priorit
   );
 }
 
+/** Etiqueta da classe sugerida. */
 export function ClassBadge({ name }: { name: ClassName }) {
   return (
     <span className="inline-flex items-center rounded border border-line bg-panel px-1.5 py-0.5 text-xs font-semibold text-ink">
@@ -31,6 +33,7 @@ export function ClassBadge({ name }: { name: ClassName }) {
   );
 }
 
+/** Número de redes que concordam, com destaque quando há divergência. */
 export function AgreementBadge({ agreement, total }: { agreement: number; total: number }) {
   const unanimous = agreement === total;
   return (
@@ -47,6 +50,7 @@ export function AgreementBadge({ agreement, total }: { agreement: number; total:
   );
 }
 
+/** Marca das análises já revisadas. */
 export function ReviewedMark({ reviewed }: { reviewed: boolean }) {
   if (!reviewed) return null;
   return (

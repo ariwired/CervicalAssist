@@ -1,3 +1,5 @@
+"""Congela o protocolo da avaliação externa e grava o hash."""
+
 from __future__ import annotations
 
 import argparse
@@ -39,6 +41,7 @@ def images_digest() -> tuple[str, int]:
 
 
 def main() -> int:
+    """Escreve o YAML do protocolo; recusa se ele já existir ou se houver alteração não commitada."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--margin", type=float, default=0.05)
     parser.add_argument("--ethics-note", required=True)

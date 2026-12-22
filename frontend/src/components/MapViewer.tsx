@@ -4,6 +4,7 @@ import { assetUrl } from "../api/client";
 import type { Analysis } from "../api/types";
 import { MODEL_LABEL } from "../lib/format";
 
+/** Zoom e deslocamento, em fração do lado do painel. */
 interface View {
   scale: number;
   x: number;
@@ -15,6 +16,7 @@ const MIN_SCALE = 1;
 const MAX_SCALE = 8;
 const VIRIDIS = "linear-gradient(to right, #440154, #3b528b, #21918c, #5ec962, #fde725)";
 
+/** Limita o zoom e impede que a imagem saia do painel. */
 export function clampView(view: View): View {
   const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, view.scale));
   const limit = (scale - 1) / 2;
@@ -25,6 +27,7 @@ export function clampView(view: View): View {
   };
 }
 
+/** Painel com zoom e deslocamento por ponteiro, roda do mouse ou teclado. */
 function Panel({
   title,
   view,
@@ -91,6 +94,7 @@ function Panel({
   );
 }
 
+/** Imagem original, entrada das redes e mapa de cada rede, com zoom sincronizado. */
 export function MapViewer({ analysis }: { analysis: Analysis }) {
   const [view, setView] = useState<View>(INITIAL);
   const [opacity, setOpacity] = useState(50);

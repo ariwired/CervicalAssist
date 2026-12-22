@@ -1,3 +1,8 @@
+"""Reconstrói as partições do modelo 1 a partir dos nomes de arquivo das predições registradas.
+
+Validação e teste vêm das predições; o treino é o restante das imagens no disco.
+"""
+
 from __future__ import annotations
 
 import csv
@@ -24,6 +29,7 @@ COLUMNS = ["cell_id", "relative_path", "origin", "native_class", "target_class",
 
 
 def scan_datasets(root: Path) -> dict[str, tuple[str, CellRef]]:
+    """Localiza todas as células das duas bases no disco."""
     found: dict[str, tuple[str, CellRef]] = {}
     for class_dir in sorted((root / "Sipakmed").iterdir()):
         native = class_dir.name.removeprefix("im_")
@@ -41,6 +47,7 @@ def scan_datasets(root: Path) -> dict[str, tuple[str, CellRef]]:
 
 
 def row(relative_path: str, ref: CellRef) -> list[str]:
+    """Linha do CSV de partição para uma célula."""
     target = BETHESDA_MAPPING[ref.native_class]
     return [
         ref.cell_id,
@@ -55,6 +62,7 @@ def row(relative_path: str, ref: CellRef) -> list[str]:
 
 
 def main() -> int:
+    """Monta as três partições, confere as contagens e grava os CSV."""
     root = datasets_root()
     available = scan_datasets(root)
     rows: dict[str, list[list[str]]] = {}

@@ -1,3 +1,5 @@
+"""Testes da leitura e do pré-processamento das imagens."""
+
 import numpy as np
 import pytest
 import torch

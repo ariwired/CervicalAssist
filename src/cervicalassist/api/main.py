@@ -1,3 +1,5 @@
+"""Rotas da API. Cada rota traduz HTTP para os serviços e não contém regra de triagem."""
+
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
@@ -42,11 +44,13 @@ READ_CHUNK = 1024 * 1024
 
 
 def get_state(request: Request) -> AppState:
+    """Estado da aplicação criado na inicialização."""
     state: AppState = request.app.state.app_state
     return state
 
 
 def get_ready_state(state: Annotated[AppState, Depends(get_state)]) -> AppState:
+    """Estado da aplicação, ou erro 503 se os modelos não foram carregados."""
     if not state.ready:
         raise ServiceUnavailableError(user_message=state.failure or "O serviço de análise está indisponível.")
     return state
@@ -57,6 +61,10 @@ ReadyState = Annotated[AppState, Depends(get_ready_state)]
 
 
 async def read_limited(upload: UploadFile, limit: int) -> bytes:
+    """Lê o envio em blocos e para no primeiro que ultrapassa o limite.
+
+    O conteúdo devolvido passa então do limite, e a validação o recusa.
+    """
     chunks: list[bytes] = []
     size = 0
     while chunk := await upload.read(READ_CHUNK):
@@ -70,10 +78,12 @@ async def read_limited(upload: UploadFile, limit: int) -> bytes:
 def create_app(
     settings: Settings | None = None, engine: Any | None = None, policy: TriagePolicy | None = None
 ) -> FastAPI:
+    """Cria a aplicação; os testes passam um motor e uma política próprios."""
     config = settings or Settings.from_env()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        """Monta o estado na inicialização e fecha o banco no encerramento."""
         app.state.app_state = build_state(config, engine, policy)
         yield
         app.state.app_state.database.dispose()
@@ -94,6 +104,7 @@ def create_app(
 
     @app.get("/health", response_model=HealthOut, tags=["serviço"])
     def health(state: State) -> Response | HealthOut:
+        """Situação do serviço e dos artefatos; responde 503 com o motivo se os modelos não carregaram."""
         if not state.ready or state.runtime is None or state.engine is None:
             body = HealthOut(status="indisponivel", reason=state.failure)
             return JSONResponse(status_code=503, content=body.model_dump())
@@ -109,6 +120,7 @@ def create_app(
 
     @app.get("/models", response_model=ModelsOut, tags=["serviço"])
     def models(state: ReadyState) -> ModelsOut:
+        """Versão do modelo, perfis, política de fila e desempenho de referência."""
         assert state.engine is not None and state.policy is not None and state.runtime is not None
         manifest = state.engine.manifest
         profiles = [
@@ -170,6 +182,7 @@ def create_app(
         files: Annotated[list[UploadFile], File()],
         profile: Annotated[str, Form()] = "external",
     ) -> CaseCreatedOut:
+        """Cria um caso com várias imagens e processa as análises em segundo plano."""
         return await _create_case(state, background, files, profile)
 
     @app.post("/analyses", response_model=AnalysisOut, status_code=201, tags=["análises"])
@@ -178,6 +191,7 @@ def create_app(
         file: Annotated[UploadFile, File()],
         profile: Annotated[str, Form()] = "external",
     ) -> AnalysisOut:
+        """Analisa uma única imagem e responde com o resultado pronto."""
         assert state.cases is not None
         content = await read_limited(file, state.settings.max_upload_bytes)
         _, analysis_ids, _ = state.cases.create_case([(file.filename or "arquivo", content)], profile)
@@ -194,6 +208,7 @@ def create_app(
         review_status: Annotated[str | None, Query()] = None,
         search: Annotated[str | None, Query(max_length=32)] = None,
     ) -> CaseListOut:
+        """Fila de trabalho, por prioridade, risco e data, com filtros opcionais."""
         with state.database.session() as session:
             items = [case_summary_out(c) for c in Repository(session).list_cases()]
         if priority:
@@ -207,6 +222,7 @@ def create_app(
 
     @app.get("/cases/{case_id}", response_model=CaseOut, tags=["casos"])
     def get_case(case_id: str, state: State) -> CaseOut:
+        """Caso com todas as suas análises."""
         with state.database.session() as session:
             case = Repository(session).get_case(case_id)
             if case is None:
@@ -215,6 +231,7 @@ def create_app(
 
     @app.get("/cases/{case_id}/report", response_model=ReportOut, tags=["casos"])
     def case_report(case_id: str, state: ReadyState) -> ReportOut:
+        """Dados do relatório do caso; a geração fica registrada na auditoria."""
         assert state.cases is not None and state.runtime is not None
         state.cases.register_report(case_id)
         with state.database.session() as session:
@@ -231,6 +248,7 @@ def create_app(
 
     @app.get("/analyses/{analysis_id}", response_model=AnalysisOut, tags=["análises"])
     def get_analysis(analysis_id: str, state: State) -> AnalysisOut:
+        """Análise de uma célula com o histórico de revisões."""
         with state.database.session() as session:
             row = Repository(session).get_analysis(analysis_id)
             if row is None:
@@ -239,6 +257,7 @@ def create_app(
 
     @app.get("/analyses/{analysis_id}/images/{name}", tags=["análises"])
     def get_image(analysis_id: str, name: str, state: State) -> Response:
+        """Imagem original em quadrado ou imagem de entrada das redes, em PNG."""
         if name not in ("original", "model_input"):
             raise NotFoundError(user_message="Imagem não encontrada.")
         path = state.storage.image_file(analysis_id, name)
@@ -254,6 +273,7 @@ def create_app(
         opacity: Annotated[float, Query(ge=0.0, le=1.0)] = 0.5,
         mode: Annotated[str, Query(pattern="^(overlay|map)$")] = "overlay",
     ) -> Response:
+        """Mapa de um modelo em PNG, puro ou sobreposto à imagem."""
         if not model.isidentifier():
             raise NotFoundError(user_message="Mapa não encontrado.")
         content = state.storage.render_map(analysis_id, model, opacity, overlay=mode == "overlay")
@@ -263,6 +283,7 @@ def create_app(
 
     @app.post("/analyses/{analysis_id}/review", response_model=ReviewOut, status_code=201, tags=["análises"])
     def review(analysis_id: str, body: ReviewIn, state: State) -> ReviewOut:
+        """Registra a concordância ou a discordância do profissional."""
         review_id = state.reviews.record(analysis_id, body.agrees, body.final_class, body.justification)
         with state.database.session() as session:
             row = Repository(session).get_analysis(analysis_id)
@@ -285,6 +306,7 @@ def create_app(
         event_type: Annotated[str | None, Query(max_length=32)] = None,
         entity_id: Annotated[str | None, Query(max_length=32)] = None,
     ) -> AuditListOut:
+        """Trilha de auditoria paginada."""
         with state.database.session() as session:
             rows, total = Repository(session).list_audit(offset, limit, event_type, entity_id)
             items = [
@@ -304,4 +326,5 @@ def create_app(
 
 
 def app_factory() -> FastAPI:
+    """Ponto de entrada do uvicorn."""
     return create_app()

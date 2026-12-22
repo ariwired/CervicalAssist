@@ -1,3 +1,5 @@
+"""Sobe a API com um motor sintético e banco temporário, para os testes da interface."""
+
 from __future__ import annotations
 
 import argparse
@@ -38,6 +40,7 @@ def synthetic_manifest(directory: Path) -> Path:
 
 
 def main() -> int:
+    """Inicia o servidor e apaga os dados ao encerrar."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)

@@ -1,3 +1,5 @@
+"""Amostragem e perda do modelo 2, que equilibram as classes dentro de cada base."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -23,6 +25,7 @@ class FocalLoss(nn.Module):
         self.register_buffer("alpha", alpha_t)
 
     def forward(self, logits: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
+        """Média da perda focal do lote."""
         log_p = F.log_softmax(logits.float(), dim=1)
         log_pt = log_p.gather(1, targets.unsqueeze(1)).squeeze(1)
         pt = log_pt.exp()
@@ -54,6 +57,7 @@ def sample_weights(origins: pd.Series, labels: pd.Series) -> np.ndarray:
 
 
 def effective_class_mass(labels: pd.Series, weights: np.ndarray, n_classes: int) -> np.ndarray:
+    """Fração de cada classe esperada nos lotes com os pesos dados."""
     mass = np.bincount(labels.to_numpy(), weights=weights, minlength=n_classes)
     return mass / mass.sum()
 

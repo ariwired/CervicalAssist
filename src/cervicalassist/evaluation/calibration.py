@@ -1,3 +1,5 @@
+"""Calibração das probabilidades: Brier, ECE, curvas de confiabilidade e temperatura."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -12,10 +14,12 @@ N_BINS = 15
 
 
 def equal_width_edges(n_bins: int = N_BINS) -> FloatArray:
+    """Limites de faixas de confiança com a mesma largura."""
     return np.linspace(0.0, 1.0, n_bins + 1)
 
 
 def equal_frequency_edges(values: Any, n_bins: int = N_BINS) -> FloatArray:
+    """Limites de faixas com o mesmo número de células; limites repetidos são unidos."""
     v = np.asarray(values, dtype=np.float64)
     edges = np.quantile(v, np.linspace(0.0, 1.0, n_bins + 1))
     edges[0] = 0.0
@@ -24,11 +28,13 @@ def equal_frequency_edges(values: Any, n_bins: int = N_BINS) -> FloatArray:
 
 
 def assign_bins(values: Any, edges: FloatArray) -> IntArray:
+    """Faixa de cada valor; o limite superior pertence à faixa."""
     v = np.asarray(values, dtype=np.float64)
     return np.asarray(np.digitize(v, edges[1:-1], right=True), dtype=np.int64)
 
 
 def one_hot(y_true: Any, n_classes: int = N_CLASSES) -> FloatArray:
+    """Rótulos como vetores com 1 na classe verdadeira."""
     t = np.asarray(y_true, dtype=np.int64)
     out = np.zeros((t.shape[0], n_classes), dtype=np.float64)
     out[np.arange(t.shape[0]), t] = 1.0
@@ -36,11 +42,13 @@ def one_hot(y_true: Any, n_classes: int = N_CLASSES) -> FloatArray:
 
 
 def brier_per_cell(y_true: Any, probs: Any) -> FloatArray:
+    """Escore de Brier multiclasse de cada célula."""
     p = np.asarray(probs, dtype=np.float64)
     return np.asarray(((p - one_hot(y_true, p.shape[1])) ** 2).sum(axis=1), dtype=np.float64)
 
 
 def brier_score(y_true: Any, probs: Any) -> float:
+    """Média do escore de Brier."""
     return float(brier_per_cell(y_true, probs).mean())
 
 
@@ -64,6 +72,7 @@ def bin_features(confidence: Any, hit: Any, edges: FloatArray) -> FloatArray:
 
 
 def ece_from_sums(sums: Any) -> FloatArray:
+    """ECE a partir das somas das colunas de bin_features."""
     s = np.asarray(sums, dtype=np.float64)
     s = s.reshape(*s.shape[:-1], -1, 3)
     count = s[..., 0]
@@ -72,6 +81,7 @@ def ece_from_sums(sums: Any) -> FloatArray:
 
 
 def top_label(y_true: Any, probs: Any) -> tuple[FloatArray, FloatArray]:
+    """Confiança da classe mais provável e acerto de cada célula."""
     p = np.asarray(probs, dtype=np.float64)
     t = np.asarray(y_true, dtype=np.int64)
     pred = p.argmax(axis=1)
@@ -79,12 +89,14 @@ def top_label(y_true: Any, probs: Any) -> tuple[FloatArray, FloatArray]:
 
 
 def ece_top_label(y_true: Any, probs: Any, edges: FloatArray | None = None) -> float:
+    """ECE da classe mais provável."""
     conf, hit = top_label(y_true, probs)
     e = equal_width_edges() if edges is None else edges
     return float(ece_from_sums(bin_features(conf, hit, e).sum(axis=0)))
 
 
 def ece_classwise(y_true: Any, probs: Any, edges: FloatArray | None = None) -> float:
+    """Média do ECE calculado para cada classe."""
     p = np.asarray(probs, dtype=np.float64)
     y = one_hot(y_true, p.shape[1])
     e = equal_width_edges() if edges is None else edges
@@ -94,6 +106,8 @@ def ece_classwise(y_true: Any, probs: Any, edges: FloatArray | None = None) -> f
 
 @dataclass(frozen=True)
 class ReliabilityCurve:
+    """Contagem, confiança média e acurácia por faixa."""
+
     edges: FloatArray
     count: FloatArray
     mean_confidence: FloatArray
@@ -101,6 +115,7 @@ class ReliabilityCurve:
 
 
 def reliability_curve(y_true: Any, probs: Any, edges: FloatArray | None = None) -> ReliabilityCurve:
+    """Curva de confiabilidade da classe mais provável."""
     conf, hit = top_label(y_true, probs)
     e = equal_width_edges() if edges is None else edges
     s = bin_features(conf, hit, e).sum(axis=0).reshape(-1, 3)
@@ -108,6 +123,7 @@ def reliability_curve(y_true: Any, probs: Any, edges: FloatArray | None = None) 
 
 
 def apply_temperature(probs: Any, temperature: float) -> FloatArray:
+    """Reescala as probabilidades pela temperatura."""
     p = np.clip(np.asarray(probs, dtype=np.float64), 1e-12, 1.0)
     z = np.log(p) / temperature
     z -= z.max(axis=1, keepdims=True)
@@ -116,6 +132,7 @@ def apply_temperature(probs: Any, temperature: float) -> FloatArray:
 
 
 def negative_log_likelihood(y_true: Any, probs: Any) -> float:
+    """Média do negativo da log-verossimilhança."""
     p = np.clip(np.asarray(probs, dtype=np.float64), 1e-12, 1.0)
     t = np.asarray(y_true, dtype=np.int64)
     return float(-np.log(p[np.arange(t.shape[0]), t]).mean())

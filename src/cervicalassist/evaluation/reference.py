@@ -1,3 +1,9 @@
+"""Segunda implementação das métricas, usada nos testes e em verify_results.py.
+
+As contas são feitas em laços ou pelo scikit-learn; dos outros módulos de avaliação
+só vêm tipos e constantes.
+"""
+
 from __future__ import annotations
 
 import math
@@ -13,10 +19,12 @@ from .resampling import ClusterDesign
 
 
 def confusion_matrix(y_true: Any, y_pred: Any) -> IntArray:
+    """Matriz de confusão pelo scikit-learn."""
     return np.asarray(skm.confusion_matrix(y_true, y_pred, labels=list(range(N_CLASSES))), dtype=np.int64)
 
 
 def per_class(y_true: Any, y_pred: Any) -> dict[str, FloatArray]:
+    """Métricas por classe a partir das matrizes binárias do scikit-learn."""
     labels = list(range(N_CLASSES))
     mcm = skm.multilabel_confusion_matrix(y_true, y_pred, labels=labels)
     out: dict[str, list[float]] = {"sensitivity": [], "specificity": [], "ppv": [], "npv": [], "f1": []}
@@ -31,31 +39,38 @@ def per_class(y_true: Any, y_pred: Any) -> dict[str, FloatArray]:
 
 
 def present_labels(y_true: Any) -> list[int]:
+    """Classes com ao menos uma célula verdadeira."""
     return sorted(int(v) for v in np.unique(np.asarray(y_true)))
 
 
 def accuracy(y_true: Any, y_pred: Any) -> float:
+    """Acurácia pelo scikit-learn."""
     return float(skm.accuracy_score(y_true, y_pred))
 
 
 def balanced_accuracy(y_true: Any, y_pred: Any) -> float:
+    """Média da sensibilidade das classes presentes."""
     recalls = skm.recall_score(y_true, y_pred, labels=present_labels(y_true), average=None, zero_division=0)
     return float(np.mean(recalls))
 
 
 def f1_macro(y_true: Any, y_pred: Any) -> float:
+    """F1 macro das classes presentes."""
     return float(skm.f1_score(y_true, y_pred, labels=present_labels(y_true), average="macro", zero_division=0))
 
 
 def f1_weighted(y_true: Any, y_pred: Any) -> float:
+    """F1 ponderado das classes presentes."""
     return float(skm.f1_score(y_true, y_pred, labels=present_labels(y_true), average="weighted", zero_division=0))
 
 
 def mcc(y_true: Any, y_pred: Any) -> float:
+    """Correlação de Matthews pelo scikit-learn."""
     return float(skm.matthews_corrcoef(y_true, y_pred))
 
 
 def auroc_trapezoid(positive: Any, score: Any) -> float:
+    """AUROC pela regra do trapézio, limiar a limiar."""
     pos = np.asarray(positive, dtype=bool)
     s = np.asarray(score, dtype=np.float64)
     n_pos = int(pos.sum())
@@ -76,6 +91,7 @@ def auroc_trapezoid(positive: Any, score: Any) -> float:
 
 
 def average_precision_steps(positive: Any, score: Any) -> float:
+    """Precisão média, limiar a limiar."""
     pos = np.asarray(positive, dtype=bool)
     s = np.asarray(score, dtype=np.float64)
     n_pos = int(pos.sum())
@@ -93,6 +109,7 @@ def average_precision_steps(positive: Any, score: Any) -> float:
 
 
 def kappa_formula(y_true: Any, y_pred: Any, quadratic: bool = False) -> float:
+    """Kappa de Cohen pela definição, simples ou quadrático."""
     cm = confusion_matrix(y_true, y_pred).astype(np.float64)
     n = cm.sum()
     observed = 0.0
@@ -106,6 +123,7 @@ def kappa_formula(y_true: Any, y_pred: Any, quadratic: bool = False) -> float:
 
 
 def fleiss_formula(ratings: Any) -> float:
+    """Kappa de Fleiss pela definição."""
     r = np.asarray(ratings, dtype=np.int64)
     n_subjects, n_raters = r.shape
     category_totals = [0.0] * N_CLASSES
@@ -121,6 +139,7 @@ def fleiss_formula(ratings: Any) -> float:
 
 
 def mcnemar_binomial(only_a: int, only_b: int) -> float:
+    """McNemar exato pelo teste binomial."""
     n = only_a + only_b
     if n == 0:
         return 1.0
@@ -128,6 +147,7 @@ def mcnemar_binomial(only_a: int, only_b: int) -> float:
 
 
 def mcnemar_clustered_loop(correct_a: Any, correct_b: Any, groups: Any) -> tuple[float, float]:
+    """McNemar agrupado, grupo a grupo."""
     a = np.asarray(correct_a, dtype=bool)
     b = np.asarray(correct_b, dtype=bool)
     g = np.asarray(groups, dtype=object)
@@ -148,6 +168,7 @@ def mcnemar_clustered_loop(correct_a: Any, correct_b: Any, groups: Any) -> tuple
 
 
 def holm_manual(p_values: Any) -> FloatArray:
+    """Ajuste de Holm pela definição."""
     p = [float(v) for v in np.asarray(p_values, dtype=np.float64)]
     m = len(p)
     order = sorted(range(m), key=lambda i: p[i])
@@ -160,6 +181,7 @@ def holm_manual(p_values: Any) -> FloatArray:
 
 
 def wilson_formula(successes: int, n: int, level: float = 0.95) -> tuple[float, float]:
+    """Intervalo de Wilson pela fórmula."""
     if n == 0:
         return math.nan, math.nan
     z = float(norm.ppf(1 - (1 - level) / 2))
@@ -170,6 +192,7 @@ def wilson_formula(successes: int, n: int, level: float = 0.95) -> tuple[float, 
 
 
 def brier_loop(y_true: Any, probs: Any) -> float:
+    """Escore de Brier, célula a célula."""
     t = np.asarray(y_true, dtype=np.int64)
     p = np.asarray(probs, dtype=np.float64)
     total = 0.0
@@ -181,6 +204,7 @@ def brier_loop(y_true: Any, probs: Any) -> float:
 
 
 def ece_loop(confidence: Any, hit: Any, edges: Any) -> float:
+    """ECE, faixa a faixa."""
     c = np.asarray(confidence, dtype=np.float64)
     h = np.asarray(hit, dtype=np.float64)
     e = np.asarray(edges, dtype=np.float64)
@@ -199,6 +223,7 @@ def ece_loop(confidence: Any, hit: Any, edges: Any) -> float:
 
 
 def aurc_loop(uncertainty: Any, error: Any) -> float:
+    """Área sob a curva de cobertura e risco, célula a célula."""
     u = np.asarray(uncertainty, dtype=np.float64)
     e = np.asarray(error, dtype=np.float64)
     n = u.shape[0]

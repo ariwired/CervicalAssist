@@ -1,3 +1,5 @@
+"""Identificação das células e carga das predições registradas da iniciação científica."""
+
 from __future__ import annotations
 
 import json
@@ -35,6 +37,8 @@ _HERLEV_RAW = re.compile(r"(?P<prefix>\d+-\d+)-(?P<cell>\d+)\.BMP$", re.IGNORECA
 
 @dataclass(frozen=True)
 class CellRef:
+    """Origem, classe nativa, grupo e identificador de uma célula."""
+
     origin: str
     native_class: str
     group: str
@@ -67,6 +71,7 @@ def parse_cell_path(filepath: str) -> CellRef:
 
 
 def cell_ref_from_raw(origin: str, native_class: str, filename: str, partition: str | None = None) -> CellRef:
+    """Monta a referência a partir do nome do arquivo como distribuído pela base."""
     if origin == "sipakmed":
         m = _SIPAKMED_RAW.search(filename)
         if not m:
@@ -86,6 +91,8 @@ def cell_ref_from_raw(origin: str, native_class: str, filename: str, partition: 
 
 @dataclass(frozen=True)
 class PredictionSet:
+    """Células com rótulo, origem, grupo e probabilidades de cada classificador."""
+
     name: str
     cell_ids: tuple[str, ...]
     y_true: IntArray
@@ -97,21 +104,27 @@ class PredictionSet:
 
     @property
     def n(self) -> int:
+        """Número de células."""
         return int(self.y_true.shape[0])
 
     def design(self, stratified: bool = True) -> ClusterDesign:
+        """Agrupamento por imagem, estratificado por base de origem se pedido."""
         return ClusterDesign.from_labels(self.groups, self.origins if stratified else None)
 
     def predictions(self, classifier: str) -> IntArray:
+        """Classe mais provável de cada célula para o classificador."""
         return predicted_labels(self.probs[classifier])
 
     def base_predictions(self) -> IntArray:
+        """Classe prevista por cada uma das três redes, uma por coluna."""
         return np.stack([self.predictions(c) for c in BASE_CLASSIFIERS], axis=1)
 
     def stacking_features(self) -> FloatArray:
+        """As nove probabilidades de entrada do meta-modelo."""
         return np.hstack([self.probs[c] for c in BASE_CLASSIFIERS])
 
     def with_probs(self, classifier: str, probs: FloatArray) -> PredictionSet:
+        """Cópia do conjunto com as probabilidades de mais um classificador."""
         merged = dict(self.probs)
         merged[classifier] = np.asarray(probs, dtype=np.float64)
         return PredictionSet(
@@ -126,6 +139,7 @@ class PredictionSet:
         )
 
     def subset(self, mask: Any, name: str | None = None) -> PredictionSet:
+        """Cópia restrita às células da máscara."""
         m = np.asarray(mask, dtype=bool)
         idx = np.flatnonzero(m)
 
@@ -144,6 +158,7 @@ class PredictionSet:
         )
 
     def origin_mask(self, origin: str) -> NDArrayBool:
+        """Máscara das células de uma base."""
         return np.asarray([o == origin for o in self.origins], dtype=bool)
 
 
@@ -168,6 +183,7 @@ def check_prediction_set(ps: PredictionSet, tolerance: float = 1e-4) -> None:
 
 
 def prediction_file(classifier: str, split: str, directory: Path = PREDICTIONS_DIR) -> Path:
+    """Caminho do arquivo de predições de um classificador numa partição."""
     return directory / f"{classifier}_previsoes_{split}.json"
 
 
@@ -210,6 +226,7 @@ def load_recorded_split(split: str, directory: Path = PREDICTIONS_DIR) -> Predic
 
 
 def load_recorded_oof(directory: Path = PREDICTIONS_DIR) -> tuple[IntArray, FloatArray]:
+    """Carrega rótulos e probabilidades fora da dobra das três redes, na mesma ordem."""
     labels: list[str] | None = None
     blocks: list[FloatArray] = []
     for classifier in BASE_CLASSIFIERS:
@@ -225,6 +242,7 @@ def load_recorded_oof(directory: Path = PREDICTIONS_DIR) -> tuple[IntArray, Floa
 
 
 def raw_relative_path(filepath: str) -> str:
+    """Converte o caminho do recorte da iniciação científica no caminho dentro da base original."""
     name = filepath.replace("\\", "/").rsplit("/", 1)[-1]
     m = _SIPAKMED.search(name)
     if m:

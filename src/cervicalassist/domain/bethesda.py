@@ -1,3 +1,5 @@
+"""Conversão das classes nativas do SIPaKMeD e do Herlev para NILM, LSIL e HSIL."""
+
 from __future__ import annotations
 
 NATIVE_CLASSES = frozenset(
@@ -36,6 +38,7 @@ BETHESDA_CLASSES = ("HSIL", "LSIL", "NILM")
 
 
 def map_to_bethesda(native_class: str) -> str:
+    """Converte uma classe nativa para a classe Bethesda; levanta KeyError se ela for desconhecida."""
     try:
         return BETHESDA_MAPPING[native_class]
     except KeyError as exc:

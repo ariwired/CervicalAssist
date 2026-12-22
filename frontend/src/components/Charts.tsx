@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { AnalysisResult, ClassName } from "../api/types";
 import { MODEL_LABEL, contributionRows, contributionSentence, decimal, percent } from "../lib/format";
 
+/** Barras com a probabilidade de cada classe. */
 export function ProbabilityBars({
   probabilities,
   order,
@@ -29,6 +30,7 @@ export function ProbabilityBars({
   );
 }
 
+/** Classe e confiança de cada rede. */
 export function BaseModelLine({ result }: { result: AnalysisResult }) {
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -43,6 +45,7 @@ export function BaseModelLine({ result }: { result: AnalysisResult }) {
   );
 }
 
+/** Contribuição de cada entrada do stacking para a classe escolhida. */
 export function ContributionChart({ result }: { result: AnalysisResult }) {
   const [target, setTarget] = useState<ClassName>(result.ensemble.predicted_class);
   if (!result.contributions) {
