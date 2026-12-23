@@ -150,7 +150,12 @@ O protocolo da avaliação externa ([configs/protocol_cric.yaml](configs/protoco
 
 ## Licença e uso
 
-A licença do código ainda não foi definida. Enquanto não houver licença, valem os direitos autorais padrão.
+O repositório tem duas licenças:
+
+- O código, as configurações e o meta-modelo versionado estão sob a licença [MIT](LICENSE). Pode-se usar, modificar e redistribuir, desde que o aviso de copyright e o texto da licença sejam mantidos.
+- Este README, os textos de `docs/` e `reports/`, a figura da arquitetura, o vídeo, os registros e as figuras de `outputs/` e as predições de `results/` estão sob a licença [Creative Commons Atribuição 4.0 Internacional](LICENSE-CC-BY-4.0.txt) (CC BY 4.0). O uso exige citar a autoria, indicar a licença e dizer se houve mudanças.
+
+As duas não alcançam as imagens de células, que continuam sob os termos das bases de origem, nem as bibliotecas de terceiros.
 
 O experimento de campo inteiro usa o Ultralytics 8.4.228, distribuído sob a licença AGPL-3.0, num ambiente separado ([requirements-detect.lock](requirements-detect.lock)), chamado só por [scripts/fullfield_detect.py](scripts/fullfield_detect.py). O uso, a modificação e a redistribuição desse ambiente seguem os termos da AGPL-3.0. A aplicação e o classificador não dependem do Ultralytics.
 
