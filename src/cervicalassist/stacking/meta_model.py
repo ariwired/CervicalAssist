@@ -1,3 +1,5 @@
+"""Carregamento, predição e explicação do meta-modelo."""
+
 from __future__ import annotations
 
 import json
@@ -16,6 +18,10 @@ REBUILD_HINT = "gere com: python scripts/rebuild_stacking_meta.py"
 
 
 def _explain_linear(est, names: list[str], classes: list[str], X: np.ndarray, target_class: str) -> dict | None:
+    """Contribuição de cada entrada para a pontuação da classe: coeficiente vezes valor.
+
+    A soma das contribuições com o termo constante é o logit da classe.
+    """
     coef = np.asarray(est.coef_)
     if coef.ndim != 2 or coef.shape[0] != len(classes):
         return None
@@ -39,6 +45,7 @@ def _explain_linear(est, names: list[str], classes: list[str], X: np.ndarray, ta
 
 
 def _explain_importances(est, names: list[str], X: np.ndarray, target_class: str) -> dict:
+    """Importâncias globais dos modelos de árvore, que não explicam o caso individual."""
     imp = np.asarray(est.feature_importances_)
     return {
         "kind": "global_importance",
@@ -49,6 +56,8 @@ def _explain_importances(est, names: list[str], X: np.ndarray, target_class: str
 
 
 class MetaModel:
+    """Estimador do scikit-learn com as classes reordenadas para a ordem do manifesto."""
+
     def __init__(self, estimator, class_order: list[str], feature_names: list[str], path: Path | None = None):
         self.estimator = estimator
         self.class_order = list(class_order)
@@ -68,9 +77,11 @@ class MetaModel:
 
     @property
     def type_name(self) -> str:
+        """Nome da classe do estimador."""
         return type(self.estimator).__name__
 
     def predict(self, X: np.ndarray) -> tuple[str, dict[str, float]]:
+        """Devolve a classe sugerida e a probabilidade de cada classe."""
         proba = self.estimator.predict_proba(X)[0]
         probs = {c: float(proba[self._col[i]]) for i, c in enumerate(self.class_order)}
         if len(probs) != len(self.class_order) or not np.isfinite(list(probs.values())).all():
@@ -81,6 +92,7 @@ class MetaModel:
         return label, probs
 
     def explain(self, X: np.ndarray, target_class: str) -> dict | None:
+        """Explica a pontuação da classe dada ou devolve None se o estimador não permitir."""
         if hasattr(self.estimator, "coef_"):
             return _explain_linear(self.estimator, self.feature_names, self._classes, X, target_class)
         if hasattr(self.estimator, "feature_importances_"):
@@ -89,6 +101,7 @@ class MetaModel:
 
 
 def _warn_on_sklearn_mismatch(path: Path) -> None:
+    """Avisa no log se o meta-modelo foi gerado com outra versão do scikit-learn."""
     provenance = Path(path).with_suffix(".provenance.json")
     if not provenance.is_file():
         return
@@ -105,6 +118,7 @@ def _warn_on_sklearn_mismatch(path: Path) -> None:
 
 
 def load_meta_model(path: Path, manifest: dict) -> MetaModel:
+    """Confere o hash e só então abre o arquivo, que usa pickle."""
     if not Path(path).is_file():
         raise MissingArtifactError([f"{path}  ({REBUILD_HINT})"])
     verify_sha256(Path(path), manifest["stacking"].get("meta_model_sha256"), "meta-modelo")

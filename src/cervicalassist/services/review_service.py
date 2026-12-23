@@ -1,3 +1,5 @@
+"""Registro da decisão do profissional."""
+
 from __future__ import annotations
 
 from ..errors import CervicalAssistError
@@ -11,10 +13,14 @@ MAX_JUSTIFICATION = 2000
 
 
 class InvalidReviewError(CervicalAssistError):
+    """Revisão incompleta ou incoerente com a sugestão."""
+
     default_user_message = "Revisão inválida."
 
 
 class ReviewService:
+    """Grava revisões sem alterar a análise revisada."""
+
     def __init__(self, database: Database):
         self.database = database
 

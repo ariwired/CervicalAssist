@@ -1,3 +1,5 @@
+"""Baixa a coleção CRIC Cervix do figshare e confere o MD5 de cada arquivo."""
+
 from __future__ import annotations
 
 import hashlib
@@ -15,6 +17,7 @@ USER_AGENT = "cric-downloader"
 
 
 def fetch_json(url: str) -> object:
+    """Lê uma resposta JSON da API do figshare, com até cinco tentativas."""
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     for attempt in range(5):
         try:
@@ -26,6 +29,7 @@ def fetch_json(url: str) -> object:
 
 
 def md5_file(path: Path) -> str:
+    """MD5 de um arquivo, lido em blocos."""
     h = hashlib.md5()
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
@@ -34,6 +38,7 @@ def md5_file(path: Path) -> str:
 
 
 def download(url: str, target: Path, expected_md5: str | None) -> bool:
+    """Baixa um arquivo e confere o MD5; devolve False se a cópia local já estava correta."""
     if target.is_file() and (not expected_md5 or md5_file(target) == expected_md5):
         return False
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
@@ -50,6 +55,7 @@ def download(url: str, target: Path, expected_md5: str | None) -> bool:
 
 
 def main() -> int:
+    """Baixa imagens e classificações e grava o índice dos arquivos."""
     root = datasets_root() / "CRIC"
     images = root / "images"
     images.mkdir(parents=True, exist_ok=True)

@@ -1,3 +1,5 @@
+"""Registro das arquiteturas, cada uma com a última camada trocada para o número de classes."""
+
 from __future__ import annotations
 
 import logging
@@ -14,6 +16,8 @@ _REGISTRY: dict[str, ModelBuilder] = {}
 
 
 def register_model(name: str) -> Callable[[ModelBuilder], ModelBuilder]:
+    """Decorador que registra uma função construtora sob o nome da arquitetura."""
+
     def decorator(builder: ModelBuilder) -> ModelBuilder:
         _REGISTRY[name] = builder
         return builder
@@ -46,10 +50,12 @@ def _build_vit_b16(num_classes: int, pretrained: bool) -> nn.Module:
 
 
 def available_models() -> list[str]:
+    """Nomes das arquiteturas registradas."""
     return list(_REGISTRY)
 
 
 def build_model(name: str, num_classes: int, pretrained: bool = True) -> nn.Module:
+    """Constrói a arquitetura pedida, com pesos do ImageNet se pretrained for verdadeiro."""
     logger.info("Carregando arquitetura: %s", name)
     if name not in _REGISTRY:
         raise ValueError(f"[Erro] Modelo '{name}' não reconhecido. Opções de modelo disponíveis: {available_models()}")

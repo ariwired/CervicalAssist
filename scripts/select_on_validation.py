@@ -1,3 +1,5 @@
+"""Define na validação as temperaturas, os limiares da fila e o comparador de H1."""
+
 from __future__ import annotations
 
 import sys
@@ -21,6 +23,7 @@ POLICY_VERSION = "1"
 
 
 def main() -> int:
+    """Grava as escolhas em validation_selection.json e a política de fila em YAML."""
     val = load_canonical("val")
     ledger = Ledger("validation_selection")
     for classifier in BASE_CLASSIFIERS:

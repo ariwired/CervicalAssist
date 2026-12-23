@@ -1,3 +1,5 @@
+"""Refaz as predições de validação e teste a partir dos pesos e compara com as registradas."""
+
 from __future__ import annotations
 
 import argparse
@@ -14,6 +16,7 @@ TOLERANCE = 1e-3
 
 
 def main() -> int:
+    """Grava as diferenças por base e classificador; falha se alguma passar da tolerância."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--device", default=None)
     parser.add_argument("--batch-size", type=int, default=32)

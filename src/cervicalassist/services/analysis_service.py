@@ -1,3 +1,5 @@
+"""Processamento de uma análise: motor de inferência, política de fila e persistência."""
+
 from __future__ import annotations
 
 import logging
@@ -28,6 +30,8 @@ EVENT_ANALYSIS_FAILED = "analise_falhou"
 
 @dataclass(frozen=True)
 class RuntimeInfo:
+    """Versões, hashes e dispositivo em uso, gravados em cada análise."""
+
     model_version: str
     artifact_hashes: dict[str, str]
     code_version: str
@@ -36,6 +40,7 @@ class RuntimeInfo:
 
 
 def describe_runtime(engine: InferenceEngine, code_version: str | None) -> RuntimeInfo:
+    """Reúne as versões e os hashes dos artefatos carregados pelo motor."""
     hashes = {key: model.checkpoint_sha256 for key, model in engine.models.items()}
     hashes["stacking"] = sha256_file(engine.meta_path)
     manifest_path = MODELS_DIR / "model_manifest.json"
@@ -53,6 +58,11 @@ def describe_runtime(engine: InferenceEngine, code_version: str | None) -> Runti
 
 
 class AnalysisService:
+    """Processa as análises pendentes, uma por vez.
+
+    A trava impede que duas análises usem a rede ao mesmo tempo.
+    """
+
     def __init__(
         self,
         engine: InferenceEngine,
@@ -163,6 +173,7 @@ class AnalysisService:
         return payload, fields
 
     def process(self, analysis_id: str) -> None:
+        """Processa a análise pelo identificador; não faz nada se ela não existir."""
         with self._lock, self.database.session() as session:
             repo = Repository(session)
             row = repo.get_analysis(analysis_id)
@@ -171,6 +182,7 @@ class AnalysisService:
             self._process_row(repo, row)
 
     def _process_row(self, repo: Repository, row: AnalysisRow) -> None:
+        """Grava o resultado, as imagens e os mapas, ou registra a falha com um evento de auditoria."""
         try:
             content = self.storage.read_upload(row.image_sha256)
             raw = self.engine.predict(content, dataset_profile=row.profile, generate_xai=True)

@@ -1,3 +1,5 @@
+"""Fixtures da API: serviço com motor sintético e banco temporário."""
+
 from __future__ import annotations
 
 import io

@@ -1,3 +1,5 @@
+"""Preparação dos dados da iniciação científica: coleta, partição por grupo e CLAHE."""
+
 import os
 import glob
 import pandas as pd
@@ -21,6 +23,7 @@ EXTENSOES_IMG = ('.png', '.jpg', '.jpeg', '.bmp', '.tif')
 
 
 def coletar_sipakmed(base: str) -> tuple[list, list, list]:
+    """Lista os recortes do SIPaKMeD com a classe nativa."""
     caminhos, classes, datasets = [], [], []
 
     for pasta_classe in os.listdir(base):
@@ -59,6 +62,7 @@ def coletar_sipakmed(base: str) -> tuple[list, list, list]:
 
 
 def coletar_herlev(base: str) -> tuple[list, list, list, list]:
+    """Lista as imagens do Herlev com a classe nativa e a partição original."""
     caminhos = []
     classes = []
     datasets = []
@@ -109,90 +113,10 @@ def coletar_herlev(base: str) -> tuple[list, list, list, list]:
     )
 
 
-'''
-NOTA: Durante o experimento o pipeline de dados não precisou utilizar
-essa função, dado que as imagens do dataset foram feitas em um ambiente
-controlado e as imagens foram validadas.
-
-Caso seu ambiente seja inseguro ou você não tenha certeza da integridade
-dos arquivos, recomendo utilizar a função abaixo para evitar erros
-silenciosos durante o treinamento ou avaliação.
-
-Ela irá abrir cada imagem usando PIL e descartar aquelas que estiverem
-corrompidas, garantindo que apenas dados válidos sejam processados.
-
-def validar_imagens(
-    caminhos: list,
-    classes: list,
-    datasets: list,
-    splits_originais: list | None = None
-) -> tuple:
-    usa_splits = splits_originais is not None
-    validos = []
-
-    iteravel = (
-        zip(
-            caminhos,
-            classes,
-            datasets,
-            splits_originais
-        )
-        if usa_splits
-        else zip(
-            caminhos,
-            classes,
-            datasets
-        )
-    )
-
-    for entrada in iteravel:
-        caminho = entrada[0]
-
-        try:
-            with Image.open(caminho) as img:
-                img.verify()
-
-            validos.append(entrada)
-
-        except Exception:
-            print(
-                f"Imagem inválida descartada, "
-                f"verifique: {caminho}"
-            )
-
-    if not validos:
-        return (
-            ([], [], [], [])
-            if usa_splits
-            else ([], [], [])
-        )
-
-    transposto = list(zip(*validos))
-
-    cs = list(transposto[0])
-    cls_ = list(transposto[1])
-    ds = list(transposto[2])
-
-    print(
-        f"-> Validação concluída. "
-        f"{len(cs)} imagens alocadas."
-    )
-
-    if usa_splits:
-        return (
-            cs,
-            cls_,
-            ds,
-            list(transposto[3])
-        )
-
-    return cs, cls_, ds
-'''
-
-
 def aplicar_mapeamento_bethesda(
     df: pd.DataFrame
 ) -> pd.DataFrame:
+    """Acrescenta a classe Bethesda correspondente à classe nativa."""
     df['target_class'] = df[
         'original_class'
     ].map(BETHESDA_MAPPING)
@@ -204,6 +128,7 @@ def exibir_distribuicao(
     df: pd.DataFrame,
     nome: str
 ) -> None:
+    """Imprime a proporção das classes de um conjunto."""
     print(f"\n{'=' * 50}")
     print(
         f" Distribuição {nome} "
@@ -241,6 +166,7 @@ def verificar_prior_shift(
     teste: pd.DataFrame,
     limiar: float = 0.05
 ) -> None:
+    """Imprime as classes cuja proporção difere da do treino além do limiar."""
     print(f"\n{'=' * 50}")
     print(" Verificação de Prior Probability Shift")
 
@@ -294,6 +220,7 @@ _CELL_ID_RE = re.compile(
 
 
 def extrair_cell_id(filepath: str) -> str:
+    """Extrai do nome do arquivo o prefixo que identifica a imagem de origem no SIPaKMeD."""
     nome = os.path.basename(filepath)
     m = _CELL_ID_RE.match(nome)
 
@@ -313,6 +240,7 @@ def split_por_grupo_estratificado(
     tamanho_teste: float = 0.3,
     estado_aleatorio: int = 42
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Separa um conjunto de teste sem dividir grupos, com a fração mais próxima da pedida."""
     n_splits = max(
         round(1 / tamanho_teste),
         2
@@ -366,6 +294,7 @@ def aplicar_pipeline_clahe(
     split_nome: str,
     dir_saida_img: str = 'data/processed_clahe'
 ) -> pd.DataFrame:
+    """Grava as imagens com CLAHE e devolve a tabela com os novos caminhos."""
     pasta_split = os.path.join(
         dir_saida_img,
         split_nome
@@ -460,6 +389,12 @@ def preparar_splits(
     estado_aleatorio: int = 42,
     aplicar_clahe: bool = True
 ) -> None:
+    """Monta treino, validação e teste e grava os CSV.
+
+    O teste do Herlev é a partição original da base; o do SIPaKMeD é sorteado por grupo
+    na mesma proporção, e a validação corresponde a 15% do total. No Herlev cada arquivo
+    é o seu próprio grupo.
+    """
     caminhos_s, classes_s, datasets_s = coletar_sipakmed(
         caminhos_base['sipakmed']
     )

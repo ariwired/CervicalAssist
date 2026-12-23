@@ -47,6 +47,7 @@ SPLITS_DIR = REPO_ROOT / "data" / "splits_model2"
 def write_predictions(
     model: torch.nn.Module, df: pd.DataFrame, cfg: TrainConfig, device: torch.device, path: Path
 ) -> None:
+    """Grava as probabilidades do modelo para as células de uma partição."""
     _, eval_tf = build_transforms(cfg.params)
     bs = int(cfg.batch_size or cfg.params["batch_size"]) * 2
     loader = _loader(CellDataset(df, datasets_root(), eval_tf), bs, cfg.workers)
@@ -58,6 +59,10 @@ def write_predictions(
 
 
 def main() -> int:
+    """Treina, grava os pesos e as predições e registra a execução.
+
+    O commit e o estado da árvore são lidos no início, para identificar o código que treinou.
+    """
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -88,7 +93,6 @@ def main() -> int:
     splits = {s: pd.read_csv(SPLITS_DIR / f"{s}.csv") for s in SPLITS}
     device = torch.device(args.device)
     started = datetime.now(UTC).isoformat(timespec="seconds")
-    # Commit e estado da árvore no início: o código que treinou é o deste momento.
     commit, dirty = git_commit(), git_dirty(paths=("src", "configs", "scripts"))
     print(f"dispositivo {device} | treino {len(splits['train'])} | validação {len(splits['val'])} | {started}")
 

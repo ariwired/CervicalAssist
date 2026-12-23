@@ -1,3 +1,5 @@
+"""Testes com os pesos reais, ignorados quando eles não estão no disco."""
+
 import numpy as np
 import pytest
 import torch

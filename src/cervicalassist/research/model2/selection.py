@@ -1,3 +1,5 @@
+"""Critérios do modelo 2 calculados na validação: AUPRC macro e limiar de HSIL."""
+
 from __future__ import annotations
 
 import numpy as np

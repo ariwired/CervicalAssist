@@ -1,3 +1,5 @@
+"""Confere que as predições registradas reproduzem os números da iniciação científica."""
+
 from __future__ import annotations
 
 import numpy as np

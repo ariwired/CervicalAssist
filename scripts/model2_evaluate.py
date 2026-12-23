@@ -63,6 +63,7 @@ PAIRED = ("sensitivity_HSIL", "balanced_accuracy", "hsil_to_nilm_rate", "binary_
 
 
 def probs_of(df: pd.DataFrame, prefix: str) -> np.ndarray:
+    """Probabilidades das colunas com o prefixo dado, na ordem das classes."""
     return df[[f"{prefix}{c}" for c in CLASS_NAMES]].to_numpy(dtype=np.float64)
 
 
@@ -88,6 +89,7 @@ def model1_frame(split: str, cells: pd.DataFrame) -> pd.DataFrame:
 
 
 def prediction_set(name: str, preds: pd.DataFrame, m1: pd.DataFrame) -> PredictionSet:
+    """Junta as predições dos dois modelos; exige a mesma ordem de células."""
     if not (preds["cell_id"].to_numpy() == m1["cell_id"].to_numpy()).all():
         raise ValueError("ordem das células diverge entre os modelos")
     probs = {MODEL2: probs_of(preds, "p_")}
@@ -129,16 +131,22 @@ def select_on_validation(val: PredictionSet, ledger: Ledger) -> dict[str, dict[s
 
 
 def thresholded(ps: PredictionSet, classifier: str, sel: dict[str, float]) -> np.ndarray:
+    """Rótulos com a temperatura e o limiar de HSIL escolhidos na validação."""
     scaled = calibration.apply_temperature(ps.probs[classifier], sel["temperature"])
     return predict_with_threshold(scaled, sel["hsil_threshold"])
 
 
 def ranked_auprc(ctx: EvaluationContext, score: np.ndarray, positive: np.ndarray) -> resampling.BootstrapResult:
+    """AUPRC de uma pontuação com bootstrap por grupo."""
     ranked = resampling.ranked_levels(score, np.column_stack([positive, ~positive]), ctx.design)
     return resampling.bootstrap_ranked(resampling.average_precision_from_levels, ranked, ctx.counts)
 
 
 def evaluate_subset(ctx: EvaluationContext, selections: dict[str, dict[str, float]]) -> None:
+    """Métricas de cada modelo num conjunto e diferenças entre o modelo 2 e os do modelo 1.
+
+    As réplicas usam as mesmas reamostragens de grupos, então as diferenças são pareadas.
+    """
     ps, y = ctx.ps, ctx.ps.y_true
     for k, label in enumerate(CLASS_NAMES):
         ctx.ledger.add_value(ctx.dataset, "all", f"n_cells_{label}", float((y == k).sum()))
@@ -183,8 +191,6 @@ def evaluate_subset(ctx: EvaluationContext, selections: dict[str, dict[str, floa
                 f"diff_{name}",
                 resampling.paired_difference(stat, argmax_sums[MODEL2], stat, argmax_sums[other], ctx.counts),
             )
-        # As réplicas dos dois modelos usam as mesmas reamostragens de grupos,
-        # então a diferença réplica a réplica é pareada.
         for metric in ("auprc_HSIL", "auprc_abnormal", "auprc_LSIL", "auprc_NILM"):
             if metric in auprc[MODEL2] and metric in auprc[other]:
                 diff = resampling.independent_difference(auprc[MODEL2][metric], auprc[other][metric])
@@ -224,6 +230,7 @@ def origin_probe(val: PredictionSet, ledger: Ledger, seed: int, n_boot: int) -> 
 
 
 def load_split(split: str, m2_dir: Path) -> PredictionSet:
+    """Predições dos dois modelos numa partição, depois de conferir que cobrem as mesmas células."""
     preds = pd.read_parquet(m2_dir / f"predictions_{split}.parquet")
     expected = pd.read_csv(SPLITS_DIR / f"{split}.csv")
     if sorted(preds["cell_id"]) != sorted(expected["cell_id"]):
@@ -232,6 +239,7 @@ def load_split(split: str, m2_dir: Path) -> PredictionSet:
 
 
 def new_ledger(name: str, stats: dict[str, object], m2_dir: Path) -> Ledger:
+    """Registro com o protocolo, as predições e as partições usadas."""
     ledger = Ledger(name)
     ledger.add_input(PROTOCOL)
     for s in ("val", "test"):
@@ -244,6 +252,7 @@ def new_ledger(name: str, stats: dict[str, object], m2_dir: Path) -> Ledger:
 
 
 def summary_line(ledger: Ledger, dataset: str, classifier: str, metric: str) -> str:
+    """Valor e intervalo de uma métrica, para a saída do terminal."""
     for e in ledger.entries:
         if (e.dataset, e.classifier, e.metric) == (dataset, classifier, metric) and e.value == e.value:
             return f"{e.value:.3f} ({e.ci_low:.3f} a {e.ci_high:.3f})"
@@ -251,6 +260,7 @@ def summary_line(ledger: Ledger, dataset: str, classifier: str, metric: str) -> 
 
 
 def main() -> int:
+    """Escolhe os limiares na validação, avalia o teste e grava os registros."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--n-boot", type=int, default=None)
     ap.add_argument("--model2-dir", type=Path, default=M2_DIR, help="pasta com run.json e predictions_*.parquet")

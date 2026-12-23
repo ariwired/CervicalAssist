@@ -1,3 +1,5 @@
+"""Caminhos do repositório, manifesto do modelo e verificação de integridade dos artefatos."""
+
 from .manifest import DEFAULT_MANIFEST_PATH, expected_feature_order, load_manifest
 from .paths import (
     EXPERIMENT_CONFIGS_DIR,

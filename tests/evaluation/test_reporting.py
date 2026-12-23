@@ -1,3 +1,5 @@
+"""Testes dos formatos numéricos e da conferência de números do relatório."""
+
 from __future__ import annotations
 
 from cervicalassist.evaluation import reporting

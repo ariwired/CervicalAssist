@@ -1,3 +1,5 @@
+"""Teste de ida e volta das migrações do banco."""
+
 from __future__ import annotations
 
 from alembic import command

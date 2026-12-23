@@ -21,6 +21,7 @@ OUT_DIR = REPO_ROOT / "data" / "splits_model2"
 
 
 def main() -> int:
+    """Grava as partições, confere os grupos e registra as contagens."""
     argparse.ArgumentParser(description=__doc__).parse_args()
     protocol = yaml.safe_load(PROTOCOL.read_text(encoding="utf-8"))
     cric = protocol["data"]["cric_split"]

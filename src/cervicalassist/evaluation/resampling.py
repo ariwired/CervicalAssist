@@ -1,3 +1,9 @@
+"""Bootstrap agrupado por imagem, vetorizado, com intervalos percentil e BCa.
+
+As células da mesma imagem não são independentes; por isso cada réplica sorteia
+imagens inteiras, dentro de cada base de origem.
+"""
+
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
@@ -17,6 +23,8 @@ CHUNK = 500
 
 @dataclass(frozen=True)
 class ClusterDesign:
+    """Grupo de cada célula e estrato de cada grupo."""
+
     group_index: IntArray
     group_labels: tuple[str, ...]
     stratum_of_group: IntArray
@@ -24,14 +32,17 @@ class ClusterDesign:
 
     @property
     def n_cells(self) -> int:
+        """Número de células."""
         return int(self.group_index.shape[0])
 
     @property
     def n_groups(self) -> int:
+        """Número de grupos."""
         return len(self.group_labels)
 
     @classmethod
     def from_labels(cls, groups: Sequence[str], strata: Sequence[str] | None = None) -> ClusterDesign:
+        """Monta o desenho a partir dos rótulos; um grupo não pode ter dois estratos."""
         g = np.asarray(list(groups), dtype=object)
         labels, index = np.unique(g, return_inverse=True)
         if strata is None:
@@ -46,6 +57,7 @@ class ClusterDesign:
         return cls(index.astype(np.int64), tuple(map(str, labels)), stratum_of_group, tuple(map(str, s_labels)))
 
     def subset(self, mask: Any) -> ClusterDesign:
+        """Desenho só com as células da máscara e os grupos que restam."""
         m = np.asarray(mask, dtype=bool)
         groups = [self.group_labels[i] for i in self.group_index[m]]
         strata = [self.stratum_labels[self.stratum_of_group[i]] for i in self.group_index[m]]
@@ -68,6 +80,7 @@ def draw_group_indices(design: ClusterDesign, n_boot: int, seed: int) -> list[In
 
 
 def counts_from_indices(design: ClusterDesign, indices: list[IntArray]) -> FloatArray:
+    """Quantas vezes cada grupo aparece em cada réplica."""
     n_boot = indices[0].shape[0]
     counts = np.zeros((n_boot, design.n_groups), dtype=np.float64)
     rows = np.arange(n_boot)[:, None]
@@ -77,10 +90,12 @@ def counts_from_indices(design: ClusterDesign, indices: list[IntArray]) -> Float
 
 
 def group_counts(design: ClusterDesign, n_boot: int = DEFAULT_B, seed: int = 0) -> FloatArray:
+    """Sorteia as réplicas e devolve as multiplicidades dos grupos."""
     return counts_from_indices(design, draw_group_indices(design, n_boot, seed))
 
 
 def aggregate_by_group(features: Any, design: ClusterDesign) -> FloatArray:
+    """Soma os atributos das células de cada grupo."""
     f = np.asarray(features, dtype=np.float64)
     if f.ndim == 1:
         f = f[:, None]
@@ -90,15 +105,19 @@ def aggregate_by_group(features: Any, design: ClusterDesign) -> FloatArray:
 
 
 def replicate_sums(group_features: FloatArray, counts: FloatArray) -> FloatArray:
+    """Somas dos atributos em cada réplica."""
     return np.asarray(counts @ group_features, dtype=np.float64)
 
 
 def jackknife_sums(group_features: FloatArray) -> FloatArray:
+    """Somas dos atributos com um grupo retirado por vez."""
     return np.asarray(group_features.sum(axis=0)[None, :] - group_features, dtype=np.float64)
 
 
 @dataclass(frozen=True)
 class Interval:
+    """Estimativa com limites, método, nível e número de réplicas indefinidas."""
+
     estimate: float
     low: float
     high: float
@@ -109,10 +128,12 @@ class Interval:
 
     @property
     def unstable(self) -> bool:
+        """Verdadeiro se mais de 1% das réplicas ficou indefinido."""
         return self.n_boot > 0 and self.n_undefined / self.n_boot > 0.01
 
 
 def percentile_interval(estimate: float, replicates: Any, level: float = 0.95) -> Interval:
+    """Intervalo percentil, sem as réplicas indefinidas."""
     r = np.asarray(replicates, dtype=np.float64)
     defined = r[~np.isnan(r)]
     alpha = 1.0 - level
@@ -155,12 +176,15 @@ def bca_interval(estimate: float, replicates: Any, jackknife: Any, level: float 
 
 @dataclass(frozen=True)
 class BootstrapResult:
+    """Estimativa, réplicas e os dois intervalos de uma estatística."""
+
     estimate: float
     replicates: FloatArray
     percentile: Interval
     bca: Interval
 
     def lower_bound(self, level: float = 0.95) -> float:
+        """Limite inferior unilateral no nível dado."""
         defined = self.replicates[~np.isnan(self.replicates)]
         return float(np.quantile(defined, 1.0 - level)) if defined.size else float("nan")
 
@@ -189,6 +213,8 @@ def bootstrap_statistic(
 
 
 def difference(stat_a: Statistic, stat_b: Statistic, width_a: int) -> Statistic:
+    """Diferença entre duas estatísticas calculadas sobre blocos vizinhos de colunas."""
+
     def fn(sums: FloatArray) -> FloatArray:
         return np.asarray(stat_a(sums[..., :width_a]) - stat_b(sums[..., width_a:]), dtype=np.float64)
 
@@ -203,11 +229,13 @@ def paired_difference(
     counts: FloatArray,
     level: float = 0.95,
 ) -> BootstrapResult:
+    """Diferença entre dois classificadores nas mesmas réplicas."""
     joint = np.hstack([features_a, features_b])
     return bootstrap_statistic(difference(stat_a, stat_b, features_a.shape[1]), joint, counts, level)
 
 
 def independent_difference(a: BootstrapResult, b: BootstrapResult, level: float = 0.95) -> BootstrapResult:
+    """Diferença entre dois conjuntos sem células em comum, sem intervalo BCa."""
     estimate = a.estimate - b.estimate
     n = min(a.replicates.shape[0], b.replicates.shape[0])
     reps = a.replicates[:n] - b.replicates[:n]
@@ -230,6 +258,7 @@ class RankedLevels:
 
 
 def ranked_levels(score: Any, features: Any, design: ClusterDesign) -> RankedLevels:
+    """Agrega os atributos por grupo e por valor distinto do escore."""
     s = np.asarray(score, dtype=np.float64)
     f = np.asarray(features, dtype=np.float64)
     if f.ndim == 1:
@@ -241,10 +270,12 @@ def ranked_levels(score: Any, features: Any, design: ClusterDesign) -> RankedLev
 
 
 def _level_sums(ranked: RankedLevels, weights: FloatArray) -> FloatArray:
+    """Somas por nível em cada réplica, a partir dos pesos dos grupos."""
     return np.asarray(np.einsum("bg,guk->buk", weights, ranked.table), dtype=np.float64)
 
 
 def auroc_from_levels(level_sums: FloatArray) -> FloatArray:
+    """AUROC com empates contados pela metade."""
     pos = level_sums[..., 0]
     neg = level_sums[..., 1]
     below = np.cumsum(neg, axis=-1) - neg
@@ -253,6 +284,7 @@ def auroc_from_levels(level_sums: FloatArray) -> FloatArray:
 
 
 def average_precision_from_levels(level_sums: FloatArray) -> FloatArray:
+    """Precisão média, do maior ao menor escore."""
     pos = level_sums[..., ::-1, 0]
     neg = level_sums[..., ::-1, 1]
     cum_pos = np.cumsum(pos, axis=-1)
@@ -280,6 +312,7 @@ def bootstrap_ranked(
     counts: FloatArray,
     level: float = 0.95,
 ) -> BootstrapResult:
+    """Bootstrap agrupado de uma estatística de ordenação, calculado em blocos de réplicas."""
     ones = np.ones((1, ranked.table.shape[0]), dtype=np.float64)
     estimate = float(statistic(_level_sums(ranked, ones))[0])
     reps = np.concatenate(
@@ -299,4 +332,5 @@ def bootstrap_ranked(
 
 
 def seed_stability(first: Interval, second: Interval) -> float:
+    """Maior mudança dos limites entre dois intervalos."""
     return float(max(abs(first.low - second.low), abs(first.high - second.high)))

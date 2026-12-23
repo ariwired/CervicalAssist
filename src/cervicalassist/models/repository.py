@@ -1,3 +1,5 @@
+"""Localização, verificação e carregamento dos checkpoints descritos no manifesto."""
+
 from __future__ import annotations
 
 import logging
@@ -18,6 +20,8 @@ logger = logging.getLogger("cervicalassist.models")
 
 @dataclass
 class LoadedModel:
+    """Rede pronta para inferência, com a origem e o hash do seu checkpoint."""
+
     key: str
     display_name: str
     arch_key: str
@@ -27,6 +31,8 @@ class LoadedModel:
 
 
 class ModelRepository:
+    """Carrega os modelos-base do manifesto, um a um, com o hash conferido antes da leitura."""
+
     def __init__(self, manifest: dict, device: torch.device | None = None):
         self.manifest = manifest
         self.device = device or resolve_device()
@@ -34,6 +40,7 @@ class ModelRepository:
         self.image_size: int = int(manifest["preprocessing"]["image_size"])
 
     def checkpoint_status(self) -> dict[str, dict]:
+        """Informa, por modelo, o checkpoint encontrado e os caminhos procurados."""
         status = {}
         for key, cfg in self.manifest["base_models"].items():
             candidates = [resolve_repo_path(p) for p in cfg["checkpoint_candidates"]]
@@ -42,6 +49,7 @@ class ModelRepository:
         return status
 
     def missing_checkpoints(self) -> list[str]:
+        """Lista os caminhos dos modelos sem checkpoint no disco."""
         return [
             " | ".join(str(c) for c in st["candidates"])
             for st in self.checkpoint_status().values()
@@ -49,6 +57,7 @@ class ModelRepository:
         ]
 
     def load_all(self) -> dict[str, LoadedModel]:
+        """Carrega todos os modelos ou levanta MissingArtifactError com a lista do que falta."""
         missing = self.missing_checkpoints()
         if missing:
             raise MissingArtifactError(missing)
@@ -89,6 +98,7 @@ class ModelRepository:
             ) from exc
 
     def _sanity_forward(self, key: str, model: torch.nn.Module, display: str) -> None:
+        """Passa uma imagem vazia pela rede e confere a dimensão da saída."""
         x = torch.zeros(1, 3, self.image_size, self.image_size, device=self.device)
         with torch.no_grad():
             out = model(x)

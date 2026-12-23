@@ -1,3 +1,5 @@
+"""Associação entre cada arquitetura e o seu método de explicação."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -16,6 +18,7 @@ EXPLAINERS: dict[str, Explainer] = {
 
 
 def describe_target_layers(arch_key: str, cfg: dict) -> list[str]:
+    """Camadas usadas no mapa da arquitetura; lista vazia se ela não tiver método definido."""
     explainer = EXPLAINERS.get(arch_key)
     return explainer.target_layers(cfg) if explainer else []
 
@@ -28,6 +31,10 @@ def generate_gradcam(
     target_idx: int,
     cfg: dict | None = None,
 ) -> dict:
+    """Gera o mapa e a sobreposição, com o método e as camadas usadas.
+
+    Qualquer falha é convertida em XAIError.
+    """
     cfg = cfg or {}
     explainer = EXPLAINERS.get(arch_key)
     try:

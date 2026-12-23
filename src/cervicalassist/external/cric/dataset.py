@@ -1,3 +1,5 @@
+"""Leitura das anotações da base CRIC."""
+
 from __future__ import annotations
 
 import csv
@@ -32,6 +34,8 @@ SECONDARY_CLASSES = ("ASC-US", "ASC-H", "SCC")
 
 @dataclass(frozen=True)
 class CricCell:
+    """Célula anotada, com a imagem, a classe e a posição do núcleo."""
+
     image_id: int
     image_filename: str
     cell_id: int
@@ -41,22 +45,27 @@ class CricCell:
 
     @property
     def key(self) -> str:
+        """Identificador da célula."""
         return f"cric:{self.image_id}:{self.cell_id}"
 
     @property
     def group(self) -> str:
+        """Grupo da célula: a imagem de origem."""
         return f"cric:{self.image_id}"
 
     @property
     def is_primary(self) -> bool:
+        """Verdadeiro para NILM, LSIL e HSIL, as classes da avaliação principal."""
         return self.bethesda in PRIMARY_CLASSES
 
     @property
     def label(self) -> int:
+        """Índice da classe; só é definido para as classes principais."""
         return CLASS_NAMES.index(self.bethesda)
 
 
 def cric_root() -> Path:
+    """Pasta da base CRIC."""
     return datasets_root() / "CRIC"
 
 
@@ -90,4 +99,5 @@ def load_cells(root: Path | None = None) -> list[CricCell]:
 
 
 def image_path(cell: CricCell, root: Path | None = None) -> Path:
+    """Caminho da imagem de campo da célula."""
     return (root or cric_root()) / "images" / cell.image_filename

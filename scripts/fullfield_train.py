@@ -31,6 +31,7 @@ DATA = REPO_ROOT / "data" / "fullfield"
 
 
 def frames(arm: str) -> tuple[pd.DataFrame, pd.DataFrame, str]:
+    """Tabelas de treino e validação de um braço e o CSV de origem."""
     if arm == "crops":
         df = pd.read_csv(DATA / "cells.csv").rename(columns={"crop_path": "path"})
         source = "cells.csv"
@@ -42,6 +43,7 @@ def frames(arm: str) -> tuple[pd.DataFrame, pd.DataFrame, str]:
 
 
 def main() -> int:
+    """Treina o braço pedido e grava pesos, histórico e run.json."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--arm", choices=["crops", "full"], required=True)
     ap.add_argument("--workers", type=int, default=4)

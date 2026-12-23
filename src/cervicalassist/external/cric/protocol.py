@@ -1,3 +1,5 @@
+"""Leitura do protocolo congelado da avaliação externa."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -16,6 +18,7 @@ GUARDED_PATHS: tuple[str, ...] = ("src", "configs", "models", "scripts")
 
 
 def recorded_hash(path: Path = PROTOCOL_HASH_PATH) -> str:
+    """SHA-256 registrado no congelamento."""
     return path.read_text(encoding="utf-8").split()[0].strip().lower()
 
 
@@ -42,6 +45,7 @@ def load_frozen_protocol(
 
 
 def verify_artifacts(protocol: dict[str, Any], root: Path = REPO_ROOT) -> None:
+    """Confere cada artefato listado no protocolo; levanta IntegrityError se algum diferir."""
     for relative, expected in protocol["artifacts"].items():
         if sha256_file(root / relative) != expected:
             raise IntegrityError(f"Artefato {relative} difere do registrado no protocolo.")

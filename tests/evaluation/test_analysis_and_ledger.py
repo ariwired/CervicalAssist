@@ -1,3 +1,5 @@
+"""Testes da análise completa, do registro em JSON e das partições."""
+
 from __future__ import annotations
 
 import json

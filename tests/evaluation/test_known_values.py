@@ -1,3 +1,5 @@
+"""Confere as métricas contra valores calculados à mão ou publicados."""
+
 from __future__ import annotations
 
 import numpy as np

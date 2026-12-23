@@ -33,6 +33,7 @@ YOLO_SPLITS = {"train": "train", "val": "val", "test": "test"}
 
 
 def link_or_copy(src: str, dst: str) -> None:
+    """Cria um link físico ou, se não der, uma cópia."""
     if os.path.exists(dst):
         return
     try:
@@ -42,6 +43,7 @@ def link_or_copy(src: str, dst: str) -> None:
 
 
 def build_yolo(images: pd.DataFrame, cells: pd.DataFrame) -> None:
+    """Monta a pasta do YOLO: imagens, caixas e dataset.yaml."""
     by_image = cells.groupby("image_id")
     for split in YOLO_SPLITS.values():
         (YOLO_DIR / "images" / split).mkdir(parents=True, exist_ok=True)
@@ -67,6 +69,7 @@ def build_yolo(images: pd.DataFrame, cells: pd.DataFrame) -> None:
 
 
 def cric_images() -> pd.DataFrame:
+    """Uma linha por imagem do CRIC, com os rótulos de campo."""
     df = pd.read_csv(CRIC)
     grouped = df.groupby(["image_id", "image_filename"])
     out = grouped["bethesda_system"].agg(
@@ -81,6 +84,7 @@ def cric_images() -> pd.DataFrame:
 
 
 def main() -> int:
+    """Grava as tabelas de imagens e células e o conjunto do detector."""
     argparse.ArgumentParser(description=__doc__).parse_args()
     canonical = pd.concat(
         [pd.read_csv(SPLITS_DIR / f"{s}_split.csv").assign(split=s) for s in ("train", "val", "test")],

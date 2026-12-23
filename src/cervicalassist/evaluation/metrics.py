@@ -1,3 +1,9 @@
+"""Métricas de classificação calculadas a partir da matriz de confusão.
+
+As funções aceitam matrizes nos dois últimos eixos, de modo que a mesma conta serve
+para a estimativa e para todas as réplicas do bootstrap.
+"""
+
 from __future__ import annotations
 
 from typing import Any
@@ -17,6 +23,7 @@ N_CLASSES = 3
 
 
 def safe_divide(num: Any, den: Any) -> FloatArray:
+    """Divisão que devolve NaN onde o denominador é zero."""
     num_arr = np.asarray(num, dtype=np.float64)
     den_arr = np.asarray(den, dtype=np.float64)
     shape = np.broadcast(num_arr, den_arr).shape
@@ -26,6 +33,7 @@ def safe_divide(num: Any, den: Any) -> FloatArray:
 
 
 def confusion_matrix(y_true: Any, y_pred: Any, n_classes: int = N_CLASSES) -> IntArray:
+    """Matriz de confusão com a classe verdadeira nas linhas."""
     t = np.asarray(y_true, dtype=np.int64)
     p = np.asarray(y_pred, dtype=np.int64)
     if t.shape != p.shape:
@@ -36,6 +44,7 @@ def confusion_matrix(y_true: Any, y_pred: Any, n_classes: int = N_CLASSES) -> In
 
 
 def pair_features(y_true: Any, y_pred: Any, n_classes: int = N_CLASSES) -> FloatArray:
+    """Uma coluna por par de classe verdadeira e prevista, com 1 no par da célula."""
     t = np.asarray(y_true, dtype=np.int64)
     p = np.asarray(y_pred, dtype=np.int64)
     out = np.zeros((t.shape[0], n_classes * n_classes), dtype=np.float64)
@@ -44,11 +53,13 @@ def pair_features(y_true: Any, y_pred: Any, n_classes: int = N_CLASSES) -> Float
 
 
 def as_matrix(sums: Any, n_classes: int = N_CLASSES) -> FloatArray:
+    """Reorganiza as somas de pair_features em matrizes de confusão."""
     arr = np.asarray(sums, dtype=np.float64)
     return arr.reshape(*arr.shape[:-1], n_classes, n_classes)
 
 
 def one_vs_rest_counts(cm: Any) -> dict[str, FloatArray]:
+    """Verdadeiros e falsos positivos e negativos de cada classe contra as demais."""
     m = np.asarray(cm, dtype=np.float64)
     tp = np.diagonal(m, axis1=-2, axis2=-1)
     support = m.sum(axis=-1)
@@ -61,6 +72,7 @@ def one_vs_rest_counts(cm: Any) -> dict[str, FloatArray]:
 
 
 def per_class_metrics(cm: Any) -> dict[str, FloatArray]:
+    """Sensibilidade, especificidade, valores preditivos e F1 de cada classe."""
     c = one_vs_rest_counts(cm)
     return {
         "sensitivity": safe_divide(c["tp"], c["tp"] + c["fn"]),
@@ -72,17 +84,20 @@ def per_class_metrics(cm: Any) -> dict[str, FloatArray]:
 
 
 def accuracy(cm: Any) -> FloatArray:
+    """Proporção de acertos."""
     m = np.asarray(cm, dtype=np.float64)
     return safe_divide(np.trace(m, axis1=-2, axis2=-1), m.sum(axis=(-2, -1)))
 
 
 def _mean_over_supported(values: FloatArray, support: FloatArray) -> FloatArray:
+    """Média sobre as classes que têm células verdadeiras no conjunto."""
     mask = support > 0
     total = np.where(mask, np.nan_to_num(values), 0.0).sum(axis=-1)
     return safe_divide(total, mask.sum(axis=-1))
 
 
 def balanced_accuracy(cm: Any) -> FloatArray:
+    """Média da sensibilidade sobre as classes presentes."""
     c = one_vs_rest_counts(cm)
     return _mean_over_supported(per_class_metrics(cm)["sensitivity"], c["support"])
 
@@ -99,12 +114,14 @@ def f1_macro(cm: Any) -> FloatArray:
 
 
 def f1_weighted(cm: Any) -> FloatArray:
+    """Média do F1 ponderada pelo número de células de cada classe."""
     c = one_vs_rest_counts(cm)
     f1 = np.nan_to_num(per_class_metrics(cm)["f1"])
     return safe_divide((f1 * c["support"]).sum(axis=-1), c["support"].sum(axis=-1))
 
 
 def mcc(cm: Any) -> FloatArray:
+    """Coeficiente de correlação de Matthews multiclasse."""
     m = np.asarray(cm, dtype=np.float64)
     t = m.sum(axis=-1)
     p = m.sum(axis=-2)
@@ -116,11 +133,13 @@ def mcc(cm: Any) -> FloatArray:
 
 
 def critical_error_rate(cm: Any) -> FloatArray:
+    """Proporção das células HSIL classificadas como NILM."""
     m = np.asarray(cm, dtype=np.float64)
     return safe_divide(m[..., HSIL, NILM], m[..., HSIL, :].sum(axis=-1))
 
 
 def binary_table(cm: Any) -> dict[str, FloatArray]:
+    """Tabela de anormal (HSIL ou LSIL) contra NILM."""
     m = np.asarray(cm, dtype=np.float64)
     tp = m[..., :NILM, :NILM].sum(axis=(-2, -1))
     fn = m[..., :NILM, NILM].sum(axis=-1)
@@ -130,16 +149,20 @@ def binary_table(cm: Any) -> dict[str, FloatArray]:
 
 
 def binary_sensitivity(cm: Any) -> FloatArray:
+    """Sensibilidade para célula anormal."""
     b = binary_table(cm)
     return safe_divide(b["tp"], b["tp"] + b["fn"])
 
 
 def binary_specificity(cm: Any) -> FloatArray:
+    """Especificidade para célula anormal."""
     b = binary_table(cm)
     return safe_divide(b["tn"], b["tn"] + b["fp"])
 
 
 def recall_of(class_index: int) -> Any:
+    """Estatística que devolve a sensibilidade de uma classe."""
+
     def fn(cm: Any) -> FloatArray:
         return per_class_metrics(cm)["sensitivity"][..., class_index]
 
@@ -147,6 +170,8 @@ def recall_of(class_index: int) -> Any:
 
 
 def class_metric(name: str, class_index: int) -> Any:
+    """Estatística que devolve uma métrica de uma classe."""
+
     def fn(cm: Any) -> FloatArray:
         return per_class_metrics(cm)[name][..., class_index]
 
@@ -154,6 +179,7 @@ def class_metric(name: str, class_index: int) -> Any:
 
 
 def auroc_binary(positive: Any, score: Any) -> float:
+    """AUROC pelo scikit-learn; NaN se só houver uma classe."""
     pos = np.asarray(positive, dtype=bool)
     if pos.all() or not pos.any():
         return float("nan")
@@ -161,6 +187,7 @@ def auroc_binary(positive: Any, score: Any) -> float:
 
 
 def auprc_binary(positive: Any, score: Any) -> float:
+    """Precisão média pelo scikit-learn; NaN se não houver positivos."""
     pos = np.asarray(positive, dtype=bool)
     if not pos.any():
         return float("nan")
@@ -168,6 +195,7 @@ def auprc_binary(positive: Any, score: Any) -> float:
 
 
 def auroc_one_vs_rest(y_true: Any, probs: Any) -> dict[str, float]:
+    """AUROC de cada classe contra as demais e a média das definidas."""
     t = np.asarray(y_true, dtype=np.int64)
     p = np.asarray(probs, dtype=np.float64)
     out = {name: auroc_binary(t == k, p[:, k]) for k, name in enumerate(CLASS_NAMES)}
@@ -177,10 +205,12 @@ def auroc_one_vs_rest(y_true: Any, probs: Any) -> dict[str, float]:
 
 
 def auroc_abnormal(y_true: Any, probs: Any) -> float:
+    """AUROC de anormal contra NILM, com o escore 1 - P(NILM)."""
     t = np.asarray(y_true, dtype=np.int64)
     p = np.asarray(probs, dtype=np.float64)
     return auroc_binary(t != NILM, 1.0 - p[:, NILM])
 
 
 def predicted_labels(probs: Any) -> IntArray:
+    """Classe mais provável de cada célula."""
     return np.asarray(np.argmax(np.asarray(probs, dtype=np.float64), axis=1), dtype=np.int64)

@@ -12,6 +12,7 @@ const METRICS: { key: string; label: string }[] = [
   { key: "accuracy", label: "Acurácia" },
 ];
 
+/** Valor de uma métrica com o intervalo de confiança. */
 function cell(metric: ReferenceMetric | undefined): string {
   if (!metric || metric.value === null) return "—";
   const interval =
@@ -21,6 +22,7 @@ function cell(metric: ReferenceMetric | undefined): string {
   return `${percent(metric.value)}${interval}`;
 }
 
+/** Descrição do modelo e métricas lidas dos registros de avaliação. */
 export function ModelPage() {
   const models = useQuery({ queryKey: ["models"], queryFn: api.models, retry: false });
   if (models.isPending) return <Skeleton lines={6} />;

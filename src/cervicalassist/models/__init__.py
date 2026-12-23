@@ -1,3 +1,5 @@
+"""Arquiteturas, checkpoints e carregamento verificado dos modelos-base."""
+
 from .checkpoints import load_state_dict
 from .device import describe_device, resolve_device
 from .factory import available_models, build_model

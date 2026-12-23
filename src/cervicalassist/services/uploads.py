@@ -1,3 +1,5 @@
+"""Validação dos arquivos enviados."""
+
 from __future__ import annotations
 
 import hashlib
@@ -15,6 +17,8 @@ Image.MAX_IMAGE_PIXELS = MAX_SIDE_PX * MAX_SIDE_PX
 
 @dataclass(frozen=True)
 class ValidatedUpload:
+    """Arquivo aceito, com hash, dimensões e formato."""
+
     content: bytes
     sha256: str
     width: int

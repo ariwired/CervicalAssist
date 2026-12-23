@@ -1,3 +1,5 @@
+"""Perda, dados e laço de treino das redes da iniciação científica."""
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -17,6 +19,8 @@ _DEVICE_TYPE = 'cuda' if torch.cuda.is_available() else 'cpu'
 MODELS_DIR = "results/models"
 
 class FocalLoss(nn.Module):
+    """Perda focal com peso opcional por classe."""
+
     def __init__(self, gamma=2.0, alpha=None, reduction='mean'):
         super(FocalLoss, self).__init__()
         self.gamma = gamma
@@ -32,6 +36,7 @@ class FocalLoss(nn.Module):
             self.alpha = float(alpha)
 
     def forward(self, inputs, targets):
+        """Perda do lote; a média, ou o valor por célula se reduction não for "mean"."""
         ce_loss = F.cross_entropy(inputs, targets, reduction='none')
         pt = torch.exp(-ce_loss)
         focal_weight = (1.0 - pt) ** self.gamma
@@ -47,6 +52,8 @@ class FocalLoss(nn.Module):
         return f_loss
 
 class CervicalCellDataset(Dataset):
+    """Imagens e rótulos listados num DataFrame com as colunas filepath e label."""
+
     def __init__(self, dataframe, transform=None):
         self.dataframe = dataframe.reset_index(drop=True)
         self.transform = transform
@@ -54,9 +61,11 @@ class CervicalCellDataset(Dataset):
         self.labels = dataframe['label'].tolist()
 
     def __len__(self):
+        """Número de imagens."""
         return len(self.dataframe)
 
     def __getitem__(self, idx):
+        """Imagem transformada e rótulo."""
         caminho_img = self.filepaths[idx]
         label = self.labels[idx]
         
@@ -69,6 +78,7 @@ class CervicalCellDataset(Dataset):
 
     
 def build_transforms(params: dict, img_size: int = 224, stats: tuple = ((0.485, 0.456, 0.406), (0.229, 0.224, 0.225))) -> tuple:
+    """Transformações de treino, com aumento de dados, e de validação."""
     scale_min = float(params.get('aug_scale_min', 0.6))
 
     brightness = float(params.get('jitter_brightness', 0.3))
@@ -107,6 +117,7 @@ def build_transforms(params: dict, img_size: int = 224, stats: tuple = ((0.485, 
     return train_transform, val_transform
 
 def set_seed(seed=42):
+    """Fixa as sementes e desliga as otimizações não determinísticas da GPU."""
     random.seed(seed)
     np.random.seed(seed)
     os.environ['PYTHONHASHSEED'] = str(seed)
@@ -119,12 +130,14 @@ def set_seed(seed=42):
     torch.backends.cudnn.benchmark = False
 
 def seed_worker(worker_id):
+    """Semente de cada processo do DataLoader."""
     worker_seed = torch.initial_seed() % 2**32
     np.random.seed(worker_seed)
     random.seed(worker_seed)
 
 
 def train_one_epoch(model, loader, criterion, optimizer, device, scaler):
+    """Treina uma época e devolve a perda média."""
     model.train()
     running_loss = 0.0
 
@@ -146,6 +159,7 @@ def train_one_epoch(model, loader, criterion, optimizer, device, scaler):
     return running_loss / len(loader.dataset)
 
 def evaluate(model, loader, criterion, device, class_names, full_report=False):
+    """F1 macro do modelo ou, com full_report, também perda, F1 de HSIL e relatório por classe."""
     model.eval()
     running_loss = 0.0
     all_preds, all_labels = [], []

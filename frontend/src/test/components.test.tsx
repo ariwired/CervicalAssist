@@ -19,6 +19,7 @@ import { dimensionProblem, staticProblem } from "../pages/NewCasePage";
 import { strongestModel } from "../pages/ReportPage";
 import { HEALTH_OK, MODELS, makeAnalysis, makeCase, mockFetch } from "./fixtures";
 
+/** Abre a interface no caminho dado. */
 function renderApp(path: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(

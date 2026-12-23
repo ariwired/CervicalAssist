@@ -1,3 +1,5 @@
+"""Testes das rotas da API, do envio da imagem ao relatório e à auditoria."""
+
 from __future__ import annotations
 
 import io

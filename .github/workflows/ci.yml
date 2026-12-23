@@ -27,7 +27,9 @@ jobs:
       - name: Testes com pesos sintéticos
         run: pytest --cov --cov-report=term --cov-fail-under=85
       - name: Verificação dos resultados
-        run: python scripts/verify_results.py
+        run: |
+          python scripts/build_results.py
+          python scripts/verify_results.py
 
   frontend:
     runs-on: ubuntu-latest

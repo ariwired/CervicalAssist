@@ -1,3 +1,5 @@
+"""Descreve a base CRIC e planeja a avaliação externa só com rótulos, sem predições no CRIC."""
+
 from __future__ import annotations
 
 import sys
@@ -27,6 +29,7 @@ CRIC_CLASSES = ("NILM", "ASC-US", "LSIL", "ASC-H", "HSIL", "SCC")
 
 
 def summarize(ledger: Ledger, dataset_name: str, group: str, metric: str, values: list[float]) -> float:
+    """Registra os quartis de uma medida e devolve a mediana."""
     arr = np.asarray(values, dtype=np.float64)
     for name, q in (("p25", 25), ("median", 50), ("p75", 75)):
         ledger.add_value(dataset_name, group, f"{metric}_{name}", float(np.percentile(arr, q)), n_cells=int(arr.size))
@@ -90,6 +93,7 @@ def cric_nucleus_diameter(ledger: Ledger, cells: list[dataset.CricCell]) -> floa
 
 
 def describe_labels(ledger: Ledger, cells: list[dataset.CricCell], sizes: dict[str, tuple[int, int]]) -> None:
+    """Registra células por classe, imagens por classe e tamanhos das imagens."""
     per_class = Counter(c.bethesda for c in cells)
     per_image = Counter(c.image_id for c in cells)
     ledger.add_value("cric", "all", "n_cells", float(len(cells)), n_groups=len(per_image))
@@ -107,6 +111,7 @@ def describe_labels(ledger: Ledger, cells: list[dataset.CricCell], sizes: dict[s
 def describe_windows(
     ledger: Ledger, cells: list[dataset.CricCell], sizes: dict[str, tuple[int, int]], sides: dict[str, int]
 ) -> None:
+    """Registra, por tamanho de janela, as células com reflexão e com sobreposição."""
     by_image: dict[int, list[dataset.CricCell]] = {}
     for c in cells:
         by_image.setdefault(c.image_id, []).append(c)
@@ -211,6 +216,7 @@ def power_analysis(ledger: Ledger, cells: list[dataset.CricCell]) -> None:
 
 
 def main() -> int:
+    """Calcula a janela de recorte e o poder amostral e grava external_design.json."""
     cells = dataset.load_cells()
     ledger = Ledger("external_design")
     ledger.add_input(split_path("train"))

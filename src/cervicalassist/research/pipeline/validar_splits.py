@@ -1,3 +1,5 @@
+"""Validação das partições da iniciação científica: distribuição das classes e vazamento."""
+
 import os
 import pandas as pd
 import numpy as np
@@ -11,6 +13,7 @@ LIMIAR_P_VALOR = 0.05
 
 
 def carregar_splits(dir_splits: str = DIR_SPLITS, sufixo: str = '_clahe') -> dict:
+    """Lê os três CSV de partição."""
     splits = {}
     for nome in ['train', 'val', 'test']:
         caminho = os.path.join(dir_splits, f'{nome}_split{sufixo}.csv')
@@ -21,10 +24,12 @@ def carregar_splits(dir_splits: str = DIR_SPLITS, sufixo: str = '_clahe') -> dic
 
 
 def distribuicao_classes(df: pd.DataFrame, col: str = 'target_class') -> pd.Series:
+    """Contagem de células por classe."""
     return df[col].value_counts().sort_index()
 
 
 def teste_qui_quadrado(df_total: pd.DataFrame, splits: dict, col: str = 'target_class') -> pd.DataFrame:
+    """Compara as classes de cada partição com as do restante dos dados."""
     classes_ordenadas = sorted(df_total[col].unique())
     contagem_total = df_total[col].value_counts().reindex(classes_ordenadas, fill_value=0)
 
@@ -48,6 +53,7 @@ def teste_qui_quadrado(df_total: pd.DataFrame, splits: dict, col: str = 'target_
 
 
 def calcular_jsd(df_total: pd.DataFrame, splits: dict, col: str = 'target_class') -> pd.DataFrame:
+    """Distância de Jensen-Shannon entre as distribuições de classes das partições."""
     classes_ordenadas = sorted(df_total[col].unique())
 
     def proporcoes(df):
@@ -81,6 +87,7 @@ def calcular_jsd(df_total: pd.DataFrame, splits: dict, col: str = 'target_class'
 
 
 def calcular_entropia(splits: dict, col: str = 'target_class') -> pd.DataFrame:
+    """Entropia das classes de cada partição, também como fração da máxima."""
     resultados = []
     for nome, df in splits.items():
         proporcoes = df[col].value_counts(normalize=True).values
@@ -104,10 +111,12 @@ def calcular_entropia(splits: dict, col: str = 'target_class') -> pd.DataFrame:
 
 
 def checar_leakage_paths(splits: dict, col: str = 'filepath') -> pd.DataFrame:
+    """Procura arquivos repetidos entre partições."""
     return _checar_intersecoes(splits, col, 'paths')
 
 
 def checar_leakage_cells(splits: dict, col: str = 'patient_id') -> pd.DataFrame:
+    """Procura grupos repetidos entre partições."""
     if not all(col in df.columns for df in splits.values()):
         return pd.DataFrame([{
             'comparacao': 'N/A',
@@ -119,6 +128,7 @@ def checar_leakage_cells(splits: dict, col: str = 'patient_id') -> pd.DataFrame:
     return _checar_intersecoes(splits, col, 'cells')
 
 def checar_domain_shift(df_total: pd.DataFrame, col_classe: str = 'target_class', col_dominio: str = 'dataset') -> pd.DataFrame:
+    """Informa as classes em que uma só base passa de 90% das células."""
     if col_dominio not in df_total.columns:
         return pd.DataFrame()
         
@@ -141,6 +151,7 @@ def checar_domain_shift(df_total: pd.DataFrame, col_classe: str = 'target_class'
     return pd.DataFrame(resultados)
 
 def _checar_intersecoes(splits: dict, col: str, tipo: str) -> pd.DataFrame:
+    """Conta os valores comuns a cada par de partições e às três."""
     conjuntos = {nome: set(df[col]) for nome, df in splits.items()}
     nomes = list(conjuntos.keys())
     resultados = []
@@ -171,12 +182,14 @@ def _checar_intersecoes(splits: dict, col: str, tipo: str) -> pd.DataFrame:
 
 
 def _status_md(passou) -> str:
+    """Texto do resultado de uma verificação."""
     if passou is None:
         return 'N/A'
     return 'PASSOU' if passou else 'FALHOU'
 
 
 def gerar_relatorio(df_qui2: pd.DataFrame, df_jsd: pd.DataFrame, df_entropia: pd.DataFrame, df_leak_paths: pd.DataFrame, df_leak_cells: pd.DataFrame, df_domain: pd.DataFrame, dir_saida: str = DIR_SAIDA, sufixo: str = '_clahe') -> str:
+    """Grava o relatório da validação em Markdown e devolve o seu caminho."""
     linhas = []
     linhas.append('# Relatório de Validação dos Splits\n')
     linhas.append(
@@ -256,6 +269,7 @@ def gerar_relatorio(df_qui2: pd.DataFrame, df_jsd: pd.DataFrame, df_entropia: pd
 
 
 def validar(dir_splits: str = DIR_SPLITS, dir_saida: str = DIR_SAIDA, sufixo: str = '_clahe') -> None:
+    """Executa todas as verificações das partições e grava o relatório."""
     splits = carregar_splits(dir_splits, sufixo=sufixo)
     df_total = pd.concat(splits.values(), ignore_index=True)
 

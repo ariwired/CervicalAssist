@@ -39,6 +39,7 @@ PAIRS = (
 
 
 def threshold_for_sensitivity(positive: np.ndarray, score: np.ndarray, target: float) -> float:
+    """Maior limiar que atinge a sensibilidade alvo nos campos positivos."""
     s = np.sort(score[positive])[::-1]
     return float(s[int(np.ceil(target * s.size)) - 1])
 
@@ -61,6 +62,7 @@ def sipakmed_scores(split: str, aggregate: str) -> pd.DataFrame:
 
 
 def ap_result(score: np.ndarray, positive: np.ndarray, design: resampling.ClusterDesign, counts: np.ndarray):  # noqa: ANN201
+    """AUPRC e AUROC com bootstrap, nas mesmas reamostragens."""
     ranked = resampling.ranked_levels(score, np.column_stack([positive, ~positive]), design)
     return (
         resampling.bootstrap_ranked(resampling.average_precision_from_levels, ranked, counts),
@@ -69,6 +71,10 @@ def ap_result(score: np.ndarray, positive: np.ndarray, design: resampling.Cluste
 
 
 def evaluate_images(ledger: Ledger, aggregate: str, seed: int, n_boot: int) -> None:
+    """Resultados por campo no teste do SIPaKMeD, com o limiar da validação.
+
+    As diferenças entre braços são pareadas, porque todos usam as mesmas reamostragens.
+    """
     val, test = sipakmed_scores("val", aggregate), sipakmed_scores("test", aggregate)
     arms = [*CELL_ARMS, "C_full"]
     dataset = f"test:{aggregate}"
@@ -106,7 +112,7 @@ def evaluate_images(ledger: Ledger, aggregate: str, seed: int, n_boot: int) -> N
             ledger.add_value(dataset, arm, "fields_without_cells", float((test[f"{arm}_n_cells"] == 0).sum()))
             ledger.add_value(dataset, arm, "cells_per_field_median", float(test[f"{arm}_n_cells"].median()))
     for a, b in PAIRS:
-        diff = resampling.independent_difference(ap[a], ap[b])  # mesmas reamostragens: diferença pareada
+        diff = resampling.independent_difference(ap[a], ap[b])
         ledger.add_bootstrap(dataset, f"{a}-minus-{b}", "diff_auprc_field", diff, seed, design.n_cells, design.n_groups)
 
 
@@ -153,6 +159,7 @@ def evaluate_detection(ledger: Ledger, seed: int, n_boot: int) -> None:
 
 
 def evaluate_cric(ledger: Ledger, seed: int, n_boot: int) -> None:
+    """AUPRC e AUROC por imagem no CRIC, para os dois rótulos de campo."""
     images = pd.read_csv(DATA / "cric_images.csv").set_index("image_key")
     full = pd.read_parquet(OUT / "full_cric.parquet").set_index("image_key")
     scores = {"C_full": full.loc[images.index, "p_abnormal"].to_numpy()}
@@ -196,6 +203,7 @@ def evaluate_cric(ledger: Ledger, seed: int, n_boot: int) -> None:
 
 
 def new_ledger(name: str, params: dict[str, object]) -> Ledger:
+    """Registro com o protocolo, as predições e as tabelas usadas."""
     ledger = Ledger(name)
     ledger.add_input(PROTOCOL)
     for p in sorted(OUT.glob("*.parquet")):
@@ -209,6 +217,7 @@ def new_ledger(name: str, params: dict[str, object]) -> Ledger:
 
 
 def show(ledger: Ledger, prefix: str) -> None:
+    """Imprime as linhas com intervalo de um conjunto."""
     for e in ledger.entries:
         if e.dataset.startswith(prefix) and e.ci_low is not None:
             print(
@@ -217,6 +226,7 @@ def show(ledger: Ledger, prefix: str) -> None:
 
 
 def main() -> int:
+    """Grava os registros do teste do SIPaKMeD e do CRIC."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--n-boot", type=int, default=None)
     args = ap.parse_args()

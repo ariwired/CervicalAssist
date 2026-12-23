@@ -1,3 +1,5 @@
+"""Testes da leitura, do recorte e do protocolo congelado do CRIC."""
+
 from __future__ import annotations
 
 import numpy as np

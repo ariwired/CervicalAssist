@@ -6,18 +6,24 @@ import { api } from "../api/client";
 import type { CaseCreated } from "../api/types";
 import { PageHeader, useHealth } from "../components/Layout";
 
+/** Tamanho máximo de um arquivo. */
 export const MAX_BYTES = 10 * 1024 * 1024;
+/** Número máximo de imagens por caso. */
 export const MAX_FILES = 200;
+/** Menor lado aceito, em pixels. */
 export const MIN_SIDE = 32;
+/** Maior lado aceito, em pixels. */
 export const MAX_SIDE = 4096;
 const ACCEPTED = ["image/png", "image/jpeg", "image/bmp", "image/tiff"];
 
+/** Imagem escolhida e o motivo da recusa, se houver. */
 export interface Candidate {
   file: File;
   url: string;
   problem: string | null;
 }
 
+/** Motivo de recusa por formato ou tamanho do arquivo. */
 export function staticProblem(file: File): string | null {
   if (!ACCEPTED.includes(file.type)) return "Formato não aceito (use PNG, JPG, BMP ou TIFF).";
   if (file.size === 0) return "Arquivo vazio.";
@@ -25,12 +31,14 @@ export function staticProblem(file: File): string | null {
   return null;
 }
 
+/** Motivo de recusa pelas dimensões da imagem. */
 export function dimensionProblem(width: number, height: number): string | null {
   if (Math.min(width, height) < MIN_SIDE) return `Imagem muito pequena (${width}×${height} px).`;
   if (Math.max(width, height) > MAX_SIDE) return `Imagem muito grande (${width}×${height} px).`;
   return null;
 }
 
+/** Envio de imagens e criação de um caso. */
 export function NewCasePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();

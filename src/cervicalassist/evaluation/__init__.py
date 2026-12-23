@@ -1,3 +1,5 @@
+"""Avaliação dos classificadores: métricas, reamostragem agrupada, hipóteses e registro dos resultados."""
+
 from .cells import (
     BASE_CLASSIFIERS,
     CLASSIFIERS,

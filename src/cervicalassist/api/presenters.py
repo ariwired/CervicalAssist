@@ -1,3 +1,5 @@
+"""Conversão das linhas do banco nos esquemas de resposta da API."""
+
 from __future__ import annotations
 
 import json
@@ -18,6 +20,7 @@ REFERENCE_SOURCES = (
 
 
 def review_out(row: ReviewRow) -> ReviewOut:
+    """Revisão no formato da API."""
     return ReviewOut(
         id=row.id,
         created_at=row.created_at,
@@ -29,6 +32,7 @@ def review_out(row: ReviewRow) -> ReviewOut:
 
 
 def analysis_out(row: AnalysisRow, storage: ArtifactStorage) -> AnalysisOut:
+    """Análise no formato da API, com os endereços das imagens e dos mapas gravados."""
     images: dict[str, str] = {}
     maps: dict[str, str] = {}
     if row.status == STATUS_DONE:
@@ -70,6 +74,7 @@ def analysis_out(row: AnalysisRow, storage: ArtifactStorage) -> AnalysisOut:
 
 
 def case_summary_out(case: CaseRow) -> CaseSummaryOut:
+    """Resumo do caso no formato da API."""
     s = summarize_case(case)
     return CaseSummaryOut(
         id=case.id,
@@ -89,6 +94,7 @@ def case_summary_out(case: CaseRow) -> CaseSummaryOut:
 
 
 def case_out(case: CaseRow, storage: ArtifactStorage) -> CaseOut:
+    """Caso completo, com as análises na ordem de revisão."""
     ordered = sorted(case.analyses, key=analysis_sort_key)
     return CaseOut(**case_summary_out(case).model_dump(), analyses=[analysis_out(a, storage) for a in ordered])
 

@@ -1,3 +1,10 @@
+"""Partições do modelo 2: SIPaKMeD e Herlev como no modelo 1 e CRIC dividido por imagem.
+
+Os caminhos gravados são relativos a uma raiz, para que o mesmo CSV sirva em outra
+máquina: "datasets:" é a pasta das bases (CERVICALASSIST_DATASETS) e "repo:" é a
+raiz do repositório.
+"""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -23,9 +30,6 @@ CRIC_MAPPING: dict[str, str | None] = {
 }
 SEVERITY = {"NILM": 0, "LSIL": 1, "HSIL": 2}
 
-# Caminhos gravados nos splits são relativos a uma raiz, para que o mesmo CSV
-# sirva em outra máquina: "datasets:" é a pasta das bases (CERVICALASSIST_DATASETS)
-# e "repo:" é a raiz do repositório.
 DATASETS_PREFIX = "datasets:"
 REPO_PREFIX = "repo:"
 CRIC_PREFIX = "repo:outputs/cric"
@@ -34,6 +38,7 @@ COLUMNS = ["cell_id", "path", "origin", "native_class", "target_class", "label",
 
 
 def map_cric_label(bethesda: str) -> str | None:
+    """Converte a classe do CRIC; devolve None para ASC-US e ASC-H."""
     try:
         return CRIC_MAPPING[bethesda]
     except KeyError as exc:
@@ -83,6 +88,7 @@ def split_cric_by_image(cells: pd.DataFrame, fractions: tuple[float, float, floa
 
 
 def canonical_cells(split_csv: Path, split: str) -> pd.DataFrame:
+    """Células de uma partição do modelo 1 no formato comum."""
     df = pd.read_csv(split_csv)
     return pd.DataFrame(
         {
@@ -137,12 +143,14 @@ def check_splits(df: pd.DataFrame) -> None:
 
 
 def summary(df: pd.DataFrame) -> pd.DataFrame:
+    """Contagem de células e de grupos por partição, base e classe."""
     counts = df.groupby(["split", "origin", "target_class"]).size().unstack(fill_value=0)
     counts["groups"] = df.groupby(["split", "origin"])["group"].nunique()
     return counts
 
 
 def resolve(path: str, datasets_root: Path, repo_root: Path = REPO_ROOT) -> Path:
+    """Converte um caminho gravado na partição em caminho do disco."""
     if path.startswith(DATASETS_PREFIX):
         return datasets_root / path[len(DATASETS_PREFIX) :]
     if path.startswith(REPO_PREFIX):

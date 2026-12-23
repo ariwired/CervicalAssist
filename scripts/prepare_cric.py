@@ -1,3 +1,5 @@
+"""Recorta as células do CRIC nas janelas do protocolo congelado."""
+
 from __future__ import annotations
 
 import csv
@@ -29,14 +31,17 @@ MANIFEST_COLUMNS = [
 
 
 def crops_dir(side: int) -> Path:
+    """Pasta dos recortes de um tamanho de janela."""
     return CRIC_OUTPUT / "crops" / str(side)
 
 
 def manifest_path(side: int) -> Path:
+    """CSV com os recortes de um tamanho de janela."""
     return CRIC_OUTPUT / f"manifest_{side}.csv"
 
 
 def main() -> int:
+    """Grava os recortes, um manifesto por janela e a lista de exclusões."""
     protocol, _ = load_frozen_protocol()
     sides = sorted({int(v) for v in protocol["cropping"]["windows"].values()})
     cells = dataset.load_cells()

@@ -1,3 +1,5 @@
+"""Grad-CAM da ViT-B/16 na iniciação científica, com a medida de fidelidade ROAD."""
+
 import os
 import numpy as np
 import pandas as pd
@@ -22,10 +24,13 @@ from dataclasses import dataclass, field
 
 @dataclass
 class RoadFidelityScores:
+    """Escores ROAD ao remover primeiro as regiões mais e as menos relevantes."""
+
     most_relevant: list[float] = field(default_factory=list)
     least_relevant: list[float] = field(default_factory=list)
 
     def summarise(self) -> None:
+        """Imprime a média dos dois escores."""
         print("\n" + "=" * 50)
         print("ROAD Fidelity Evaluation (ViT-B/16 Grad-CAM)")
         print("=" * 50)
@@ -35,12 +40,14 @@ class RoadFidelityScores:
 
 
 def _resolver_dataset(dataloader_or_dataset):
+    """Devolve o conjunto de dados de um DataLoader ou o próprio conjunto."""
     if isinstance(dataloader_or_dataset, DataLoader):
         return dataloader_or_dataset.dataset
     return dataloader_or_dataset
 
 
 def _selecionar_indices_diversos(model: torch.nn.Module, dataset, device: torch.device, class_names: list, n_amostras: int = 8, seed: int = 42) -> tuple[list, pd.DataFrame]:
+    """Seleciona erros, com prioridade para HSIL, e completa com acertos típicos de cada classe."""
     model.eval()
     loader = DataLoader(dataset, batch_size=32, shuffle=False)
 
@@ -108,6 +115,7 @@ def validar_xai_vit(
     sufixo_arquivo: str = "",
     indices: list | None = None,
 ) -> RoadFidelityScores:
+    """Gera a figura dos mapas das células escolhidas e calcula os escores ROAD."""
     print("\n[XAI - VIT] Gerando mapas de atenção")
     model.to(device)
     model.eval()
@@ -206,6 +214,7 @@ def comparar_configuracoes_vit_gradcam(
     n_amostras: int = 8,
     seed: int = 42,
 ) -> tuple[RoadFidelityScores, RoadFidelityScores]:
+    """Compara, nas mesmas células, uma camada sem suavização e três camadas com suavização."""
     dataset = _resolver_dataset(dataloader_or_dataset)
     indices, _ = _selecionar_indices_diversos(model, dataset, device, class_names, n_amostras, seed)
 

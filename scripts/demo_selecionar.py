@@ -34,6 +34,7 @@ PROFILE = "external"
 
 
 def suggest(engine: InferenceEngine, policy, path: Path) -> dict:
+    """Sugestão, probabilidades e prioridade de uma imagem, sem mapas."""
     result = engine.predict(path, PROFILE, generate_xai=False, explain_stacking=False)
     order = result["metadata"]["class_order"]
     probs = [result["ensemble"]["probabilities"][c] for c in order]
@@ -47,6 +48,7 @@ def suggest(engine: InferenceEngine, policy, path: Path) -> dict:
 
 
 def first_matching(engine, policy, rows: pd.DataFrame, root: Path, wanted: str, n: int) -> list[dict]:
+    """Primeiras n células, na ordem dada, cuja sugestão é a classe pedida."""
     chosen = []
     for row in rows.itertuples():
         path = root / row.relative_path
@@ -60,6 +62,7 @@ def first_matching(engine, policy, rows: pd.DataFrame, root: Path, wanted: str, 
 
 
 def cric_case(engine, policy) -> list[dict]:
+    """Células da primeira imagem do CRIC com uma HSIL sugerida como NILM."""
     manifest = pd.read_csv(CRIC / "manifest_140.csv").sort_values(["image_id", "cell_id"])
     for image_id, cells in manifest.groupby("image_id", sort=True):
         hsil = cells[cells["bethesda"] == "HSIL"]
@@ -85,6 +88,7 @@ def cric_case(engine, policy) -> list[dict]:
 
 
 def main() -> int:
+    """Escolhe os dois casos, copia as imagens e grava a seleção."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=OUT)
     args = ap.parse_args()

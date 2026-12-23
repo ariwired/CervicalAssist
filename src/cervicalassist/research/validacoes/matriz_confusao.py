@@ -1,3 +1,5 @@
+"""Figuras de matriz de confusão, curva ROC e curva de precisão e revocação."""
+
 import os
 import numpy as np
 import matplotlib.pyplot as plt
@@ -6,6 +8,7 @@ from sklearn.metrics import confusion_matrix, roc_curve, auc, precision_recall_c
 from sklearn.preprocessing import label_binarize
 
 def plotar_e_salvar_matriz(y_true, y_pred, nomes_classes, nome_modelo):
+    """Grava a figura da matriz de confusão."""
     cm = confusion_matrix(y_true, y_pred)
 
     fig, ax = plt.subplots(figsize=(5, 4), dpi=300)
@@ -41,6 +44,7 @@ def plotar_e_salvar_matriz(y_true, y_pred, nomes_classes, nome_modelo):
     print(f"-> Matriz salva em: {caminho}")
 
 def plotar_pr_curve(y_true, y_probs, class_names, nome_modelo):
+    """Grava a curva de precisão e revocação de cada classe."""
     os.makedirs('results/plots', exist_ok=True)
     plt.figure(figsize=(8, 6))
 
@@ -66,6 +70,7 @@ def plotar_pr_curve(y_true, y_probs, class_names, nome_modelo):
     print(f"-> Curva PR salva em: {caminho_salvar}")
 
 def plotar_e_salvar_roc(y_true, y_probs, nomes_classes, nome_modelo):
+    """Grava a curva ROC de cada classe e a macro, e devolve as áreas."""
     if isinstance(y_true[0], str):
         y_true = [nomes_classes.index(label) for label in y_true]
 

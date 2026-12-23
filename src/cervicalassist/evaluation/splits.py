@@ -1,3 +1,5 @@
+"""Leitura das partições de treino, validação e teste do modelo 1."""
+
 from __future__ import annotations
 
 import csv
@@ -11,6 +13,8 @@ SPLIT_NAMES: tuple[str, str, str] = ("train", "val", "test")
 
 @dataclass(frozen=True)
 class SplitRow:
+    """Célula de uma partição, com origem, classe e grupo."""
+
     cell_id: str
     relative_path: str
     origin: str
@@ -22,10 +26,12 @@ class SplitRow:
 
 
 def split_path(split: str, directory: Path = SPLITS_DIR) -> Path:
+    """Caminho do CSV de uma partição."""
     return directory / f"{split}_split.csv"
 
 
 def load_split(split: str, directory: Path = SPLITS_DIR) -> list[SplitRow]:
+    """Lê uma partição."""
     with open(split_path(split, directory), newline="", encoding="utf-8") as f:
         return [
             SplitRow(
@@ -43,4 +49,5 @@ def load_split(split: str, directory: Path = SPLITS_DIR) -> list[SplitRow]:
 
 
 def shared_groups(a: list[SplitRow], b: list[SplitRow], origin: str) -> set[str]:
+    """Grupos de uma base presentes nas duas listas."""
     return {r.group for r in a if r.origin == origin} & {r.group for r in b if r.origin == origin}

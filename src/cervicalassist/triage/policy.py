@@ -1,3 +1,9 @@
+"""Regras de prioridade da fila e escolha do limiar de HSIL.
+
+A avaliação e a API usam a mesma classe, de modo que a política medida é a que o
+sistema executa.
+"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -43,6 +49,8 @@ RULE_TEXT = {
 
 @dataclass(frozen=True)
 class TriageDecision:
+    """Prioridade de uma célula, com a regra que a definiu e os sinais usados."""
+
     priority: str
     rule: str
     reason: str
@@ -53,6 +61,8 @@ class TriageDecision:
 
 @dataclass(frozen=True)
 class TriagePolicy:
+    """Limiares da política, com a versão e o hash do arquivo de onde vieram."""
+
     hsil_threshold: float
     entropy_threshold: float
     version: str
@@ -89,6 +99,7 @@ class TriagePolicy:
         return priority, rule
 
     def decide(self, ensemble_probs: Any, base_predictions: Any) -> TriageDecision:
+        """Aplica a política a uma única célula."""
         probs = np.asarray(ensemble_probs, dtype=np.float64).reshape(1, -1)
         votes = np.asarray(base_predictions, dtype=np.int64).reshape(1, -1)
         priority, rule = self.classify(probs, votes)
@@ -104,6 +115,7 @@ class TriagePolicy:
 
 
 def load_policy(path: Path | None = None) -> TriagePolicy:
+    """Lê a política do caminho dado ou de configs/triage_policy.yaml."""
     p = Path(path or DEFAULT_POLICY_PATH)
     data = yaml.safe_load(p.read_text(encoding="utf-8"))
     return TriagePolicy(

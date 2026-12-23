@@ -1,3 +1,5 @@
+"""Testes da ordem das entradas e da explicação do meta-modelo."""
+
 import pytest
 
 from cervicalassist.config import REPO_ROOT

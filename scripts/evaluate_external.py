@@ -1,3 +1,5 @@
+"""Avaliação externa no CRIC conforme o protocolo congelado, com as análises de sensibilidade."""
+
 from __future__ import annotations
 
 import argparse
@@ -50,6 +52,7 @@ SENSITIVITY_META_MODELS = {
 
 
 def predictions_path(variant: str) -> Path:
+    """Arquivo de predições de uma variante de recorte."""
     return CRIC_OUTPUT / ("predictions.parquet" if variant == "primary" else f"predictions_{variant}.parquet")
 
 
@@ -73,10 +76,12 @@ def run_inference(predictor: BatchPredictor, side: int, profile: str, variant: s
 
 
 def probabilities(frame: pd.DataFrame, classifier: str) -> np.ndarray:
+    """Probabilidades de um classificador, na ordem das classes."""
     return frame[[f"{classifier}_{label}" for label in CLASS_NAMES]].to_numpy(dtype=np.float64)
 
 
 def primary_set(frame: pd.DataFrame, name: str, classifiers: tuple[str, ...] = CLASSIFIERS) -> PredictionSet:
+    """Conjunto de predições só com as células NILM, LSIL e HSIL."""
     sub = frame[frame["bethesda"].isin(CLASS_NAMES)].reset_index(drop=True)
     ps = PredictionSet(
         name,
@@ -91,6 +96,7 @@ def primary_set(frame: pd.DataFrame, name: str, classifiers: tuple[str, ...] = C
 
 
 def statistic_bootstrap(ps: PredictionSet, classifier: str, metric: str, seed: int, n_boot: int) -> BootstrapResult:
+    """Bootstrap por imagem de uma métrica de um classificador."""
     design = ps.design(stratified=True)
     counts = resampling.group_counts(design, n_boot, seed)
     sums = resampling.aggregate_by_group(metrics.pair_features(ps.y_true, ps.predictions(classifier)), design)
@@ -98,6 +104,7 @@ def statistic_bootstrap(ps: PredictionSet, classifier: str, metric: str, seed: i
 
 
 def decide_h1(ledger: Ledger, ctx: EvaluationContext, comparator: str, margin: float, dataset: str) -> None:
+    """Diferença pareada de sensibilidade para HSIL e decisão de não inferioridade."""
     stat = on_matrix(metrics.recall_of(HSIL))
     result = resampling.paired_difference(
         stat, ctx.pair_sums(STACKING), stat, ctx.pair_sums(comparator), ctx.counts, level=0.90
@@ -158,6 +165,7 @@ def decide_h2(ledger: Ledger, cric: PredictionSet, protocol: dict[str, Any], n_b
 
 
 def secondary_classes(ledger: Ledger, frame: pd.DataFrame, seed: int, n_boot: int) -> None:
+    """Descreve para onde vão as células ASC-US, ASC-H e SCC, que as redes não preveem."""
     for label in SECONDARY_CLASSES:
         sub = frame[frame["bethesda"] == label].reset_index(drop=True)
         design = ClusterDesign.from_labels([f"cric:{i}" for i in sub["image_id"]])
@@ -219,6 +227,7 @@ def image_level(ledger: Ledger, frame: pd.DataFrame, threshold: float, seed: int
 
 
 def contributions(ledger: Ledger, cric: PredictionSet, estimator: Any) -> None:
+    """Contribuição média absoluta de cada rede para a saída do stacking no CRIC."""
     values, _ = linear_contributions(estimator, cric.stacking_features())
     mean_abs = np.abs(values).mean(axis=0)
     ledger.tables["cric|stacking|mean_abs_contribution"] = {
@@ -235,6 +244,7 @@ def contributions(ledger: Ledger, cric: PredictionSet, estimator: Any) -> None:
 def sensitivity_variant(
     ledger: Ledger, ps: PredictionSet, dataset: str, comparator: str, margin: float, seed: int, n_boot: int
 ) -> None:
+    """Repete a matriz de confusão e a decisão de H1 num conjunto alternativo."""
     ctx = EvaluationContext.create(ledger, ps, dataset, seed, n_boot)
     ledger.add_value(dataset, "all", "n_cells", ps.n, n_groups=ctx.design.n_groups)
     evaluate_confusion(ctx)
@@ -243,6 +253,7 @@ def sensitivity_variant(
 
 
 def main() -> int:
+    """Prediz ou reaproveita as predições e grava os registros da avaliação externa."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--device", default=None)
     parser.add_argument("--reuse-predictions", action="store_true")

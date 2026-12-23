@@ -7,6 +7,7 @@ import { EVENT_LABEL, dateTime } from "../lib/format";
 
 const PAGE_SIZE = 25;
 
+/** Trilha de auditoria, com filtro por evento e paginação. */
 export function AuditPage() {
   const [eventType, setEventType] = useState("");
   const [page, setPage] = useState(0);

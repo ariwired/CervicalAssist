@@ -1,3 +1,5 @@
+"""Testes pareados, ajuste de comparações múltiplas, intervalos exatos e não inferioridade."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -15,6 +17,8 @@ from .resampling import BootstrapResult, ClusterDesign
 
 @dataclass(frozen=True)
 class PairedCounts:
+    """Acertos e erros conjuntos de dois classificadores nas mesmas células."""
+
     both_correct: int
     only_a: int
     only_b: int
@@ -22,16 +26,19 @@ class PairedCounts:
 
     @property
     def n(self) -> int:
+        """Total de células."""
         return self.both_correct + self.only_a + self.only_b + self.both_wrong
 
 
 def paired_counts(correct_a: Any, correct_b: Any) -> PairedCounts:
+    """Conta acertos e erros conjuntos."""
     a = np.asarray(correct_a, dtype=bool)
     b = np.asarray(correct_b, dtype=bool)
     return PairedCounts(int(np.sum(a & b)), int(np.sum(a & ~b)), int(np.sum(~a & b)), int(np.sum(~a & ~b)))
 
 
 def mcnemar_exact(only_a: int, only_b: int) -> float:
+    """Valor de p do teste de McNemar exato; vale 1 se não houver discordantes."""
     if only_a + only_b == 0:
         return 1.0
     table = [[0, only_a], [only_b, 0]]
@@ -40,6 +47,8 @@ def mcnemar_exact(only_a: int, only_b: int) -> float:
 
 @dataclass(frozen=True)
 class ClusteredMcNemar:
+    """Estatística, valor de p e número de grupos do teste agrupado."""
+
     statistic: float
     p_value: float
     n_clusters: int
@@ -70,6 +79,7 @@ def mcnemar_clustered(correct_a: Any, correct_b: Any, design: ClusterDesign) -> 
 
 
 def holm(p_values: Any) -> FloatArray:
+    """Valores de p ajustados pelo método de Holm."""
     p = np.asarray(p_values, dtype=np.float64)
     if p.size == 0:
         return p
@@ -77,6 +87,7 @@ def holm(p_values: Any) -> FloatArray:
 
 
 def wilson_interval(successes: int, n: int, level: float = 0.95) -> tuple[float, float]:
+    """Intervalo de Wilson para uma proporção."""
     if n == 0:
         return float("nan"), float("nan")
     low, high = proportion_confint(successes, n, alpha=1.0 - level, method="wilson")
@@ -84,6 +95,7 @@ def wilson_interval(successes: int, n: int, level: float = 0.95) -> tuple[float,
 
 
 def clopper_pearson(successes: int, n: int, level: float = 0.95) -> tuple[float, float]:
+    """Intervalo exato de Clopper-Pearson para uma proporção."""
     if n == 0:
         return float("nan"), float("nan")
     alpha = 1.0 - level
@@ -94,6 +106,8 @@ def clopper_pearson(successes: int, n: int, level: float = 0.95) -> tuple[float,
 
 @dataclass(frozen=True)
 class DiscordantRatio:
+    """Razão de discordantes com intervalo."""
+
     ratio: float
     low: float
     high: float
@@ -115,6 +129,8 @@ def discordant_ratio(only_a: int, only_b: int, level: float = 0.95) -> Discordan
 
 @dataclass(frozen=True)
 class NonInferiority:
+    """Resultado do teste de não inferioridade."""
+
     difference: float
     lower_bound: float
     margin: float

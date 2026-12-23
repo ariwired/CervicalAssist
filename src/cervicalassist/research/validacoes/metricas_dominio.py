@@ -1,9 +1,12 @@
+"""Métricas separadas por base de origem."""
+
 import numpy as np
 import pandas as pd
 from sklearn.metrics import classification_report
 
 
 def metricas_por_dominio(y_true, y_pred, dataset_origem, class_names) -> pd.DataFrame:
+    """Precisão, sensibilidade e F1 de cada classe em cada base."""
     y_true = np.asarray(y_true)
     y_pred = np.asarray(y_pred)
     dataset_origem = np.asarray(dataset_origem)

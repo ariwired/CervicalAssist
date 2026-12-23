@@ -1,3 +1,5 @@
+"""Testes da construção das redes e da carga de pesos."""
+
 import pytest
 import torch
 

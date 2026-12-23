@@ -1,6 +1,6 @@
 # Auditoria metodológica
 
-Verificação dos pontos críticos da metodologia herdada da iniciação científica, com o que foi feito em cada um. Os números estão nos artefatos indicados e em `reports/RESULTADOS_TCC.md`; este documento não repete valores.
+Verificação dos pontos críticos da metodologia herdada da iniciação científica, com o que foi feito em cada um. Os números estão nos artefatos indicados; este documento não repete valores.
 
 ## P0-1. Geração canônica dos experimentos
 
@@ -78,4 +78,4 @@ Verificação dos pontos críticos da metodologia herdada da iniciação cientí
 | Disponibilidade de código e modelo | atendido | repositório; pesos fora do git |
 | Uso pretendido e integração ao fluxo | atendido | README, página "Sobre o modelo" |
 | Avaliação com usuários | não atendido | fora do escopo ético; avaliação heurística em `reports/avaliacao_heuristica.md` |
-| Limitações | atendido | `RESULTADOS_TCC.md` |
+| Limitações | atendido | README |

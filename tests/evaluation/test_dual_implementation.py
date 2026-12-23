@@ -1,3 +1,5 @@
+"""Compara as métricas principais com a segunda implementação em dados sintéticos."""
+
 from __future__ import annotations
 
 import numpy as np

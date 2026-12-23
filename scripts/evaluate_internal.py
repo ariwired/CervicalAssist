@@ -1,3 +1,5 @@
+"""Avaliação do modelo 1 no teste interno, com a calibração e a política definidas na validação."""
+
 from __future__ import annotations
 
 import argparse
@@ -41,6 +43,7 @@ SENSITIVITY_META_MODELS = {
 
 
 def new_ledger(name: str, n_boot: int) -> Ledger:
+    """Registro com as predições, os artefatos e os parâmetros usados."""
     ledger = Ledger(name)
     for split in ("val", "test"):
         for classifier in BASE_CLASSIFIERS:
@@ -53,6 +56,7 @@ def new_ledger(name: str, n_boot: int) -> Ledger:
 
 
 def temperatures() -> dict[str, float]:
+    """Temperaturas de cada classificador, ajustadas na validação."""
     selection = read_ledger(LEDGER_DIR / "validation_selection.json")
     return {c: float(find_entry(selection, "val", c, "temperature")["value"]) for c in CLASSIFIERS}
 
@@ -135,6 +139,7 @@ def origin_probe(val: PredictionSet, ledger: Ledger, n_boot: int) -> None:
 
 
 def leakage_sensitivity(test: PredictionSet, ledger: Ledger, n_boot: int) -> None:
+    """Repete a avaliação sem as células de grupos do Herlev presentes em mais de uma partição."""
     train, held_out = load_split("train"), load_split("test")
     leaked = shared_groups(train, held_out, "herlev") | shared_groups(load_split("val"), held_out, "herlev")
     keep = np.asarray([g not in leaked for g in test.groups], dtype=bool)
@@ -148,6 +153,7 @@ def leakage_sensitivity(test: PredictionSet, ledger: Ledger, n_boot: int) -> Non
 
 
 def meta_model_sensitivity(test: PredictionSet, ledger: Ledger, n_boot: int) -> None:
+    """Compara a regressão logística com os outros meta-modelos, ajustados nas mesmas predições OOF."""
     y_oof, x_oof = load_recorded_oof()
     probs = {STACKING: test.probs[STACKING]}
     for name, estimator in SENSITIVITY_META_MODELS.items():
@@ -173,6 +179,7 @@ def meta_model_sensitivity(test: PredictionSet, ledger: Ledger, n_boot: int) -> 
 
 
 def stacking_identity(test: PredictionSet, ledger: Ledger) -> None:
+    """Confere que as contribuições somadas ao intercepto reproduzem a saída do stacking."""
     estimator = canonical_meta_estimator()
     x = test.stacking_features()
     contributions, intercept = linear_contributions(estimator, x)
@@ -194,6 +201,7 @@ def stacking_identity(test: PredictionSet, ledger: Ledger) -> None:
 
 
 def main() -> int:
+    """Grava a comparação com a iniciação científica, o teste, a validação e as sensibilidades."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--n-boot", type=int, default=resampling.DEFAULT_B)
     args = parser.parse_args()

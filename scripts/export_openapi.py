@@ -1,3 +1,5 @@
+"""Gera docs/api.md a partir do esquema OpenAPI do serviço."""
+
 from __future__ import annotations
 
 import json
@@ -11,6 +13,7 @@ TARGET = REPO_ROOT / "docs" / "api.md"
 
 
 def schema_name(ref: dict[str, Any]) -> str:
+    """Nome legível de um esquema, com listas por extenso."""
     if "$ref" in ref:
         return ref["$ref"].rsplit("/", 1)[-1]
     if ref.get("type") == "array":
@@ -19,6 +22,7 @@ def schema_name(ref: dict[str, Any]) -> str:
 
 
 def main() -> int:
+    """Grava a tabela de rotas e os esquemas."""
     spec = create_app().openapi()
     lines = [
         "# API do CervicalAssist",

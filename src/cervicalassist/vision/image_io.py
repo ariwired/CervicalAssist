@@ -1,3 +1,5 @@
+"""Decodificação e validação de tamanho das imagens de entrada."""
+
 from __future__ import annotations
 
 import io
@@ -37,6 +39,11 @@ def _validate_size(img: Image.Image) -> None:
 
 
 def load_image(source: Any) -> Image.Image:
+    """Lê caminho, bytes, arquivo aberto ou imagem PIL e devolve a imagem em RGB.
+
+    Levanta InvalidImageError se o conteúdo não for decodificável ou se algum lado
+    estiver fora do intervalo de MIN_SIDE_PX a MAX_SIDE_PX.
+    """
     try:
         img = _open(source)
     except Exception as exc:

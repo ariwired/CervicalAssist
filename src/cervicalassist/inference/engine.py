@@ -1,3 +1,5 @@
+"""Orquestração de uma análise, da imagem ao resultado com explicações e tempos."""
+
 from __future__ import annotations
 
 import logging
@@ -21,6 +23,12 @@ logger = logging.getLogger("cervicalassist.engine")
 
 
 class InferenceEngine:
+    """Mantém os modelos em memória e executa a análise de uma imagem por vez.
+
+    Não conhece a API nem o banco. Com load=False, só lê o manifesto; os modelos
+    entram em memória na chamada a load().
+    """
+
     def __init__(self, manifest_path=None, meta_path=None, device: str | None = None, load: bool = True):
         self.manifest = load_manifest(manifest_path)
         self.class_order: list[str] = list(self.manifest["class_order"])
@@ -37,6 +45,7 @@ class InferenceEngine:
             self.load()
 
     def artifact_report(self) -> list[dict]:
+        """Situação de cada artefato no disco, para a rota de saúde da API."""
         rows = [
             {
                 "name": self.manifest["base_models"][key]["display_name"],
@@ -49,6 +58,7 @@ class InferenceEngine:
         return rows
 
     def load(self) -> None:
+        """Carrega os modelos-base e o meta-modelo, com os hashes conferidos."""
         missing = self.repository.missing_checkpoints()
         if not self.meta_path.is_file():
             missing.append(f"{self.meta_path}  (gere com: python scripts/rebuild_stacking_meta.py)")
@@ -64,6 +74,11 @@ class InferenceEngine:
         generate_xai: bool = True,
         explain_stacking: bool = True,
     ) -> dict:
+        """Analisa uma imagem e devolve sugestão, probabilidades, explicações, imagens e metadados.
+
+        dataset_profile escolhe o limite do CLAHE. Uma falha nas explicações é registrada
+        no resultado e não impede a sugestão.
+        """
         if not self.models or self.meta is None:
             raise MissingArtifactError(["Modelos não carregados: chame engine.load()."])
 
@@ -134,6 +149,7 @@ class InferenceEngine:
     def _gradcam_or_error(
         self, model: LoadedModel, batch: torch.Tensor, pre: PreprocessedImage, target_idx: int, cfg: dict, info: dict
     ) -> dict:
+        """Gera o mapa do modelo para a classe que ele previu ou devolve a mensagem de erro."""
         try:
             out = generate_gradcam(model.arch_key, model.module, batch, pre.model_input_rgb, target_idx, cfg)
             out.update(

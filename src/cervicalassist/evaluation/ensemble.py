@@ -1,3 +1,5 @@
+"""Aplicação do meta-modelo canônico às predições das três redes."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -11,6 +13,7 @@ from .metrics import CLASS_NAMES, FloatArray
 
 
 def canonical_meta_estimator() -> Any:
+    """Carrega o meta-modelo do manifesto e confere a ordem das classes."""
     manifest = load_manifest()
     if tuple(manifest["class_order"]) != CLASS_NAMES:
         raise ValueError("manifest class order differs from HSIL, LSIL, NILM")
@@ -21,10 +24,12 @@ def canonical_meta_estimator() -> Any:
 
 
 def stacking_probabilities(estimator: Any, features: FloatArray) -> FloatArray:
+    """Probabilidades do meta-modelo para uma matriz de entradas."""
     return np.asarray(estimator.predict_proba(features), dtype=np.float64)
 
 
 def with_stacking(ps: PredictionSet, estimator: Any | None = None) -> PredictionSet:
+    """Acrescenta o stacking ao conjunto, com o meta-modelo canônico por padrão."""
     est = estimator if estimator is not None else canonical_meta_estimator()
     out = ps.with_probs(STACKING, stacking_probabilities(est, ps.stacking_features()))
     check_prediction_set(out)
@@ -32,6 +37,7 @@ def with_stacking(ps: PredictionSet, estimator: Any | None = None) -> Prediction
 
 
 def load_canonical(split: str) -> PredictionSet:
+    """Predições registradas de uma partição, já com o stacking."""
     return with_stacking(load_recorded_split(split))
 
 

@@ -1,3 +1,5 @@
+"""Testes das medidas aplicadas aos mapas Grad-CAM."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -66,6 +68,8 @@ def test_trapezoid_area():
 
 
 class BrightnessModel(torch.nn.Module):
+    """Modelo cuja saída depende só do brilho, para conferir remoção e inserção."""
+
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         left = x[:, :, :, :14].mean(dim=(1, 2, 3))
         return torch.stack([left * 20, torch.zeros_like(left)], dim=1)

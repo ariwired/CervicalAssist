@@ -1,6 +1,6 @@
 # Desvios de protocolo e decisões registradas
 
-Cada item informa data, o que mudou em relação ao pré-projeto ou ao protocolo congelado, o motivo e o impacto. Os valores numéricos citados estão nos artefatos de `outputs/metrics/` e em `reports/RESULTADOS_TCC.md`.
+Cada item informa data, o que mudou em relação ao pré-projeto ou ao protocolo congelado, o motivo e o impacto. Os valores numéricos citados estão nos artefatos de `outputs/metrics/`.
 
 ## Decisões tomadas antes da avaliação externa
 

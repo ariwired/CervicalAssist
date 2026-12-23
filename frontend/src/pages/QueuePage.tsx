@@ -7,6 +7,7 @@ import { PriorityBadge } from "../components/Badges";
 import { ErrorNote, PageHeader, Skeleton } from "../components/Layout";
 import { PRIORITY_LABEL, REVIEW_STATUS_LABEL, dateTime, percent } from "../lib/format";
 
+/** Fila de trabalho, com filtros, na ordem definida pela API. */
 export function QueuePage() {
   const [priority, setPriority] = useState("");
   const [reviewStatus, setReviewStatus] = useState("");

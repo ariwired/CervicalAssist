@@ -1,3 +1,5 @@
+"""Testes do experimento de campo inteiro: caixas, pareamento e pontuação por imagem."""
+
 from __future__ import annotations
 
 from pathlib import Path

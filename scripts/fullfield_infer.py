@@ -37,6 +37,7 @@ CRIC_CROPS = REPO_ROOT / "outputs" / "cric"
 
 
 def load_classifier(arm: str, device: torch.device) -> torch.nn.Module:
+    """Classificador binário de um braço, em modo de avaliação."""
     model = build_model(2, pretrained=False).to(device)
     state = torch.load(
         REPO_ROOT / "results" / "models" / f"fullfield_{arm}.pth", map_location=device, weights_only=True
@@ -46,6 +47,7 @@ def load_classifier(arm: str, device: torch.device) -> torch.nn.Module:
 
 
 def open_rgb(path: Path, scale: float = 1.0) -> Image.Image:
+    """Lê a imagem em RGB e a redimensiona pelo fator dado."""
     with Image.open(path) as im:
         image = im.convert("RGB")
     if scale != 1.0:
@@ -86,6 +88,7 @@ def crops_from_boxes(boxes: pd.DataFrame, paths: dict[str, Path], margin: float)
 
 
 def image_paths() -> dict[str, Path]:
+    """Caminho de cada campo das duas bases."""
     root = datasets_root()
     sip = pd.read_csv(DATA / "images.csv")
     cric = pd.read_csv(DATA / "cric_images.csv")
@@ -95,6 +98,7 @@ def image_paths() -> dict[str, Path]:
 
 
 def main() -> int:
+    """Classifica recortes, detecções e campos inteiros e grava as probabilidades."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--part", choices=["crops", "detections", "full", "all"], default="all")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")

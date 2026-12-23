@@ -1,3 +1,5 @@
+"""Reconstrução do meta-modelo a partir das predições fora da dobra (OOF) das três redes."""
+
 from __future__ import annotations
 
 import hashlib
@@ -16,12 +18,15 @@ RANDOM_STATE = 42
 
 @dataclass(frozen=True)
 class EstimatorSpec:
+    """Tipo, hiperparâmetros e origem da configuração do meta-modelo."""
+
     name: str
     params: dict
     origin: str
 
 
 def sha256_file(path: Path) -> str:
+    """Calcula o SHA-256 do arquivo, lido em blocos de 1 MiB."""
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
@@ -30,6 +35,7 @@ def sha256_file(path: Path) -> str:
 
 
 def make_estimator(name: str, params: dict):
+    """Cria o estimador pelo nome, com semente fixa."""
     from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
     from sklearn.linear_model import LogisticRegression
 
@@ -51,6 +57,7 @@ def _load_recorded_params(repo_root: Path, required: bool) -> dict:
 
 
 def _load_oof_matrix(manifest: dict, repo_root: Path) -> tuple[np.ndarray, np.ndarray, list[Path]]:
+    """Empilha as probabilidades OOF das redes e confere se os rótulos estão na mesma ordem."""
     prefixes = [cfg["feature_prefix"] for cfg in manifest["base_models"].values()]
     oof_files = [repo_root / "results" / "predictions" / f"{p}_previsoes_oof.json" for p in prefixes]
     missing = [str(p) for p in oof_files if not p.is_file()]
@@ -80,6 +87,7 @@ def _resolve_spec(
     override_params: dict | None,
     use_json_champion: bool,
 ) -> EstimatorSpec:
+    """Escolhe a configuração: a pedida, a campeã registrada ou a do manifesto, nessa ordem."""
     if override_name:
         return EstimatorSpec(override_name, dict(override_params or {}), "override-manual")
     if use_json_champion:
@@ -131,6 +139,7 @@ def rebuild_meta_model(
     override_params: dict | None = None,
     use_json_champion: bool = False,
 ):
+    """Ajusta o meta-modelo nas predições OOF e devolve o estimador e a sua proveniência."""
     recorded = _load_recorded_params(repo_root, required=use_json_champion)
     X, y, oof_files = _load_oof_matrix(manifest, repo_root)
     spec = _resolve_spec(manifest, recorded, override_name, override_params, use_json_champion)
@@ -140,6 +149,10 @@ def rebuild_meta_model(
 
 
 def verify_against_recorded(estimator, manifest: dict, repo_root: Path = REPO_ROOT, tol: float = 1e-9) -> dict:
+    """Compara as métricas do teste interno, por base e classe, com as gravadas.
+
+    Devolve checked=False, com o motivo, se faltar algum arquivo.
+    """
     import pandas as pd
     from sklearn.metrics import classification_report
 

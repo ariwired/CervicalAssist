@@ -1,3 +1,5 @@
+"""Testes das análises da avaliação externa em dados sintéticos."""
+
 from __future__ import annotations
 
 import importlib.util

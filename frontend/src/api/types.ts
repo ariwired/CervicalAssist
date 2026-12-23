@@ -1,7 +1,13 @@
+/** Tipos das respostas da API, equivalentes aos esquemas de src/cervicalassist/api/schemas.py. */
+
+/** Classes do Sistema Bethesda previstas pelas redes. */
 export type ClassName = "HSIL" | "LSIL" | "NILM";
+/** Prioridade na fila de revisão. */
 export type Priority = "prioritaria" | "inconclusiva" | "rotina";
+/** Situação da revisão de um caso. */
 export type ReviewStatus = "pendente" | "em_revisao" | "concluida";
 
+/** Decisão da pessoa revisora sobre uma análise. */
 export interface Review {
   id: number;
   created_at: string;
@@ -11,6 +17,7 @@ export interface Review {
   justification: string | null;
 }
 
+/** Saída de uma das três redes. */
 export interface ModelOutput {
   display_name: string;
   predicted_class: ClassName;
@@ -18,12 +25,14 @@ export interface ModelOutput {
   probabilities: Record<ClassName, number>;
 }
 
+/** Parcelas da pontuação de uma classe no stacking. */
 export interface ClassContribution {
   intercept: number;
   values: number[];
   logit: number;
 }
 
+/** Resultado completo da inferência para uma imagem. */
 export interface AnalysisResult {
   class_order: ClassName[];
   ensemble: { predicted_class: ClassName; confidence: number; probabilities: Record<ClassName, number> };
@@ -57,6 +66,7 @@ export interface AnalysisResult {
   clahe_clip_limit: number;
 }
 
+/** Análise de uma imagem, com versões e hashes dos artefatos usados. */
 export interface Analysis {
   id: string;
   case_id: string;
@@ -82,6 +92,7 @@ export interface Analysis {
   maps: Record<string, string>;
 }
 
+/** Linha da fila de trabalho. */
 export interface CaseSummary {
   id: string;
   created_at: string;
@@ -98,15 +109,18 @@ export interface CaseSummary {
   processing: boolean;
 }
 
+/** Caso com as análises. */
 export interface CaseDetail extends CaseSummary {
   analyses: Analysis[];
 }
 
+/** Caso criado e arquivos recusados. */
 export interface CaseCreated {
   case: CaseDetail;
   rejected: { filename: string; reason: string }[];
 }
 
+/** Estado do serviço e conferência dos artefatos. */
 export interface Health {
   status: "ok" | "indisponivel";
   reason: string | null;
@@ -117,6 +131,7 @@ export interface Health {
   artifacts: { name: string; ok: boolean; sha256: string | null }[];
 }
 
+/** Perfil de pré-processamento. */
 export interface Profile {
   name: string;
   label: string;
@@ -124,6 +139,7 @@ export interface Profile {
   research_only: boolean;
 }
 
+/** Métrica medida na avaliação do modelo. */
 export interface ReferenceMetric {
   dataset: string;
   classifier: string;
@@ -134,6 +150,7 @@ export interface ReferenceMetric {
   n_cells: number | null;
 }
 
+/** Descrição do modelo, da política de fila e das métricas de referência. */
 export interface ModelsInfo {
   model_version: string;
   description: string | null;
@@ -158,6 +175,7 @@ export interface ModelsInfo {
   external_evaluation_available: boolean;
 }
 
+/** Dados do relatório de um caso. */
 export interface Report {
   generated_at: string;
   case: CaseDetail;
@@ -166,6 +184,7 @@ export interface Report {
   warnings: string[];
 }
 
+/** Evento da trilha de auditoria. */
 export interface AuditEvent {
   id: number;
   created_at: string;
@@ -175,6 +194,7 @@ export interface AuditEvent {
   summary: string;
 }
 
+/** Página da trilha de auditoria. */
 export interface AuditList {
   items: AuditEvent[];
   total: number;
