@@ -46,7 +46,6 @@ nohup.out
 Thumbs.db
 *.swp
 
-docs/context/**
 
 demo/samples/*
 !demo/samples/README.md
