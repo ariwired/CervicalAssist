@@ -5,16 +5,14 @@ Cada item informa data, o que mudou em relação ao pré-projeto ou ao protocolo
 ## Decisões tomadas antes da avaliação externa
 
 ### 1. Enquadramento ético da avaliação externa (16/11/2026)
-- Registro: a autora declarou que a avaliação externa, por ser apenas validação em base pública (CRIC Cervix, licença CC BY 4.0, sem identificação de pacientes), não requer apreciação por comitê de ética.
-- Não há registro de data de verificação desse enquadramento com a orientação. O texto da declaração foi gravado no campo `ethics` de `configs/protocol_cric.yaml` antes da inferência.
-- Impacto: a inferência no CRIC foi executada com base nessa declaração. Recomenda-se confirmar com a orientação.
-- Texto (09/12/2026): a Seção 5.10 descreve a não submissão a comitê de ética como decisão de projeto, registrada no plano de análise antes da inferência, sem citar norma. A Resolução CNS 510/2016 não é citada: o art. 1º a restringe a Ciências Humanas e Sociais, o inciso II remete à Lei de Acesso à Informação e o inciso III a informações de domínio público, e as bases são licenciadas por laboratórios universitários.
+- A avaliação externa usa só uma base pública (CRIC Cervix, licença CC BY 4.0, sem identificação de pacientes). Por decisão de projeto, não foi submetida a comitê de ética.
+- A decisão está no campo `ethics` de `configs/protocol_cric.yaml`, gravado antes da inferência. A data de verificação desse enquadramento com a orientação não está registrada.
 
 ### 2. Margem de não inferioridade da H1 (16/11/2026)
-- A margem de 5 p.p. de sensibilidade para HSIL foi confirmada pela autora antes do congelamento.
+- A margem de 5 p.p. de sensibilidade para HSIL foi definida antes do congelamento do protocolo.
 
 ### 3. Geração canônica (16/11/2026)
-- Os checkpoints disponíveis reproduziram as predições salvas de validação e teste da geração de 1.092 células (diferença absoluta máxima abaixo da tolerância de 1e-3 em todas as células; ver `generation_reproduction.json`). Cenário A do plano: a geração do pré-projeto é a canônica.
+- Os checkpoints disponíveis reproduziram as predições salvas de validação e teste da geração de 1.092 células (diferença absoluta máxima abaixo da tolerância de 1e-3 em todas as células; ver `generation_reproduction.json`). A geração do pré-projeto é a canônica.
 - Os CSV de split foram reconstruídos a partir dos nomes de arquivo das predições (validação e teste) e do complemento no disco (treino); as contagens por classe do treino coincidem com as do OOF registrado.
 - Impacto: nenhum desvio em relação ao pré-projeto.
 
@@ -25,7 +23,8 @@ Cada item informa data, o que mudou em relação ao pré-projeto ou ao protocolo
 - Impacto: muda o comparador da hipótese principal em relação ao texto do pré-projeto.
 
 ### 5. Meta-modelo (16/11/2026)
-- A regressão logística (C=0,01) não foi a campeã da validação cruzada registrada nos logs; os registros apontam GradientBoosting ou RandomForest conforme a execução. Não foi encontrado no histórico dos repositórios o critério que levou à escolha da regressão logística.
+- A regressão logística (C=0,01) não foi a campeã da validação cruzada registrada nos logs; os registros são de execuções anteriores e apontam GradientBoosting ou RandomForest. O critério da IC está no código: maior F1 macro na validação cruzada. Aplicado às predições fora das dobras que treinaram o meta-modelo usado, ele escolhe a regressão logística. A escolha do meta-modelo usado não ficou registrada.
+- Correção (25/12/2026): este item dizia que o critério não tinha sido encontrado.
 - Protocolo: a regressão logística é fixada como meta-modelo primário por requisito de projeto (explicação local aditiva e exata). RandomForest e GradientBoosting, com os hiperparâmetros registrados, aparecem como análise de sensibilidade.
 - Impacto: as métricas de teste do stacking não são estimativa livre de seleção; isso é declarado nos resultados.
 
@@ -55,9 +54,9 @@ Cada item informa data, o que mudou em relação ao pré-projeto ou ao protocolo
 
 ## Limitações declaradas no lugar de verificação
 
-- Vazamento entre dobras do OOF (P0-2, item 4): os arquivos de OOF não têm identificador de célula e a ordem das linhas do treino original não é recuperável, então não foi possível atribuir cada linha a uma dobra. Como na geração da IC o grupo do Herlev era o próprio arquivo, células irmãs do Herlev podem ter caído em dobras diferentes; o OOF do meta-modelo pode ser otimista no Herlev. Fica como limitação.
+- Vazamento entre dobras do OOF (item 2 de `reports/auditoria_metodologica.md`): os arquivos de OOF não têm identificador de célula e a ordem das linhas do treino original não é recuperável, então não foi possível atribuir cada linha a uma dobra. Como na geração da IC o grupo do Herlev era o próprio arquivo, células irmãs do Herlev podem ter caído em dobras diferentes; o OOF do meta-modelo pode ser otimista no Herlev. Fica como limitação.
 - Concentração dos mapas no núcleo: a pasta do Herlev disponível não tem as máscaras de segmentação; a medida foi feita só no SIPaKMeD, com os contornos distribuídos junto dos recortes.
-- Conteinerização e CI: Docker não está instalado na máquina de desenvolvimento e não houve push; `docker compose up` e o workflow de CI não foram executados.
+- Conteinerização: Docker não está instalado na máquina de desenvolvimento, e `docker compose up` não foi executado.
 
 ## Emenda exploratória: modelo 2 (05/12/2026)
 
@@ -77,7 +76,7 @@ Cada item informa data, o que mudou em relação ao pré-projeto ou ao protocolo
 - A detecção roda em ambiente separado (`.venv-detect`, `requirements-detect.lock`), porque ultralytics e cellpose exigiriam trocar numpy e OpenCV do ambiente dos resultados. A telemetria do Ultralytics foi desligada.
 
 ### 15. Execução interrompida e repetida (06/12/2026)
-- A primeira execução do treino do YOLO (época 10 de 80) e do classificador de recortes (época 18) foi interrompida com o encerramento da sessão de trabalho, antes de qualquer predição em validação ou teste. As saídas parciais foram apagadas e os dois treinos foram refeitos do início, com o mesmo protocolo e a mesma semente. Nenhum resultado parcial foi usado.
+- A primeira execução do treino do YOLO (época 10 de 80) e do classificador de recortes (época 18) foi interrompida antes do fim e antes de qualquer predição em validação ou teste. As saídas parciais foram apagadas e os dois treinos foram refeitos do início, com o mesmo protocolo e a mesma semente. Nenhum resultado parcial foi usado.
 - A primeira execução do Cellpose no SIPaKMeD terminou a detecção, mas falhou ao gravar o resultado porque faltava o pyarrow em `.venv-detect`. Foi instalada a mesma versão do ambiente principal (18.1.0, compatível com numpy 1.26.4) e a detecção foi refeita do início. O Cellpose não tem treino nem escolha que dependa dos dados.
 
 ## Revisão do texto antes do envio à banca (08/12/2026)
