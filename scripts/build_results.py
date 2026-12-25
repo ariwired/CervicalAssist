@@ -690,8 +690,9 @@ def build(L: Ledgers) -> str:
             f"Grupos do Herlev compartilhados entre partições: treino × validação {shared('trainxval', 'herlev')}, "
             f"treino × teste {shared('trainxtest', 'herlev')}, validação × teste {shared('valxtest', 'herlev')}. "
             f"SIPaKMeD: {shared('trainxval', 'sipakmed')}, {shared('trainxtest', 'sipakmed')} e {shared('valxtest', 'sipakmed')}.",
-            "Meta-modelo: não há registro do critério que levou à regressão logística na iniciação científica; as métricas "
-            "de teste do stacking não são livres de seleção.",
+            "Meta-modelo: a iniciação científica escolheu pelo maior F1 macro na validação cruzada; a escolha do modelo "
+            "usado não ficou registrada, e as métricas de teste do stacking não são tratadas como estimativa livre de "
+            "seleção.",
             f"Comparador da H1 escolhido na validação: {NAMES.get(L.table('validation_selection', 'h1_comparator') or '', '—')}.",
             "Detalhes em reports/auditoria_metodologica.md e desvios em reports/desvios_de_protocolo.md.",
         ]
